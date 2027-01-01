@@ -12,6 +12,8 @@ on:
       - "omochabox-macros/**"
       - "omochabox-kit/**"
       - "omochabox-runtime/**"
+      - "omochabox-yomi/**"
+      - "examples/tips/minimal/**"
       - "examples/tutorial/**"
       - "examples/game/rts/skirmish/**"
       - "examples/game/boardgame/frontier/**"
@@ -34,7 +36,7 @@ jobs:
   build:
     if: github.event.pull_request.draft != true && (github.event_name != 'push' || github.repository == 'lovelygenerator/omochabox')
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 30
     env:
       CARGO_TERM_COLOR: always
       RUSTFLAGS: -D warnings
@@ -51,12 +53,16 @@ jobs:
           workspaces: |
             .
             playground/log
+            playground/rules
           save-if: ${{ github.ref == 'refs/heads/main' }}
       - uses: actions/setup-node@v5
         with:
           node-version: 22
       - name: fmt・clippy・test(log)
         working-directory: playground/log
+        run: cargo fmt --check && cargo clippy --all-targets && cargo test
+      - name: fmt・clippy・test(rules)
+        working-directory: playground/rules
         run: cargo fmt --check && cargo clippy --all-targets && cargo test
       - name: 書き出し
         run: node playground/build.mjs

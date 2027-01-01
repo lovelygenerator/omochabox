@@ -1,6 +1,6 @@
-// ログの wasm(playground/log)を呼ぶ。Worker と Node のテストの両方から使う。
+// ログの wasm(playground/log と playground/rules)を呼ぶ。Worker と Node のテストの両方から使う。
 
-/** wasm を1つ用意する。`run` / `describe` は `{ ok, text, dead }` を返す。`dead` なら、その wasm はもう使えない。 */
+/** wasm を1つ用意する。それぞれの関数は `{ ok, text, dead }` を返す。`dead` なら、その wasm はもう使えない。 */
 export async function instantiate(module) {
   const { exports } = await WebAssembly.instantiate(module, {});
   const read = () =>
@@ -21,5 +21,12 @@ export async function instantiate(module) {
   return {
     run: (entry, role, format, source) => call("run", [entry, role, format, source].join("\0")),
     describe: (entry) => call("describe", entry),
+    /** yomi のルールで台本を実行する(playground/rules の wasm だけ)。`note` はルールについての知らせ。 */
+    runRules: (entry, format, rules, source) => {
+      const result = call("run_rules", [entry, format, rules, source].join("\0"));
+      if (!result.ok) return result;
+      const at = result.text.indexOf("\0");
+      return { ...result, note: result.text.slice(0, at), text: result.text.slice(at + 1) };
+    },
   };
 }

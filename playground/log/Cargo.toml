@@ -15,6 +15,7 @@ crate-type = ["cdylib", "rlib"]
 
 [dependencies]
 omochabox-runtime = { path = "../../omochabox-runtime", version = "0.1.0" }
+tip-minimal = { path = "../../examples/tips/minimal" }
 tutorial-frog = { path = "../../examples/tutorial/01-frog" }
 tutorial-duel = { path = "../../examples/tutorial/02-duel" }
 tutorial-auction = { path = "../../examples/tutorial/03-auction" }

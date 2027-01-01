@@ -21,8 +21,9 @@
     <section id="play" aria-label="ゲームの画面">
       <p id="about"></p>
       <div id="stage"></div>
+      <p id="no-screen" hidden>このゲームには画面がありません。右の欄で台本とルールを書き換えて、下のログを見てください。</p>
       <p id="play-error" class="error" role="alert" hidden></p>
-      <div class="bar">
+      <div class="bar" id="screen-buttons">
         <button id="restart" type="button">自分で遊ぶ</button>
         <button id="replay" type="button">台本を最初から再生</button>
         <span id="mode"></span>
@@ -30,16 +31,25 @@
       <p id="controls"></p>
       <p id="touch">画面の操作にはキーボードが要ります。台本とログはそのまま試せます。</p>
     </section>
-    <section id="edit" aria-label="台本">
+    <section id="edit" aria-label="台本とルール">
       <div class="bar" role="tablist">
         <button id="tab-script" type="button" role="tab" aria-selected="true" aria-controls="pane-script">台本</button>
+        <button id="tab-rules" type="button" role="tab" aria-selected="false" aria-controls="pane-rules">ルール<span id="rules-edited" hidden>(書き換え中)</span></button>
         <button id="tab-commands" type="button" role="tab" aria-selected="false" aria-controls="pane-commands">コマンド一覧</button>
         <span class="gap"></span>
-        <label>見本 <select id="scenario"></select></label>
+        <label id="samples">見本 <select id="scenario"></select></label>
       </div>
       <div id="pane-script" role="tabpanel" aria-labelledby="tab-script">
-        <div id="line" aria-hidden="true" hidden></div>
+        <div id="line" class="line" aria-hidden="true" hidden></div>
         <textarea id="script" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="台本の中身"></textarea>
+      </div>
+      <div id="pane-rules" role="tabpanel" aria-labelledby="tab-rules" hidden>
+        <p>見本と同じルールを、<a href="https://lovelygenerator.github.io/yomi-lang/" target="_blank" rel="noopener">yomi</a>(スクリプト言語)で書いたものです。書き換えると、ログと画面がこのルールで動きます。<code>game::</code> の型と、元からある <code>fn</code>・状態の名前は変えられません。
+          <button id="reset" type="button">元のルールに戻す</button></p>
+        <div class="editor">
+          <div id="rules-line" class="line error-line" aria-hidden="true" hidden></div>
+          <textarea id="rules" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="ルールの中身"></textarea>
+        </div>
       </div>
       <div id="pane-commands" role="tabpanel" aria-labelledby="tab-commands" hidden></div>
     </section>
@@ -54,7 +64,9 @@
           <option value="jsonl">jsonl</option>
         </select></label>
         <span id="status" role="status"></span>
+        <button id="wrong" type="button" hidden>誤りの行を見る</button>
       </div>
+      <p id="note" hidden></p>
       <pre id="log" tabindex="0"></pre>
     </section>
   </main>

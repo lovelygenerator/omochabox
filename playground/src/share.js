@@ -1,8 +1,8 @@
-// 共有リンク。ゲーム・ルール集合・台本を、縮めてアドレスの # の後ろに入れる(サーバには何も送らない)。
+// 共有リンク。ゲーム・ルール集合・台本(と、書き換えたルール)を、縮めてアドレスの # の後ろに入れる(サーバには何も送らない)。
 
 const pipe = async (bytes, stream) => new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(stream)).arrayBuffer());
 
-/** `{ game, entry, script }` を `#` の後ろの文字列にする。 */
+/** `{ game, entry, script, rules? }` を `#` の後ろの文字列にする。 */
 export async function encode(state) {
   const bytes = await pipe(new TextEncoder().encode(JSON.stringify(state)), new CompressionStream("deflate-raw"));
   let text = "";
@@ -17,7 +17,8 @@ export async function decode(hash) {
   try {
     const bytes = Uint8Array.from(atob(m[1].replaceAll("-", "+").replaceAll("_", "/")), (c) => c.charCodeAt(0));
     const state = JSON.parse(new TextDecoder().decode(await pipe(bytes, new DecompressionStream("deflate-raw"))));
-    return ["game", "entry", "script"].every((k) => typeof state?.[k] === "string") ? state : null;
+    const ok = ["game", "entry", "script"].every((k) => typeof state?.[k] === "string");
+    return ok && ["undefined", "string"].includes(typeof state.rules) ? state : null;
   } catch {
     return null;
   }

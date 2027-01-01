@@ -14,13 +14,16 @@ const dist = join(here, "dist");
 const target = "wasm32-unknown-unknown";
 const games = JSON.parse(readFileSync(join(here, "games.json"), "utf8"));
 
+/** 画面のあるゲーム(爆弾にはない)。 */
+const screens = games.filter((g) => g.package);
+
 const cargo = (cwd, ...args) =>
   execFileSync("cargo", args, { cwd, stdio: ["ignore", "pipe", "inherit"], maxBuffer: 1 << 28 }).toString();
 const metadata = (cwd, ...args) => JSON.parse(cargo(cwd, "metadata", "--format-version", "1", ...args));
 
-// 1. wasm: 画面8本(本体の workspace)と、ログ(log/)
-cargo(root, "build", "--release", "--locked", "--target", target, ...games.flatMap((g) => ["-p", `${g.package}-view`]));
-cargo(join(here, "log"), "build", "--release", "--target", target);
+// 1. wasm: 画面8本(本体の workspace)、ログ(log/)、yomi で書き換えたルールのログと画面(rules/)
+cargo(root, "build", "--release", "--locked", "--target", target, ...screens.flatMap((g) => ["-p", `${g.package}-view`]));
+for (const dir of ["log", "rules"]) cargo(join(here, dir), "build", "--release", "--target", target);
 
 rmSync(dist, { recursive: true, force: true });
 mkdirSync(join(dist, "wasm"), { recursive: true });
@@ -28,11 +31,18 @@ cpSync(join(here, "src"), dist, { recursive: true });
 
 const meta = metadata(root, "--locked");
 const wasm = (dir, name, as) => cpSync(join(dir, target, "release", `${name}.wasm`), join(dist, "wasm", `${as}.wasm`));
-for (const g of games) wasm(meta.target_directory, g.bin, g.id);
+for (const g of screens) wasm(meta.target_directory, g.bin, g.id);
 wasm(metadata(join(here, "log"), "--no-deps").target_directory, "playground_log", "log");
+const rules = metadata(join(here, "rules"));
+wasm(rules.target_directory, "playground_rules", "rules");
+wasm(rules.target_directory, "frog-rules", "frog-rules");
 
 // 2. Macroquad の JavaScript は、使っている版のクレートに入っているものをそのまま置く
-const macroquad = meta.packages.find((p) => p.name === "macroquad");
+const find = (meta, name) => meta.packages.find((p) => p.name === name);
+for (const name of ["macroquad", "miniquad"])
+  if (find(meta, name).version !== find(rules, name).version)
+    throw new Error(`playground/rules の ${name} の版が本体の workspace と違う(Cargo.lock を合わせる)`);
+const macroquad = find(meta, "macroquad");
 cpSync(join(dirname(macroquad.manifest_path), "js", "mq_js_bundle.js"), join(dist, "mq_js_bundle.js"));
 
 // 3. 台本。scenarios/ の直下はゲームのルール集合、下のディレクトリはその名前のルール集合のもの
@@ -50,10 +60,12 @@ const scenarios = (g) => {
   return list;
 };
 mkdirSync(join(dist, "games"));
+mkdirSync(join(dist, "rules"));
+for (const g of games) if (g.rules) cpSync(join(root, g.rules), join(dist, "rules", `${g.id}.yomi`));
 for (const g of games) writeFileSync(join(dist, "games", `${g.id}.json`), JSON.stringify(scenarios(g)));
 writeFileSync(
   join(dist, "games.json"),
-  JSON.stringify(games.map(({ package: _p, bin: _b, ...rest }) => rest)),
+  JSON.stringify(games.map(({ package: screen, bin: _, ...rest }) => ({ ...rest, screen: Boolean(screen), rules: Boolean(rest.rules) }))),
 );
 if (!existsSync(join(dist, "index.html"))) throw new Error("index.html がない");
 console.log(`書き出した: ${dist}`);

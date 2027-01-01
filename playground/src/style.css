@@ -28,14 +28,20 @@ main {
 section { min-width: 0; padding: 12px; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; }
 #log-area { grid-column: 1 / -1; }
 #edit { display: flex; flex-direction: column; }
-#pane-script, #pane-commands { flex: 1; min-height: 320px; }
-#pane-script { display: flex; position: relative; overflow: hidden; }
-#line { position: absolute; left: 1px; right: 1px; border-left: 3px solid var(--accent); background: light-dark(#cfe9c9, #2b4a31); }
+#pane-script, #pane-rules, #pane-commands { flex: 1; min-height: 320px; }
+#pane-script, .editor { display: flex; position: relative; overflow: hidden; }
+#pane-rules { display: flex; flex-direction: column; }
+#pane-rules p { margin: 0 0 8px; font-size: 13px; }
+.editor { flex: 1; }
+.line { position: absolute; left: 1px; right: 1px; border-left: 3px solid var(--accent); background: light-dark(#cfe9c9, #2b4a31); }
+.error-line { border-color: var(--error); background: light-dark(#f8d4d0, #5a2723); }
 #pane-commands { overflow: auto; max-height: 70vh; }
 .bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-bottom: 8px; }
 #stage { position: relative; overflow: hidden; background: #0d0f0f; border-radius: 4px; margin-bottom: 8px; }
 #stage iframe { position: absolute; top: 0; left: 0; border: 0; transform-origin: 0 0; }
 #about { margin: 0 0 8px; }
+#no-screen { margin: 0 0 8px; padding: 24px 16px; background: var(--bg); border-radius: 4px; }
+#note { margin: 0 0 8px; font-size: 13px; }
 #controls, #mode, #status { margin: 0; color: var(--quiet); font-size: 13px; }
 #touch { display: none; margin: 8px 0 0; font-size: 13px; }
 button, select {

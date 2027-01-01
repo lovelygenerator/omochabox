@@ -1,0 +1,37 @@
+[package]
+name = "playground-rules"
+description = "ブラウザの playground で、yomi で書き換えたルールから、ログと画面を作る wasm"
+version = "0.1.0"
+edition = "2021"
+license = "MIT OR Apache-2.0"
+repository = "https://github.com/lovelygenerator/omochabox"
+publish = false
+# yomi 0.5 の下限(omochabox-yomi と同じ)
+rust-version = "1.95"
+
+# ログ(yomi のルールで台本を実行する)
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+# かえるの川わたりの画面(yomi のルールで動かす)
+[[bin]]
+name = "frog-rules"
+path = "src/main.rs"
+
+# 本体の workspace に入れない(yomi が新しい Rust を要求するため。omochabox-yomi と同じ)
+[workspace]
+
+[dependencies]
+omochabox = { path = "../../omochabox", version = "0.1.0" }
+omochabox-runtime = { path = "../../omochabox-runtime", version = "0.1.0" }
+omochabox-yomi = { path = "../../omochabox-yomi", version = "0.1.0" }
+# 誤りの文(日本語)を使う
+yomi-core = { version = "0.5.0", features = ["messages"] }
+tip-minimal = { path = "../../examples/tips/minimal" }
+tutorial-frog = { path = "../../examples/tutorial/01-frog" }
+tutorial-frog-view = { path = "../../examples/tutorial/01-frog/view" }
+macroquad = { version = "0.4", default-features = false }
+
+[profile.release]
+lto = true
+codegen-units = 1

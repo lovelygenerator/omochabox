@@ -36,7 +36,7 @@ const logged = (page, text) => page.waitForFunction((t) => document.getElementBy
 
 test("8本とも起動し、画面のある台本をすべて再生できる", { concurrency: 4 }, async (t) => {
   await Promise.all(
-    games.map((g) =>
+    games.filter((g) => g.screen).map((g) =>
       t.test(g.id, async () => {
         const page = await newPage();
         await page.goto(base);
@@ -129,6 +129,105 @@ test("共有リンクを開くと、同じゲームと台本になる", async ()
   assert.equal(await other.inputValue("#game"), "errand");
   assert.equal(await other.inputValue("#script"), script);
   await Promise.all([page.close(), other.close()]);
+});
+
+/** ルールの欄の `from` を `to` に書き換える。 */
+const editRules = async (page, from, to) => {
+  const rules = await page.inputValue("#rules");
+  assert.ok(rules.includes(from), from);
+  await page.fill("#rules", rules.replace(from, to));
+};
+
+test("ルールを書き換えると、ログと画面がそのルールで動き、共有できて、元に戻せる", async () => {
+  const page = await newPage();
+  const loaded = [];
+  page.on("request", (r) => loaded.push(r.url().split("/").pop()));
+  await page.goto(base);
+  await mode(page, "自分で遊んでいます");
+  await page.fill("#script", "start 1\nstep 200\nshow\n");
+  await logged(page, "残機2");
+  // 大きい wasm は、書き換えるまで読み込まない
+  assert.equal(loaded.some((f) => f.includes("rules.wasm")), false);
+
+  await page.click("#tab-rules");
+  await editRules(page, "const LIVES: int = 3", "const LIVES: int = 8");
+  await logged(page, "残機7");
+  assert.match(await page.textContent("#mode"), /ボタンを押すと画面に入ります/);
+  await page.click("#replay:enabled");
+  await mode(page, "台本の再生画面です(書き換えたルール)");
+  await page.waitForTimeout(1500);
+  assert.equal(await page.isVisible("#play-error"), false);
+  if (shots) await page.screenshot({ path: join(shots, "rules.png") });
+
+  await page.click("#share");
+  await page.waitForFunction(() => location.hash.startsWith("#s="));
+  const other = await newPage();
+  await other.goto(page.url());
+  await logged(other, "残機7");
+  await mode(other, "自分で遊んでいます(書き換えたルール)");
+  await other.close();
+
+  // 別のゲームを見て戻っても、書き換えは残る
+  await page.selectOption("#game", "duel");
+  await page.waitForSelector("#tab-rules", { state: "hidden" });
+  assert.equal(await page.isVisible("#pane-script"), true);
+  await page.selectOption("#game", "frog");
+  await page.waitForSelector("#rules-edited", { state: "visible" });
+  await page.click("#tab-rules");
+  page.once("dialog", (d) => d.accept());
+  await page.click("#reset");
+  await page.waitForSelector("#rules-edited", { state: "hidden" });
+  await page.click("#tab-script");
+  await page.fill("#script", "start 1\nstep 200\nshow\n");
+  await logged(page, "残機2");
+  await page.close();
+});
+
+test("ルールの誤りは、行の印と理由が出る。画面で遊んでいる途中の誤りも理由が出る", async () => {
+  const page = await newPage();
+  await page.goto(base);
+  await page.waitForSelector("#replay:enabled");
+  await page.click("#tab-rules");
+  await editRules(page, "const LIVES: int = 3", "const LIVES int = 3");
+  await logged(page, "ルール:10:");
+  await page.click("#tab-script");
+  await page.click("#wrong");
+  await page.waitForSelector("#rules-line:visible");
+  assert.equal(await page.isDisabled("#replay"), true);
+  if (shots) await page.screenshot({ path: join(shots, "rules-error.png") });
+  // コンパイルできないルールで画面を作り直しても、理由が出る
+  await page.click("#restart");
+  await page.waitForSelector("#play-error:visible");
+  assert.match(await page.textContent("#play-error"), /ルール:10:/);
+
+  await editRules(page, "const LIVES int = 3", "const LIVES: int = 3");
+  await page.waitForSelector("#rules-edited", { state: "hidden" });
+  await editRules(page, "    n.frog = to\n", "    n.frog = to\n    n.frog.x = 40\n");
+  await page.click("#tab-script");
+  await page.fill("#script", "start 1\n");
+  await page.waitForSelector("#replay:enabled");
+  await page.click("#restart");
+  await mode(page, "自分で遊んでいます(書き換えたルール)");
+  const canvas = page.frameLocator("#stage iframe").locator("canvas");
+  await canvas.press("Enter", { delay: 100 });
+  await canvas.press("ArrowUp", { delay: 100 });
+  await page.waitForSelector("#play-error:visible");
+  assert.match(await page.textContent("#play-error"), /fn hop で止まりました.*かえるの x が 40/);
+  await page.close();
+});
+
+test("爆弾には画面がなく、台本とルールを書き換えてログを読める", async () => {
+  const page = await newPage();
+  await page.goto(base);
+  await page.selectOption("#game", "bomb");
+  await logged(page, "ドカン!");
+  assert.equal(await page.isVisible("#no-screen"), true);
+  assert.equal(await page.isVisible("#replay"), false);
+  await page.click("#tab-rules");
+  await editRules(page, "[game::Event::Lit(fuse)]", "[game::Event::Lit(fuse + 90)]");
+  await logged(page, "火がついた(あと9");
+  if (shots) await page.screenshot({ path: join(shots, "bomb.png") });
+  await page.close();
 });
 
 test("画面が止まると、ページに知らせが届く", async () => {

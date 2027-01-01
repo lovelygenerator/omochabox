@@ -1,0 +1,87 @@
+//! ブラウザの playground で、ページの欄に書かれた yomi のルールで台本を実行し、ログを返す。
+//!
+//! コマンドの読み取り・文言・画面は見本のクレートのものをそのまま使い、ルールの中身だけを yomi の `fn` に
+//! 差し替える([`ScriptRuntime`])。JavaScript との受け渡しは `playground/log/src/io.rs`。
+
+mod bomb_game;
+#[path = "../../log/src/bomb.rs"]
+mod bomb_text;
+mod frog_game;
+#[path = "../../log/src/io.rs"]
+mod io;
+mod script;
+
+pub use bomb_game::BombGame;
+pub use frog_game::FrogGame;
+pub use script::{compile, Game, ScriptRuntime};
+
+use std::cell::RefCell;
+use std::rc::Rc;
+
+use omochabox::RuleSet;
+use omochabox_runtime::{report, scenario, Narrate};
+
+/// 実行した結果。
+#[derive(Debug, PartialEq)]
+pub struct Report {
+    /// ログ
+    pub log: String,
+    /// 誤りではないが、知らせたいこと(なければ空)
+    pub note: String,
+}
+
+/// `name` のゲームの台本を、yomi のルール `rules` で実行する。`format` は、空なら台本の先頭の指定に従う。
+///
+/// # Errors
+/// ルールをコンパイルできない・実行時エラーになった・台本が誤っているとき、その理由。
+pub fn run_script(name: &str, format: &str, rules: &str, source: &str) -> Result<Report, String> {
+    match name {
+        "bomb" => report::<BombGame, bomb_text::BombText>(format, rules, source),
+        "frog" => report::<FrogGame, tutorial_frog::narration::FrogText>(format, rules, source),
+        other => Err(format!("「{other}」のルールは書き換えられません")),
+    }
+}
+
+fn report<G: Game, N: Narrate<Rules = G::Rules>>(
+    format: &str,
+    rules: &str,
+    source: &str,
+) -> Result<Report, String>
+where
+    <G::Rules as RuleSet>::Event: std::fmt::Debug,
+{
+    let format = io::format(format, source)?;
+    if scenario::header(source)
+        .map_err(|e| e.to_string())?
+        .role
+        .is_some()
+    {
+        return Err("このルール集合に役割はありません".to_string());
+    }
+    let script = Rc::new(compile::<G>(rules)?);
+    let failure = Rc::new(RefCell::new(None));
+    let failed = failure.clone();
+    let runtime = ScriptRuntime::<G>::new(script, move |e| {
+        failed.borrow_mut().get_or_insert(e);
+    });
+    let log = report::run::<N, _>(source, runtime, format).map_err(|e| e.to_string());
+    // ルールの誤りが先(その後の台本の誤りは、ルールが止まったせいかもしれない)
+    if let Some(e) = failure.take() {
+        return Err(e);
+    }
+    Ok(Report {
+        log: log?,
+        note: G::note(rules).unwrap_or_default(),
+    })
+}
+
+/// 台本を実行する。入力は `ルール集合 \0 形式 \0 ルール \0 台本`、出力は `知らせ \0 ログ`。
+#[no_mangle]
+pub extern "C" fn run_rules() -> u32 {
+    io::answer(|input| {
+        let mut parts = input.splitn(4, '\0');
+        let mut next = || parts.next().ok_or("入力の項目が足りません");
+        let r = run_script(next()?, next()?, next()?, next()?)?;
+        Ok(format!("{}\0{}", r.note, r.log))
+    })
+}

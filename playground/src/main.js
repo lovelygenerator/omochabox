@@ -1,7 +1,9 @@
 import { decode, encode } from "./share.js";
 
 const $ = (id) => document.getElementById(id);
-const json = (url) => fetch(url).then((r) => (r.ok ? r.json() : Promise.reject(new Error(`${url}: ${r.status}`))));
+const get = (url) => fetch(url).then((r) => (r.ok ? r : Promise.reject(new Error(`${url}: ${r.status}`))));
+const json = (url) => get(url).then((r) => r.json());
+const text = (url) => get(url).then((r) => r.text());
 const option = (value, text) => new Option(text, value);
 
 const SOURCE = "https://github.com/lovelygenerator/omochabox/tree/main/";
@@ -60,6 +62,14 @@ let scenarios = [];
 /** 台本を読むルール集合(森のおつかいだけ、全体 `errand` と戦闘 `battle` の2つがある)。 */
 let entry = "";
 let playable = false;
+/** 書き換える前のルール(yomi のソース)。ルールを書き換えられないゲームでは `null`。 */
+let original = null;
+/** ゲームごとの、書き換えたルール(ゲームを選び直しても残す)。 */
+const drafts = new Map();
+/** 書き換えたルール。書き換えていなければ `null`(見本のルールをそのまま使う)。 */
+const editedRules = () => (original !== null && $("rules").value !== original ? $("rules").value : null);
+/** ルールの誤りのある行(1始まり。0 はない)。 */
+let wrong = 0;
 
 // --- 画面(iframe)---
 
@@ -67,19 +77,25 @@ let frame = null;
 /** 画面が再生している台本の行(1始まり。0 はまだない)。 */
 let playing = 0;
 
-/** 画面を作り直す。`scenario` を渡せば台本を再生し、`null` なら自分で遊ぶ。 */
+/** 画面を作り直す。`scenario` を渡せば台本を再生し、`null` なら自分で遊ぶ。ルールを書き換えていれば、そのルールで動かす。 */
 function play(scenario) {
+  frame?.remove();
+  frame = null;
+  const screen = game.screen;
+  for (const id of ["stage", "screen-buttons", "controls"]) $(id).hidden = !screen;
+  $("no-screen").hidden = screen;
   $("play-error").hidden = true;
   $("mode").textContent = "読み込み中…";
   playing = 0;
   showLine();
-  frame?.remove();
+  if (!screen) return;
   frame = document.createElement("iframe");
   frame.title = `${game.title}の画面`;
   frame.width = game.width;
   frame.height = game.height;
   frame.scenario = scenario;
-  frame.src = `game.html?game=${game.id}`;
+  frame.rules = editedRules();
+  frame.src = `game.html?game=${game.id}${frame.rules === null ? "" : "-rules"}`;
   $("stage").append(frame);
   fit();
 }
@@ -97,31 +113,55 @@ new ResizeObserver(fit).observe($("stage"));
 
 addEventListener("message", (e) => {
   if (e.origin !== location.origin || e.source !== frame?.contentWindow) return;
-  if (e.data.type === "ready") $("mode").textContent = frame.scenario === null ? "自分で遊んでいます" : "台本の再生画面です";
+  if (e.data.type === "ready") {
+    frame.ready = true;
+    showMode();
+  }
   if (e.data.type === "line") {
     playing = e.data.text;
     follow();
   }
   if (e.data.type === "crashed") {
+    frame.ready = false;
     $("mode").textContent = "";
     $("play-error").textContent = `画面が止まりました(${e.data.text})。「自分で遊ぶ」でやり直せます。`;
     $("play-error").hidden = false;
   }
 });
 
-// --- 再生している行 ---
+/** 画面が何を動かしているか。ルールを書き換えた後は、動いている画面がまだ前のルールのことも伝える。 */
+function showMode() {
+  if (!frame?.ready) return;
+  const stale = frame.rules !== editedRules();
+  $("mode").textContent =
+    (frame.scenario === null ? "自分で遊んでいます" : "台本の再生画面です") +
+    (stale ? "(ルールの書き換えは、どちらかのボタンを押すと画面に入ります)" : frame.rules === null ? "" : "(書き換えたルール)");
+}
+
+// --- 行の印 ---
+
+/** 欄 `text` の `n` 行目(1始まり)に、印 `mark` を重ねる。見えない行なら消す。 */
+function markLine(mark, text, n) {
+  const style = getComputedStyle(text);
+  const height = parseFloat(style.lineHeight);
+  const top = text.clientTop + parseFloat(style.paddingTop) + (n - 1) * height - text.scrollTop;
+  mark.hidden = !(n > 0 && top > -height && top < text.clientHeight);
+  mark.style.top = `${top}px`;
+  mark.style.height = `${height}px`;
+}
 
 /** 再生している行に印を付ける。欄の中身が再生中の台本と違えば(書き換えた・別の見本を選んだ)、印を消す。 */
 function showLine() {
-  const text = $("script");
-  const style = getComputedStyle(text);
-  const height = parseFloat(style.lineHeight);
-  const top = text.clientTop + parseFloat(style.paddingTop) + (playing - 1) * height - text.scrollTop;
-  const shown = playing > 0 && frame?.scenario === text.value && top > -height && top < text.clientHeight;
-  $("line").hidden = !shown;
-  $("line").style.top = `${top}px`;
-  $("line").style.height = `${height}px`;
+  markLine($("line"), $("script"), frame?.scenario === $("script").value ? playing : 0);
 }
+
+/** ルールの誤りのある行に印を付ける。 */
+function showWrong() {
+  markLine($("rules-line"), $("rules"), wrong);
+  $("wrong").hidden = wrong === 0;
+}
+$("rules").addEventListener("scroll", showWrong);
+new ResizeObserver(showWrong).observe($("rules"));
 
 /** 再生している行が欄の外に出たら、見える所までスクロールする。欄を触っている間は動かさない。 */
 function follow() {
@@ -145,12 +185,33 @@ function edited() {
   timer = setTimeout(run, 300);
 }
 
+/** ルールの欄が変わった。 */
+function rulesChanged() {
+  const rules = editedRules();
+  if (rules === null) drafts.delete(game.id);
+  else drafts.set(game.id, rules);
+  $("rules-edited").hidden = $("reset").disabled = rules === null;
+  wrong = 0;
+  showWrong();
+  showMode();
+}
+
 async function run() {
   clearTimeout(timer);
   $("status").textContent = "実行中…";
-  const result = await ask("run", entry, $("role").value, $("format").value, $("script").value);
+  const rules = editedRules();
+  const result =
+    rules === null
+      ? await ask("run", entry, $("role").value, $("format").value, $("script").value)
+      : await ask("runRules", entry, $("format").value, rules, $("script").value);
   if (result.cancelled) return;
-  playable = result.ok && entry === game.id;
+  // コンパイルの誤りは「ルール:行:列: …」、実行時の誤りは「…(frog::clock の 248 行目)」
+  const at = rules !== null && !result.ok && result.text.match(/^ルール:(\d+):|::\S+ の (\d+) 行目）/);
+  wrong = at ? Number(at[1] ?? at[2]) : 0;
+  showWrong();
+  $("note").textContent = result.note ?? "";
+  $("note").hidden = !result.note;
+  playable = result.ok && entry === game.id && game.screen;
   $("replay").disabled = !playable;
   $("replay").title = entry === game.id ? "" : "この台本は、画面のないルール集合のものです";
   $("status").textContent = result.ok ? "" : "エラー";
@@ -231,15 +292,26 @@ let opening = 0;
 async function open(id, shared = null) {
   const turn = ++opening;
   game = games.find((g) => g.id === id) ?? games[0];
+  original = null;
   $("game").value = game.id;
   $("about").textContent = game.about;
-  $("controls").textContent = `操作: ${game.controls}`;
+  $("controls").textContent = `操作: ${game.controls ?? "なし"}`;
   $("source").href = SOURCE + game.dir;
   $("replay").disabled = true;
-  play(null);
-  const list = await json(`games/${game.id}.json`);
+  const [list, rules] = await Promise.all([
+    json(`games/${game.id}.json`),
+    game.rules ? text(`rules/${game.id}.yomi`) : null,
+  ]);
   if (turn !== opening) return;
   scenarios = list;
+  original = rules;
+  if (shared?.rules !== undefined && shared.game === game.id) drafts.set(game.id, shared.rules);
+  $("rules").value = drafts.get(game.id) ?? original ?? "";
+  $("rules").scrollTop = 0;
+  rulesChanged();
+  $("tab-rules").hidden = original === null;
+  if (original === null && !$("pane-rules").hidden) showTab("script");
+  play(null);
   const known = shared && scenarios.some((s) => s.entry === shared.entry);
   $("scenario").replaceChildren(...scenarios.map((s) => option(s.name, s.name)));
   if (known) {
@@ -268,14 +340,30 @@ $("game").addEventListener("change", () => {
   open($("game").value).catch(failed);
 });
 $("scenario").addEventListener("change", () => chooseScenario($("scenario").value).catch(failed));
+$("wrong").addEventListener("click", () => {
+  showTab("rules");
+  const rules = $("rules");
+  rules.scrollTop = (wrong - 1) * parseFloat(getComputedStyle(rules).lineHeight) - rules.clientHeight / 3;
+  showWrong();
+});
 $("script").addEventListener("input", edited);
+$("rules").addEventListener("input", () => {
+  rulesChanged();
+  edited();
+});
+$("reset").addEventListener("click", () => {
+  if (!confirm("書き換えたルールを消して、元のルールに戻しますか?")) return;
+  $("rules").value = original;
+  rulesChanged();
+  edited();
+});
 $("role").addEventListener("change", run);
 $("format").addEventListener("change", run);
 $("restart").addEventListener("click", () => play(null));
 $("replay").addEventListener("click", () => playable && play($("script").value));
 
 $("share").addEventListener("click", async () => {
-  const hash = await encode({ game: game.id, entry, script: $("script").value });
+  const hash = await encode({ game: game.id, entry, script: $("script").value, rules: editedRules() ?? undefined });
   history.replaceState(null, "", `#${hash}`);
   try {
     await navigator.clipboard.writeText(location.href);
@@ -286,14 +374,14 @@ $("share").addEventListener("click", async () => {
   setTimeout(() => ($("share").textContent = "共有リンクをコピー"), 2500);
 });
 
-for (const tab of ["script", "commands"]) {
-  $(`tab-${tab}`).addEventListener("click", () => {
-    for (const t of ["script", "commands"]) {
-      $(`tab-${t}`).setAttribute("aria-selected", String(t === tab));
-      $(`pane-${t}`).hidden = t !== tab;
-    }
-  });
+const TABS = ["script", "rules", "commands"];
+function showTab(tab) {
+  for (const t of TABS) {
+    $(`tab-${t}`).setAttribute("aria-selected", String(t === tab));
+    $(`pane-${t}`).hidden = t !== tab;
+  }
 }
+for (const tab of TABS) $(`tab-${tab}`).addEventListener("click", () => showTab(tab));
 
 async function start() {
   games = await json("games.json");

@@ -9,7 +9,16 @@
     "width": 672,
     "height": 596,
     "controls": "Enter 始める / 矢印・WASD 跳ぶ / Space 一時停止 / R 最初から",
-    "first": "clear.scn"
+    "first": "clear.scn",
+    "rules": "omochabox-yomi/tests/frog/frog.yomi"
+  },
+  {
+    "id": "bomb",
+    "title": "爆弾の導火線(ログだけ)",
+    "about": "火をつけると導火線が燃えて爆発する。README の「5分で試す」の題材。",
+    "dir": "examples/tips/minimal",
+    "first": "bomb.scn",
+    "rules": "omochabox-yomi/tests/bomb/bomb.yomi"
   },
   {
     "id": "duel",

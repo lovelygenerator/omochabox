@@ -259,7 +259,6 @@ async fn read_script(path: Option<&str>) -> Option<(String, String)> {
     Some((path, source))
 }
 
-/// 台本のコマンドと、当てるティック。`step until` / `advance` は長さが状態で決まるので、その前までを再生する。
 /// 台本の何行目を実行しているかを、ブラウザのページに伝える(`playground/src/game.js` が受け取る)。
 /// 手元で動かすときは何もしない。
 fn tell_line(line: usize) {
@@ -268,6 +267,7 @@ fn tell_line(line: usize) {
     }
 }
 
+/// 台本のコマンドと、当てるティック。`step until` / `advance` は長さが状態で決まるので、その前までを再生する。
 fn load_script(path: &str, source: &str) -> Vec<Cue> {
     let mut cues = Vec::new();
     let mut tick = 0;
