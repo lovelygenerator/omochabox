@@ -1,0 +1,59 @@
+# 隊商路(K-30 K-31 R-031): 5 本で取る -> 同点は持ち主が持ち続ける -> 6 本で奪う -> 分断されて同点の 2 人(p1 p3)が残り脇に置く -> 脇から単独最長が取る
+# 4 人の初期配置(折り返しの順 p1 p2 p3 p4 p4 p3 p2 p1)
+def setup4
+  camp p1 v13
+  trail p1 e20
+  camp p2 v10
+  trail p2 e16
+  camp p3 v31
+  trail p3 e45
+  camp p4 v42
+  trail p4 e60
+  camp p4 v52
+  trail p4 e67
+  camp p3 v33
+  trail p3 e49
+  camp p2 v21
+  trail p2 e32
+  camp p1 v4
+  trail p1 e7
+end
+call setup4
+# --- 手番 1(p1): 5 本で取る(p1 の街道 e7 e12 e20 e26 e25)
+rig 5 6
+roll p1
+grant p1 salt=3,spice=3
+trail p1 e12
+trail p1 e26
+trail p1 e25
+pass p1
+# --- 手番 2(p2): 5 本に並ぶ(同点なので p1 のまま)。6 本目で奪う
+rig 5 6
+roll p2
+grant p2 salt=4,spice=4
+trail p2 e15
+trail p2 e22
+trail p2 e31
+show
+trail p2 e14
+pass p2
+# --- 手番 3(p3): 5 本の街道を作り(p1・p2 と並ぶが 6 本の p2 が持ち主)、p2 の街道の途中 v20 に野営地を置いて分断する
+rig 5 6
+roll p3
+grant p3 salt=5,spice=5,cloth=1,water=1
+trail p3 e44
+trail p3 e43
+trail p3 e37
+trail p3 e30
+camp p3 v20
+show
+pass p3
+rig 5 6
+roll p4
+pass p4
+# --- 手番 5(p1): 6 本目で、脇に置かれた称号を単独最長として取る
+rig 5 6
+roll p1
+grant p1 salt=1,spice=1
+trail p1 e24
+show

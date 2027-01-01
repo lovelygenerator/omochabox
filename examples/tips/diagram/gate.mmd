@@ -1,0 +1,6 @@
+stateDiagram-v2
+    state "閉" as s0
+    state "開" as s1
+    [*] --> s0
+    s0 --> s1: Coin
+    s1 --> s0: Push

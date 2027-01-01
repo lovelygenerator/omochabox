@@ -1,0 +1,80 @@
+name: CI
+
+# 実行時間を節約する設定(ジョブごとに 1 分単位で切り上げて数えられる)。
+# - ドキュメントだけの変更(*.md・docs/)では走らせない。Bevy ブリッジは bevy.yml で別に確かめる
+# - main への push では、依存のキャッシュを作り直すとき(Cargo.toml・Cargo.lock・このファイルの変更)だけ走らせる。
+#   PR は main で作ったキャッシュを読めるので、マージのたびに main で同じ検査をやり直さない
+# - ジョブを 1 つにまとめ、ジョブごとの切り上げと準備(checkout・ツールチェーン)の重複を減らす
+# - 下書き(draft)の PR では走らせない。Ready にしたときに走る
+# 手で走らせたいときは Actions の画面から workflow_dispatch で実行する。
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+    paths-ignore:
+      - "**.md"
+      - "docs/**"
+      - "LICENSE-*"
+      - "omochabox-bevy/**"
+      - ".github/workflows/bevy.yml"
+      - "omochabox-yomi/**"
+      - ".github/workflows/yomi.yml"
+  push:
+    branches: [main]
+    paths:
+      - "**/Cargo.toml"
+      - "Cargo.lock"
+      - ".github/workflows/ci.yml"
+  workflow_dispatch:
+
+env:
+  CARGO_TERM_COLOR: always
+  RUSTFLAGS: -D warnings
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    if: github.event.pull_request.draft != true
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      # 開発環境の Rust(1.97.0)に合わせて版を固定する。手元で通る検査が CI でも通るようにするため。
+      # 上げるときは開発環境の版を上げてから、ci.yml と bevy.yml を合わせて変える
+      - uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: "1.97.0"
+          components: rustfmt, clippy
+      # キャッシュの保存は main だけ(PR のキャッシュは他の PR から読めず、保存の時間が無駄になる)
+      - uses: Swatinem/rust-cache@v2
+        with:
+          save-if: ${{ github.ref == 'refs/heads/main' }}
+      - name: fmt
+        run: cargo fmt --all --check
+      - name: clippy
+        run: cargo clippy --workspace --all-targets
+      - name: test
+        run: cargo test --workspace
+      # cargo omochabox new で作ったワークスペースに足場を足し、別のワークスペースとしてビルド・テストが通ることを確かめる
+      - name: new
+        run: cargo test -p omochabox-cli --test new -- --ignored
+      - name: doc
+        run: RUSTDOCFLAGS="-D warnings" cargo doc --no-deps -p omochabox -p omochabox-macros -p omochabox-runtime -p omochabox-kit -p omochabox-cli
+
+      # 公開する5クレートが MSRV(Cargo.toml の rust-version)でビルドでき、テスト(文書の実行例を含む)が通ることを確かめる。examples は対象外。
+      # Cargo.lock(version 4)は古い cargo が読めないので、stable の cargo で MSRV に合う依存のロックファイルを
+      # 作り直して version 3 にしてから、1.75.0 で test する。ビルド先は別にし、上のキャッシュに混ぜない。
+      - name: msrv (1.75)
+        env:
+          RUSTFLAGS: ""
+          CARGO_TARGET_DIR: ${{ runner.temp }}/msrv-target
+        run: |
+          rustup toolchain install 1.75.0 --profile minimal --no-self-update
+          cp Cargo.lock "$RUNNER_TEMP/Cargo.lock.orig"
+          rm Cargo.lock
+          CARGO_RESOLVER_INCOMPATIBLE_RUST_VERSIONS=fallback cargo generate-lockfile
+          sed -i 's/^version = 4$/version = 3/' Cargo.lock
+          cargo +1.75.0 test --locked -p omochabox -p omochabox-macros -p omochabox-runtime -p omochabox-kit -p omochabox-cli
+          mv "$RUNNER_TEMP/Cargo.lock.orig" Cargo.lock

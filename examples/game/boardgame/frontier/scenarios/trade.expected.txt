@@ -1,0 +1,124 @@
+[手番   0] > camp p1 v13  (行4)
+         ・p1 が v13 に野営地
+[手番   0] > trail p1 e20  (行5)
+         ・p1 が e20 に街道(費用なし)
+[手番   0] > camp p2 v10  (行6)
+         ・p2 が v10 に野営地
+[手番   0] > trail p2 e16  (行7)
+         ・p2 が e16 に街道(費用なし)
+[手番   0] > camp p3 v31  (行8)
+         ・p3 が v31 に野営地
+[手番   0] > trail p3 e45  (行9)
+         ・p3 が e45 に街道(費用なし)
+[手番   0] > camp p4 v42  (行10)
+         ・p4 が v42 に野営地
+[手番   0] > trail p4 e60  (行11)
+         ・p4 が e60 に街道(費用なし)
+[手番   0] > camp p4 v52  (行12)
+         ・p4 が v52 に野営地
+         ・p4 が最初の資源 spice=1
+[手番   0] > trail p4 e67  (行13)
+         ・p4 が e67 に街道(費用なし)
+[手番   0] > camp p3 v33  (行14)
+         ・p3 が v33 に野営地
+         ・p3 が最初の資源 salt=1
+[手番   0] > trail p3 e49  (行15)
+         ・p3 が e49 に街道(費用なし)
+[手番   0] > camp p2 v21  (行16)
+         ・p2 が v21 に野営地
+         ・p2 が最初の資源 salt=1,spice=1
+[手番   0] > trail p2 e32  (行17)
+         ・p2 が e32 に街道(費用なし)
+[手番   0] > camp p1 v4  (行18)
+         ・p1 が v4 に野営地
+         ・p1 が最初の資源 copper=1
+[手番   0] > trail p1 e7  (行19)
+         ・p1 が e7 に街道(費用なし)
+         ・初期配置を終えた
+         ・手番 1 p1
+[手番   1] > rig 1 1  (行22)
+         ・[仕込み] 次の目 1+1
+[手番   1] > roll p1  (行23)
+         ・p1 のサイコロ 1+1=2
+         ・p4 が生産 spice=1
+[手番   1] > grant p1 salt=2  (行24)
+         ・[仕込み] p1 に salt=2
+[手番   1] > grant p2 water=2  (行25)
+         ・[仕込み] p2 に water=2
+[手番   1] > grant p4 water=1  (行26)
+         ・[仕込み] p4 に water=1
+[手番   1] > accept p2  (行28)
+         ・(無視: p2 今の局面では受け付けない)
+[手番   1] > deal p1 p2  (行29)
+         ・(無視: p1 今の局面では受け付けない)
+[手番   1] > offer p1 - water=1  (行31)
+         ・(無視: p1 交易の条件が誤り)
+[手番   1] > offer p1 salt=1 salt=2  (行32)
+         ・(無視: p1 交易の条件が誤り)
+[手番   1] > offer p1 copper=3 water=1  (行33)
+         ・(無視: p1 資源が足りない)
+[手番   1] > offer p1 salt=2 water=1  (行35)
+         ・p1 の申し出: salt=2 を渡し water=1 が欲しい
+[手番   1] > pass p1  (行37)
+         ・(無視: p1 今の局面では受け付けない)
+[手番   1] > accept p1  (行39)
+         ・(無視: p1 手番ではない)
+[手番   1] > withdraw p2  (行40)
+         ・(無視: p2 手番ではない)
+[手番   1] > deal p2 p1  (行41)
+         ・(無視: p2 手番ではない)
+[手番   1] > accept p2  (行42)
+         ・p2 が受けた
+[手番   1] > accept p2  (行44)
+         ・(無視: p2 待っていない)
+[手番   1] > accept p3  (行46)
+         ・(無視: p3 資源が足りない)
+[手番   1] > reject p3  (行47)
+         ・p3 が断った
+[手番   1] > deal p1 p3  (行49)
+         ・(無視: p1 相手が受けていない)
+[手番   1] > deal p1 p4  (行50)
+         ・(無視: p1 相手が受けていない)
+[手番   1] > deal p1 p2  (行52)
+         ・p1 と p2 の交易: p1 が salt=2 を渡し water=1 を受け取った
+[手番   1] > offer p1 water=1 cloth=1  (行54)
+         ・p1 の申し出: water=1 を渡し cloth=1 が欲しい
+[手番   1] > withdraw p1  (行55)
+         ・p1 の申し出を閉じた(取り下げ)
+[手番   1] > offer p1 water=1 spice=1  (行57)
+         ・p1 の申し出: water=1 を渡し spice=1 が欲しい
+[手番   1] > reject p2  (行58)
+         ・p2 が断った
+[手番   1] > reject p3  (行59)
+         ・p3 が断った
+[手番   1] > reject p4  (行60)
+         ・p4 が断った
+         ・p1 の申し出を閉じた(全員が断った)
+[手番   1] > offer p1 water=1 copper=1  (行62)
+         ・(無視: p1 この手番の申し出が上限)
+[手番   1] > show  (行63)
+         → 手番 1 p1(Main)  砂嵐 h10  銀行 salt=16,spice=17,cloth=20,water=17,copper=19  山札 23
+         → 盤:
+         →          h1 銅10    h2 織 3    h3 塩 9 
+         →      h4 泉12    h5 香 6    h6 織 4    h7 香10 
+         →  h8 泉 9    h9 塩11   h10 砂--*  h11 銅 5   h12 塩 8 
+         →    h13 塩 8   h14 銅 5   h15 泉 4   h16 織 9 
+         →        h17 香 5   h18 泉 6   h19 香 2 
+         → 建物: v4 p1営 / v10 p2営 / v13 p1営 / v21 p2営 / v31 p3営 / v33 p3営 / v42 p4営 / v52 p4営
+         → 街道:   p1 e7 e20 / p2 e16 e32 / p3 e45 e49 / p4 e60 e67
+         → p1  2点(公開 2)  手札 water=1,copper=1(2枚)  計画 なし  衛兵 0  街道 1
+         → p2  2点(公開 2)  手札 salt=3,spice=1,water=1(5枚)  計画 なし  衛兵 0  街道 1
+         → p3  2点(公開 2)  手札 salt=1(1枚)  計画 なし  衛兵 0  街道 1
+         → p4  2点(公開 2)  手札 spice=2,water=1(3枚)  計画 なし  衛兵 0  街道 1
+         → 称号: 隊商路 なし / 守備隊 なし
+         → 山札の並び: guard,guard,plenty,guard,paving,monument,guard,paving,hoard,monument,guard,guard,guard,monument,guard,guard,monument,guard,guard,plenty,guard,hoard,monument
+[手番   1] > pass p1  (行65)
+         ・p1 が手番 1 を終えた
+         ・手番 2 p2
+[手番   2] > rig 1 1  (行66)
+         ・[仕込み] 次の目 1+1
+[手番   2] > roll p2  (行67)
+         ・p2 のサイコロ 1+1=2
+         ・p4 が生産 spice=1
+[手番   2] > offer p2 water=1 salt=1  (行68)
+         ・p2 の申し出: water=1 を渡し salt=1 が欲しい

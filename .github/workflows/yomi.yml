@@ -1,0 +1,65 @@
+name: yomi
+
+# yomi 連携(omochabox-yomi)。yomi 0.5 は Rust 1.95 を要求するので、MSRV 1.75 を持つ本体の workspace には入れず、
+# 独立した crate として確かめる。開発環境の版(1.97.0)と、この crate の rust-version(1.95)の両方で確かめる。
+# 無料枠の節約のため、連携とそれが使うクレートが変わったときだけ走らせる(考え方は ci.yml の先頭)。
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+    paths:
+      - "omochabox-yomi/**"
+      - "omochabox/**"
+      - "omochabox-macros/**"
+      - "omochabox-runtime/**"
+      - "examples/tips/minimal/**"
+      - "Cargo.toml"
+      - ".github/workflows/yomi.yml"
+      - "!**.md"
+  push:
+    branches: [main]
+    paths:
+      - "omochabox-yomi/Cargo.toml"
+      - ".github/workflows/yomi.yml"
+  workflow_dispatch:
+
+env:
+  CARGO_TERM_COLOR: always
+  RUSTFLAGS: -D warnings
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  yomi:
+    if: github.event.pull_request.draft != true
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: omochabox-yomi
+    steps:
+      - uses: actions/checkout@v5
+      # 開発環境の Rust(1.97.0)に合わせて版を固定する(ci.yml・bevy.yml と同じ)
+      - uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: "1.97.0"
+          components: rustfmt, clippy
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: omochabox-yomi
+          save-if: ${{ github.ref == 'refs/heads/main' }}
+      - name: fmt
+        run: cargo fmt --check
+      - name: clippy
+        run: cargo clippy --all-targets
+      - name: test
+        run: cargo test
+      - name: doc
+        run: RUSTDOCFLAGS="-D warnings" cargo doc --no-deps
+      # rust-version(1.95)で通るか。yomi 0.5 の下限に合わせている
+      - uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: "1.95"
+      - name: msrv
+        run: cargo +1.95 test

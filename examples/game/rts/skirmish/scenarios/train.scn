@@ -1,0 +1,13 @@
+# 生産(R-010・R-030): 費用を払って列に入り、先頭から順に集合地点に現れる。お金が足りなければ断られる
+train red infantry
+train red infantry
+train red infantry
+# 初めのお金 150 は歩兵3体で使い切る
+train red archer
+show
+# 歩兵の生産時間は 90 ティック。1体目が現れる
+@90 show
+# 3体目まで(270 ティック)。この間に収入で 90 たまっている
+@270 show
+train red archer
+@390 show

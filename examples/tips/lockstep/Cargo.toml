@@ -1,0 +1,17 @@
+[package]
+name = "tip-lockstep"
+description = "tips: 通信で同期(Lockstep)"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+publish = false
+
+[lib]
+name = "rope"
+
+[dependencies]
+omochabox.workspace = true
+
+[dev-dependencies]
+omochabox-runtime.workspace = true

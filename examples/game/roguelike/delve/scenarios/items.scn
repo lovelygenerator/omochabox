@@ -1,0 +1,31 @@
+# items: 装備・食料・祝いの巻物・眠りの巻物(R-060, R-062, R-068)
+start 90
+# 装備: 同じ分類の装備は入れ替わる。装備中を equip すると外す
+give sword
+give leather
+give iron
+equip 3
+equip 4
+equip 5
+equip 5
+equip 5
+# 祝いの巻物: 装備中の武器と盾が +1
+give bless
+use 6
+# 食料: 干し肉は +50(100 まで)、携帯食は 100 に
+use 2
+give ration
+use 5
+# 眠りの巻物: 視界の敵を眠らせる(巣の眠りは除く)
+give slumber
+place slime 5 11
+place spearman 6 10
+use 5
+show
+wait
+# 大きい武器と盾
+give axe
+give great
+equip 5
+equip 6
+show

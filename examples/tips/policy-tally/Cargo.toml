@@ -1,0 +1,17 @@
+[package]
+name = "tip-policy-tally"
+description = "tips: 遊び手を書いて結果を数える"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+publish = false
+
+[lib]
+name = "dice"
+
+[dependencies]
+omochabox.workspace = true
+
+[dev-dependencies]
+omochabox-runtime.workspace = true

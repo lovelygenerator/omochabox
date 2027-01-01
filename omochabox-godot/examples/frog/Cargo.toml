@@ -1,0 +1,20 @@
+[package]
+name = "godot-frog"
+description = "かえるの川わたりを Godot で遊ぶ見本(ルールのクレート tutorial-frog は変えない)"
+version = "0.1.0"
+edition = "2021"
+license = "MIT OR Apache-2.0"
+publish = false
+rust-version = "1.94"
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+omochabox-godot = { path = "../.." }
+omochabox-runtime = { path = "../../../omochabox-runtime", version = "0.1.0" }
+tutorial-frog = { path = "../../../examples/tutorial/01-frog" }
+godot = { version = "=0.5.6", features = ["api-4-6"] }
+
+[dev-dependencies]
+omochabox = { path = "../../../omochabox", version = "0.1.0" }

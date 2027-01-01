@@ -1,0 +1,15 @@
+[package]
+name = "{{sim}}"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+# 表示文言と CLI: `cargo run -p {{sim}} -- <ルール集合> <台本>`
+[[bin]]
+name = "sim"
+path = "src/main.rs"
+
+[dependencies]
+{{rules}} = { path = "../rules" }
+omochabox.workspace = true
+omochabox-runtime.workspace = true

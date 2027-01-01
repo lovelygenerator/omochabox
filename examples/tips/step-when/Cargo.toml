@@ -1,0 +1,17 @@
+[package]
+name = "tip-step-when"
+description = "tips: 局面によって時間を止める"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+publish = false
+
+[lib]
+name = "signal"
+
+[dependencies]
+omochabox.workspace = true
+
+[dev-dependencies]
+omochabox-runtime.workspace = true

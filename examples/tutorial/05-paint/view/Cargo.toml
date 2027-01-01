@@ -1,0 +1,18 @@
+[package]
+name = "tutorial-paint-view"
+description = "チュートリアル第5回: 2人の陣取りを Macroquad で描く(同じプロセスの中で通信の層を通して2人を動かす。ルールのクレートは変えない)"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+publish = false
+
+[[bin]]
+name = "paint-view"
+path = "src/main.rs"
+
+# 描画・入力だけ。ルールは書かない。
+[dependencies]
+tutorial-paint = { path = ".." }
+omochabox-runtime.workspace = true
+macroquad = { version = "0.4", default-features = false }

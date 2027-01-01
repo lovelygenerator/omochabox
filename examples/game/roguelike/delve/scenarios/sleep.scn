@@ -1,0 +1,11 @@
+# sleep: 眠り薬と眠りの霧(R-061, R-080, R-040)。1コマンドで5ターン進み、その間に敵が何度も動く
+start 19
+place slime 44 21
+give drowse
+use 3
+show
+# 眠りの霧: 階を作り直して(隣の敵を消す)、罠を置いて踏む
+warp 1
+trap gas 43 20
+move ne
+show

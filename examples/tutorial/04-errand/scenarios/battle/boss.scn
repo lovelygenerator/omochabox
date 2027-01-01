@@ -1,0 +1,18 @@
+# ヌシ戦を単独で: 3回目ごとに力をため、次に2倍の攻撃(防御で半分)。HP が半分を切ると怒る(B-014〜B-016)
+begin boss 30 3 true 2
+attack
+attack
+# 3回目の攻撃の後、ヌシは怒り、力をためる
+attack
+show
+# ためた攻撃は防御で受ける
+defend
+potion
+potion
+# 2回目の溜め
+defend
+potion
+attack
+defend
+attack
+show

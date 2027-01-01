@@ -1,0 +1,19 @@
+[package]
+name = "omochabox-cli"
+description = "Catalog of game mechanics for omochabox: search, a shared glossary, term links in documents, and one-time scaffolding (cargo omochabox). omochabox のメカニクスのカタログ(検索・用語集・文書への用語リンク・足場の生成)"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+repository.workspace = true
+readme = "README.md"
+keywords = ["game", "gamedev", "glossary", "scaffold", "rules"]
+categories = ["game-development", "command-line-utilities", "development-tools"]
+documentation = "https://docs.rs/omochabox-cli"
+
+[[bin]]
+name = "cargo-omochabox"
+path = "src/main.rs"
+
+# 依存なし(標準ライブラリだけ)。カタログは Rust の表、足場は手書きの置換。
+[dependencies]

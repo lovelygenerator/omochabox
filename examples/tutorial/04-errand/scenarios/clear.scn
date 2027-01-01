@@ -1,0 +1,141 @@
+#!format brief
+#!quiet
+# クリア: 頼まれ事を進める遊び手(tests/common の Hero)の操作列を書き出したもの
+# 作り方: ERRAND_SEED=1 cargo test -p tutorial-errand --test measure 台本 -- --ignored --nocapture
+start 1
+talk
+go_out
+walk up
+walk right
+walk right
+attack
+attack
+walk left
+walk right
+walk down
+attack
+attack
+walk up
+attack
+attack
+walk up
+walk right
+walk up
+walk down
+walk left
+walk down
+walk down
+walk up
+walk up
+walk right
+walk left
+walk right
+walk up
+walk down
+walk left
+walk down
+walk down
+walk right
+walk left
+walk down
+walk left
+attack
+attack
+walk right
+walk up
+walk right
+walk left
+walk down
+walk up
+walk right
+walk left
+walk up
+attack
+attack
+walk down
+walk down
+walk left
+walk left
+rest
+go_out
+walk up
+walk left
+walk right
+walk down
+walk up
+attack
+attack
+walk down
+walk up
+walk right
+walk left
+walk down
+walk up
+walk down
+walk up
+walk right
+walk left
+walk left
+walk right
+walk right
+walk right
+walk up
+attack
+attack
+attack
+walk right
+walk left
+walk down
+walk left
+walk left
+walk right
+walk left
+walk right
+walk right
+walk down
+walk right
+walk left
+walk up
+walk up
+walk down
+walk up
+walk right
+attack
+potion
+attack
+attack
+walk left
+walk down
+walk down
+attack
+attack
+walk down
+walk left
+walk left
+rest
+buy sword
+buy potion
+buy potion
+go_out
+walk up
+walk right
+walk right
+walk up
+walk up
+attack
+attack
+attack
+defend
+potion
+potion
+defend
+attack
+attack
+walk down
+walk down
+walk down
+walk down
+walk left
+walk left
+talk
+show

@@ -1,0 +1,10 @@
+# 霧(R-070): fog.scn を赤から見る。視界の外の青の出来事(歩兵・生産)は出ない
+#!as red
+spawn red archer 300 320
+spawn blue cavalry 700 120
+spawn blue infantry 700 560
+train blue archer
+attack blue u2 80 320
+move blue u3 760 600
+@40 show
+@200 show

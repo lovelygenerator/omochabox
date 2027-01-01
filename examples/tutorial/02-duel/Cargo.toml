@@ -1,0 +1,18 @@
+[package]
+name = "tutorial-duel"
+description = "チュートリアル第2回: 伏せて出す数字の勝負(ターン制の2人・同時の入力・隠れ情報)"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+publish = false
+
+[[bin]]
+name = "duel"
+path = "src/main.rs"
+
+# 方針: ルールのファイル(src/ の main.rs・narration.rs 以外)は omochabox だけを使う。
+# examples/misc/purity のテストがソースを検査する。
+[dependencies]
+omochabox.workspace = true
+omochabox-runtime.workspace = true

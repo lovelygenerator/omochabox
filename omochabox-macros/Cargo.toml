@@ -1,0 +1,22 @@
+[package]
+name = "omochabox-macros"
+description = "The #[rules] and derive(Arg) macros for omochabox; use them through the omochabox crate. omochabox のルール宣言マクロ"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+repository.workspace = true
+readme = "README.md"
+keywords = ["game", "gamedev", "proc-macro", "rules", "deterministic"]
+categories = ["game-development", "development-tools::procedural-macro-helpers"]
+documentation = "https://docs.rs/omochabox-macros"
+
+[lib]
+proc-macro = true
+
+# ビルド時のみ使われる(実行バイナリには含まれない)。
+# 追加理由: シグネチャ検証・属性引数の解析・登録テーブル生成のため。
+[dependencies]
+syn = { version = "2", features = ["full"] }
+quote = "1"
+proc-macro2 = "1"

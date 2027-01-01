@@ -1,0 +1,7 @@
+# 30 分まで進めて(ステップ数ではなく時刻で書く)のぞき、焼き上がりまで待つ
+bake
+step until clock 30 max 20
+show
+peek
+step until finished max 20
+show

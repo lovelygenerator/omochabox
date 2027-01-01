@@ -1,0 +1,2 @@
+# 生成した足場をそのまま置く(omochabox-cli のテストが生成し直した中身と比べるので、整形しない)
+disable_all_formatting = true

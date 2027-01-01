@@ -1,0 +1,29 @@
+#!as spectator
+#!format brief
+# R-030: 遊び手どうしの1回を観戦者から見る(DUEL_SEED=9)。札は開くまで見えず、シードも見えない。
+start 9
+play p2 5
+play p1 1
+advance
+play p2 4
+play p1 2
+advance
+play p1 3
+play p2 2
+advance
+play p2 8
+play p1 8
+advance
+play p1 7
+play p2 1
+advance
+play p2 3
+play p1 4
+advance
+play p1 6
+play p2 6
+advance
+play p1 5
+play p2 7
+advance
+show

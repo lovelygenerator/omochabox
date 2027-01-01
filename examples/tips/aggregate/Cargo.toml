@@ -1,0 +1,17 @@
+[package]
+name = "tip-aggregate"
+description = "tips: 複数個体・同時解決(個体ルールと集約)"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+publish = false
+
+[lib]
+name = "battle"
+
+[dependencies]
+omochabox.workspace = true
+
+[dev-dependencies]
+omochabox-runtime.workspace = true

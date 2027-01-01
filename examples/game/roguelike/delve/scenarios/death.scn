@@ -1,0 +1,11 @@
+# death: 死亡(R-076, R-100)。ほのおとかげに囲まれて待つ。以後は Ignored(Finished)
+start 11
+place drake 9 19
+place drake 9 18
+place drake 8 18
+repeat 5
+wait
+end
+wait
+move e
+start 1

@@ -1,0 +1,12 @@
+# speed: 倍速と鈍足の行動順(R-041)
+# はやて(Fast)は1ターンに2回、のろがめ(Slow)は偶数ターンだけ動く。敵の移動はイベントにしないので show で見る
+start 1
+place gale 34 11
+place tortoise 33 12
+show
+wait
+show
+wait
+show
+wait
+show

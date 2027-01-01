@@ -1,0 +1,15 @@
+# clear: 10階の階段を降りてクリア(R-034, R-100)。シード 291 の10階は出発 (35,2) から階段 (42,4) まで 8 歩で、
+# 道の近くに敵がいない(選んだ理由)
+start 291
+warp 10
+move e
+move se
+move e
+move e
+move s
+repeat 3
+move e
+end
+show
+descend
+descend

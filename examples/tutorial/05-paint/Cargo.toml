@@ -1,0 +1,19 @@
+[package]
+name = "tutorial-paint"
+description = "チュートリアル第5回: 2人の陣取り(リアルタイムの2人対戦・ティック制 + 通信)"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+publish = false
+
+[[bin]]
+name = "paint"
+path = "src/main.rs"
+
+# 方針: ルールのファイル(src/ の main.rs・narration.rs 以外)は omochabox と omochabox-kit だけを使う。
+# examples/misc/purity のテストがソースを検査する。
+[dependencies]
+omochabox.workspace = true
+omochabox-kit.workspace = true
+omochabox-runtime.workspace = true

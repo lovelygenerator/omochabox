@@ -1,0 +1,16 @@
+[package]
+name = "omochabox-kit"
+description = "Small pure functions and value types shared by omochabox rules (grid, random streams, agenda). omochabox のルールで使い回す小さな純粋関数と値型(格子・乱数の流れ・予定表)"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+repository.workspace = true
+readme = "README.md"
+keywords = ["game", "gamedev", "grid", "deterministic", "rules"]
+categories = ["game-development", "data-structures"]
+documentation = "https://docs.rs/omochabox-kit"
+
+# 部品: 状態を持たない関数と小さな値型。依存はコア(乱数 `Rng`)だけにする。
+[dependencies]
+omochabox.workspace = true

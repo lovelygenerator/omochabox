@@ -1,0 +1,16 @@
+# 村(局面の列挙): 長老と話す・買う・宿(R-010〜R-013)
+start 1
+show
+talk
+# 頼まれた後に話すと念を押される
+talk
+# 剣は 25G。始めは 10G しかない
+buy sword
+buy potion
+buy potion
+# HP は満タン
+rest
+go_out
+show
+# 森では村のコマンドは使えない
+talk

@@ -1,0 +1,72 @@
+name: Godot
+
+# Godot ブリッジ(omochabox-godot)。godot(gdext)0.5.6 は Rust 1.94 を要求するので、MSRV 1.75 を持つ本体の
+# workspace には入れず、独立した workspace として確かめる。本物の Godot を画面なしで動かし、
+# 見本の台本が Rust だけで流したときと同じ結果になることも確かめる。
+# 無料枠の節約のため、ブリッジとそれが使うクレートが変わったときだけ走らせる(考え方は ci.yml の先頭)。
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+    paths:
+      - "omochabox-godot/**"
+      - "omochabox/**"
+      - "omochabox-macros/**"
+      - "omochabox-runtime/**"
+      - "omochabox-kit/**"
+      - "examples/tutorial/01-frog/**"
+      - "examples/game/rts/skirmish/**"
+      - "Cargo.toml"
+      - ".github/workflows/godot.yml"
+      - "!**.md"
+  push:
+    branches: [main]
+    paths:
+      - "omochabox-godot/Cargo.toml"
+      - ".github/workflows/godot.yml"
+  workflow_dispatch:
+
+env:
+  CARGO_TERM_COLOR: always
+  RUSTFLAGS: -D warnings
+  GODOT_VERSION: "4.8"
+  GODOT_SHA256: df6cc1aa1dab73ae61bfe9607a4cbcd8e9d8312f1c2792bc7234c2c3bb3b8893
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  godot:
+    if: github.event.pull_request.draft != true
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: omochabox-godot
+    steps:
+      - uses: actions/checkout@v5
+      # 開発環境の Rust(1.97.0)に合わせて版を固定する(ci.yml・bevy.yml と同じ)
+      - uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: "1.97.0"
+          components: rustfmt, clippy
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: omochabox-godot
+          save-if: ${{ github.ref == 'refs/heads/main' }}
+      - name: fmt
+        run: cargo fmt --all --check
+      - name: clippy
+        run: cargo clippy --workspace --all-targets
+      - name: test
+        run: cargo test --workspace
+      - name: doc
+        run: RUSTDOCFLAGS="-D warnings" cargo doc --no-deps
+      - name: Godot の中で台本を流す
+        run: |
+          name="Godot_v${GODOT_VERSION}-stable_linux.x86_64"
+          curl -sSfL -o "$RUNNER_TEMP/godot.zip" "https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}-stable/$name.zip"
+          echo "$GODOT_SHA256  $RUNNER_TEMP/godot.zip" | sha256sum --check
+          unzip -q "$RUNNER_TEMP/godot.zip" -d "$RUNNER_TEMP"
+          cargo build --workspace
+          GODOT="$RUNNER_TEMP/$name" cargo test --workspace -- --ignored

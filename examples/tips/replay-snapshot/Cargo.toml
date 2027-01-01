@@ -1,0 +1,17 @@
+[package]
+name = "tip-replay-snapshot"
+description = "tips: 記録・再生・スナップショットからの再開"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+publish = false
+
+[lib]
+name = "tally"
+
+[dependencies]
+omochabox.workspace = true
+
+[dev-dependencies]
+omochabox-runtime.workspace = true

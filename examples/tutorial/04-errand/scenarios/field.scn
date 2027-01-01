@@ -1,0 +1,24 @@
+#!from forest
+# 森(関数に切り出す): 歩く・壁・出会って逃げる・森で薬・村へ戻る(R-020・R-022・R-031)
+show
+# 入口の1つ上の左右は壁
+walk left
+walk right
+# HP は満タン
+potion
+walk up
+walk right
+walk right
+walk down
+walk down
+walk down
+# (3,0) でスライムと出会う。逃げる
+walk left
+run
+run
+show
+# 森で薬を飲む
+potion
+# (2,0) は村の入口
+walk left
+show

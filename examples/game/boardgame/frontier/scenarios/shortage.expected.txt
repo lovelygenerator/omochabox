@@ -1,0 +1,81 @@
+[手番   0] > camp p1 v13  (行4)
+         ・p1 が v13 に野営地
+[手番   0] > trail p1 e20  (行5)
+         ・p1 が e20 に街道(費用なし)
+[手番   0] > camp p2 v10  (行6)
+         ・p2 が v10 に野営地
+[手番   0] > trail p2 e16  (行7)
+         ・p2 が e16 に街道(費用なし)
+[手番   0] > camp p3 v31  (行8)
+         ・p3 が v31 に野営地
+[手番   0] > trail p3 e45  (行9)
+         ・p3 が e45 に街道(費用なし)
+[手番   0] > camp p4 v42  (行10)
+         ・p4 が v42 に野営地
+[手番   0] > trail p4 e60  (行11)
+         ・p4 が e60 に街道(費用なし)
+[手番   0] > camp p4 v52  (行12)
+         ・p4 が v52 に野営地
+         ・p4 が最初の資源 spice=1
+[手番   0] > trail p4 e67  (行13)
+         ・p4 が e67 に街道(費用なし)
+[手番   0] > camp p3 v33  (行14)
+         ・p3 が v33 に野営地
+         ・p3 が最初の資源 salt=1
+[手番   0] > trail p3 e49  (行15)
+         ・p3 が e49 に街道(費用なし)
+[手番   0] > camp p2 v21  (行16)
+         ・p2 が v21 に野営地
+         ・p2 が最初の資源 salt=1,spice=1
+[手番   0] > trail p2 e32  (行17)
+         ・p2 が e32 に街道(費用なし)
+[手番   0] > camp p1 v4  (行18)
+         ・p1 が v4 に野営地
+         ・p1 が最初の資源 copper=1
+[手番   0] > trail p1 e7  (行19)
+         ・p1 が e7 に街道(費用なし)
+         ・初期配置を終えた
+         ・手番 1 p1
+[手番   1] > grant p3 water=19  (行23)
+         ・[仕込み] p3 に water=19
+[手番   1] > grant p1 copper=18  (行24)
+         ・[仕込み] p1 に copper=18
+[手番   1] > rig 2 2  (行27)
+         ・[仕込み] 次の目 2+2
+[手番   1] > roll p1  (行28)
+         ・p1 のサイコロ 2+2=4
+         ・p2 が生産 cloth=1
+         ・銀行の water が足りず配らない(割り当て 2 枚)
+[手番   1] > pass p1  (行29)
+         ・p1 が手番 1 を終えた
+         ・手番 2 p2
+[手番   2] > rig 5 5  (行31)
+         ・[仕込み] 次の目 5+5
+[手番   2] > roll p2  (行32)
+         ・p2 のサイコロ 5+5=10
+         ・p1 が生産 copper=1
+         ・p2 が生産 spice=1
+[手番   2] > pass p2  (行34)
+         ・p2 が手番 2 を終えた
+         ・手番 3 p3
+[手番   3] > rig 5 5  (行35)
+         ・[仕込み] 次の目 5+5
+[手番   3] > roll p3  (行36)
+         ・p3 のサイコロ 5+5=10
+         ・p2 が生産 spice=1
+[手番   3] > show  (行37)
+         → 手番 3 p3(Main)  砂嵐 h10  銀行 salt=18,spice=16,cloth=19,water=1  山札 23
+         → 盤:
+         →          h1 銅10    h2 織 3    h3 塩 9 
+         →      h4 泉12    h5 香 6    h6 織 4    h7 香10 
+         →  h8 泉 9    h9 塩11   h10 砂--*  h11 銅 5   h12 塩 8 
+         →    h13 塩 8   h14 銅 5   h15 泉 4   h16 織 9 
+         →        h17 香 5   h18 泉 6   h19 香 2 
+         → 建物: v4 p1営 / v10 p2営 / v13 p1営 / v21 p2営 / v31 p3営 / v33 p3営 / v42 p4営 / v52 p4営
+         → 街道:   p1 e7 e20 / p2 e16 e32 / p3 e45 e49 / p4 e60 e67
+         → p1  2点(公開 2)  手札 copper=20(20枚)  計画 なし  衛兵 0  街道 1
+         → p2  2点(公開 2)  手札 salt=1,spice=3,cloth=1(5枚)  計画 なし  衛兵 0  街道 1
+         → p3  2点(公開 2)  手札 salt=1,water=19(20枚)  計画 なし  衛兵 0  街道 1
+         → p4  2点(公開 2)  手札 spice=1(1枚)  計画 なし  衛兵 0  街道 1
+         → 称号: 隊商路 なし / 守備隊 なし
+         → 山札の並び: guard,guard,plenty,guard,paving,monument,guard,paving,hoard,monument,guard,guard,guard,monument,guard,guard,monument,guard,guard,plenty,guard,hoard,monument

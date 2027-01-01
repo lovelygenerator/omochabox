@@ -1,0 +1,60 @@
+name: Bevy
+
+# Bevy ブリッジ。Bevy は新しい Rust を要求するので、MSRV を持つ本体の workspace には入れず、
+# 独立した crate として確かめる(版は下で固定)。
+# 無料枠の節約のため、ブリッジとそれが使うクレートが変わったときだけ走らせる(考え方は ci.yml の先頭)。
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+    paths:
+      - "omochabox-bevy/**"
+      - "omochabox/**"
+      - "omochabox-macros/**"
+      - "omochabox-runtime/**"
+      - "examples/game/rts/skirmish/**"
+      - "Cargo.toml"
+      - ".github/workflows/bevy.yml"
+      - "!**.md"
+  push:
+    branches: [main]
+    paths:
+      - "omochabox-bevy/Cargo.toml"
+      - ".github/workflows/bevy.yml"
+  workflow_dispatch:
+
+env:
+  CARGO_TERM_COLOR: always
+  RUSTFLAGS: -D warnings
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  bevy:
+    if: github.event.pull_request.draft != true
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: omochabox-bevy
+    steps:
+      - uses: actions/checkout@v5
+      # 開発環境の Rust(1.97.0)に合わせて版を固定する。手元で通る検査が CI でも通るようにするため。
+      # 上げるときは開発環境の版を上げてから、ci.yml と bevy.yml を合わせて変える
+      - uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: "1.97.0"
+          components: rustfmt, clippy
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: omochabox-bevy
+          save-if: ${{ github.ref == 'refs/heads/main' }}
+      - name: fmt
+        run: cargo fmt --check
+      - name: clippy
+        run: cargo clippy --all-targets
+      - name: test
+        run: cargo test
+      - name: doc
+        run: RUSTDOCFLAGS="-D warnings" cargo doc --no-deps

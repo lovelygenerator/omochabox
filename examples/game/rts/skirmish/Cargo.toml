@@ -1,0 +1,19 @@
+[package]
+name = "game-rts-skirmish"
+description = "見本: skirmish(拠点と生産・3種の相性・霧のある2人の小さな RTS)"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+publish = false
+
+[[bin]]
+name = "skirmish"
+path = "src/main.rs"
+
+# 方針: ルールのファイル(src/ の main.rs・narration.rs 以外)は omochabox と omochabox-kit だけを使う。
+# examples/misc/purity のテストがソースを検査する。
+[dependencies]
+omochabox.workspace = true
+omochabox-kit.workspace = true
+omochabox-runtime.workspace = true

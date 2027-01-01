@@ -1,0 +1,31 @@
+#!quiet
+# とんぼ: とんぼのいる巣をうめると +100(R-055・K-02)。道すじは、死なずにとんぼのいる巣へ着く最短の手順を幅優先で探したもの
+start 1
+@0 hop left
+@1 hop left
+@2 hop left
+@3 hop left
+@4 hop left
+@5 hop left
+@32 hop up
+@33 hop up
+@34 hop up
+@35 hop right
+@39 hop right
+@40 hop up
+@41 hop left
+@42 hop left
+@48 hop up
+@49 hop up
+@50 hop up
+@51 hop up
+@52 hop left
+@56 hop left
+@57 hop right
+@58 hop up
+@59 hop right
+@60
+# とんぼは巣0 (1,10) にいる
+show
+hop up
+show

@@ -1,0 +1,16 @@
+# den: 巣(R-019, R-033)。シード 153 の6階は、出発 (31,10) の近くに巣の部屋がある(入口 (27,6))
+start 153
+warp 6
+show
+repeat 3
+move w
+end
+move n
+move n
+move n
+move w
+# 入口は巣の部屋に属するので、ここで全員が起きる
+move n
+show
+wait
+show

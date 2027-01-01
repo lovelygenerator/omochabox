@@ -1,0 +1,18 @@
+[package]
+name = "tutorial-frog-view"
+description = "チュートリアル第1回: かえるの川わたりを Macroquad で描く(ルールのクレートは変えない)"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+publish = false
+
+[[bin]]
+name = "frog-view"
+path = "src/main.rs"
+
+# 描画・入力だけ。ルールは書かない。
+[dependencies]
+tutorial-frog = { path = ".." }
+omochabox-runtime.workspace = true
+macroquad = { version = "0.4", default-features = false }

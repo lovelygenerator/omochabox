@@ -1,0 +1,2 @@
+# {{name}}: 表の遷移を順にたどる(`cargo omochabox pattern apply state-machine` で生成)
+{{script}}

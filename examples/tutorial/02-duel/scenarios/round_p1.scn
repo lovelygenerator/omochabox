@@ -1,0 +1,10 @@
+#!as p1
+# round.scn と同じ操作を p1 から見る。p2 の札は開くまで「?」で、自分の札は見える。シードと p2 の操作の行は見えない。
+start 50
+show
+play p1 3
+step
+show
+play p2 5
+step until awaiting max 1
+show

@@ -1,0 +1,7 @@
+#!from near_goal
+# ゴールの3マス手前から始める。ちょうど 20 に止まるまで振る(超えた分は戻る)
+show
+roll
+roll
+roll
+show

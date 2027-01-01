@@ -1,0 +1,115 @@
+[手番   0] > camp p1 v13  (行5)
+         ・p1 が v13 に野営地
+[手番   0] > trail p1 e20  (行6)
+         ・p1 が e20 に街道(費用なし)
+[手番   0] > camp p2 v10  (行7)
+         ・p2 が v10 に野営地
+[手番   0] > trail p2 e16  (行8)
+         ・p2 が e16 に街道(費用なし)
+[手番   0] > camp p3 v31  (行9)
+         ・p3 が v31 に野営地
+[手番   0] > trail p3 e45  (行10)
+         ・p3 が e45 に街道(費用なし)
+[手番   0] > camp p4 v42  (行11)
+         ・p4 が v42 に野営地
+[手番   0] > trail p4 e60  (行12)
+         ・p4 が e60 に街道(費用なし)
+[手番   0] > camp p4 v52  (行13)
+         ・p4 が v52 に野営地
+         ・p4 が最初の資源 spice=1
+[手番   0] > trail p4 e67  (行14)
+         ・p4 が e67 に街道(費用なし)
+[手番   0] > camp p3 v33  (行15)
+         ・p3 が v33 に野営地
+         ・p3 が最初の資源 salt=1
+[手番   0] > trail p3 e49  (行16)
+         ・p3 が e49 に街道(費用なし)
+[手番   0] > camp p2 v21  (行17)
+         ・p2 が v21 に野営地
+         ・p2 が最初の資源 salt=1,spice=1
+[手番   0] > trail p2 e32  (行18)
+         ・p2 が e32 に街道(費用なし)
+[手番   0] > camp p1 v4  (行19)
+         ・p1 が v4 に野営地
+         ・p1 が最初の資源 copper=1
+[手番   0] > trail p1 e7  (行20)
+         ・p1 が e7 に街道(費用なし)
+         ・初期配置を終えた
+         ・手番 1 p1
+[手番   1] > rig 1 1  (行24)
+         ・[仕込み] 次の目 1+1
+[手番   1] > roll p1  (行25)
+         ・p1 のサイコロ 1+1=2
+         ・p4 が生産 spice=1
+[手番   1] > grant p1 salt=3,copper=1  (行26)
+         ・[仕込み] p1 に salt=3,copper=1
+[手番   1] > bank p1 copper copper  (行28)
+         ・(無視: p1 交易の条件が誤り)
+[手番   1] > bank p1 salt water  (行30)
+         ・(無視: p1 資源が足りない)
+[手番   1] > grant p1 salt=1  (行31)
+         ・[仕込み] p1 に salt=1
+[手番   1] > bank p1 salt water  (行32)
+         ・p1 の市場の交易: salt 4 枚 → water 1 枚
+[手番   1] > bank p1 copper cloth  (行34)
+         ・p1 の市場の交易: copper 2 枚 → cloth 1 枚
+[手番   1] > bank p1 water spice  (行36)
+         ・(無視: p1 資源が足りない)
+[手番   1] > pass p1  (行37)
+         ・p1 が手番 1 を終えた
+         ・手番 2 p2
+[手番   2] > rig 1 1  (行39)
+         ・[仕込み] 次の目 1+1
+[手番   2] > roll p2  (行40)
+         ・p2 のサイコロ 1+1=2
+         ・p4 が生産 spice=1
+[手番   2] > grant p2 salt=2  (行41)
+         ・[仕込み] p2 に salt=2
+[手番   2] > bank p2 salt copper  (行42)
+         ・p2 の市場の交易: salt 3 枚 → copper 1 枚
+[手番   2] > bank p2 spice cloth  (行44)
+         ・(無視: p2 資源が足りない)
+[手番   2] > pass p2  (行45)
+         ・p2 が手番 2 を終えた
+         ・手番 3 p3
+[手番   3] > rig 1 1  (行47)
+         ・[仕込み] 次の目 1+1
+[手番   3] > roll p3  (行48)
+         ・p3 のサイコロ 1+1=2
+         ・p4 が生産 spice=1
+[手番   3] > grant p3 spice=2,salt=2  (行49)
+         ・[仕込み] p3 に salt=2,spice=2
+[手番   3] > bank p3 salt water  (行50)
+         ・(無視: p3 資源が足りない)
+[手番   3] > bank p3 spice cloth  (行51)
+         ・p3 の市場の交易: spice 2 枚 → cloth 1 枚
+[手番   3] > pass p3  (行52)
+         ・p3 が手番 3 を終えた
+         ・手番 4 p4
+[手番   4] > rig 1 1  (行54)
+         ・[仕込み] 次の目 1+1
+[手番   4] > roll p4  (行55)
+         ・p4 のサイコロ 1+1=2
+         ・p4 が生産 spice=1
+[手番   4] > grant p4 cloth=18,water=3  (行56)
+         ・[仕込み] p4 に cloth=18,water=3
+[手番   4] > bank p4 water cloth  (行57)
+         ・(無視: p4 銀行に足りない)
+[手番   4] > bank p4 water copper  (行58)
+         ・p4 の市場の交易: water 3 枚 → copper 1 枚
+[手番   4] > show  (行59)
+         → 手番 4 p4(Main)  砂嵐 h10  銀行 salt=17,spice=14,water=19,copper=18  山札 23
+         → 盤:
+         →          h1 銅10    h2 織 3    h3 塩 9 
+         →      h4 泉12    h5 香 6    h6 織 4    h7 香10 
+         →  h8 泉 9    h9 塩11   h10 砂--*  h11 銅 5   h12 塩 8 
+         →    h13 塩 8   h14 銅 5   h15 泉 4   h16 織 9 
+         →        h17 香 5   h18 泉 6   h19 香 2 
+         → 建物: v4 p1営 / v10 p2営 / v13 p1営 / v21 p2営 / v31 p3営 / v33 p3営 / v42 p4営 / v52 p4営
+         → 街道:   p1 e7 e20 / p2 e16 e32 / p3 e45 e49 / p4 e60 e67
+         → p1  2点(公開 2)  手札 cloth=1,water=1(2枚)  計画 なし  衛兵 0  街道 1
+         → p2  2点(公開 2)  手札 spice=1,copper=1(2枚)  計画 なし  衛兵 0  街道 1
+         → p3  2点(公開 2)  手札 salt=3,cloth=1(4枚)  計画 なし  衛兵 0  街道 1
+         → p4  2点(公開 2)  手札 spice=5,cloth=18,copper=1(24枚)  計画 なし  衛兵 0  街道 1
+         → 称号: 隊商路 なし / 守備隊 なし
+         → 山札の並び: guard,guard,plenty,guard,paving,monument,guard,paving,hoard,monument,guard,guard,guard,monument,guard,guard,monument,guard,guard,plenty,guard,hoard,monument

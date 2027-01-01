@@ -1,0 +1,19 @@
+[package]
+name = "tip-coverage"
+description = "tips: 全コマンド・全理由・全結果が使われたか確かめる"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+publish = false
+
+[lib]
+name = "safe"
+
+[[bin]]
+name = "safe"
+path = "src/main.rs"
+
+[dependencies]
+omochabox.workspace = true
+omochabox-runtime.workspace = true

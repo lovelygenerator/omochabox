@@ -1,0 +1,20 @@
+# 無効な操作の理由をすべて出す(Finished は siege.scn)
+# お金が足りない
+train red cavalry
+train red cavalry
+# 相手のユニット・いないユニット
+spawn blue archer 700 320
+stop red u1
+move red u99 100 100
+attack blue u99 100 100
+# 列がいっぱい: お金が 400 になってから、歩兵を6体頼む(6体目が断られる)
+@750 train blue infantry
+train blue infantry
+train blue infantry
+train blue infantry
+train blue infantry
+train blue infantry
+# ユニットの上限: 赤は u2 の1体。仕込みで 39 体置くと 40 になり、生産も仕込みも断られる
+repeat 39 spawn red infantry 60 600
+train red infantry
+spawn red infantry 60 600

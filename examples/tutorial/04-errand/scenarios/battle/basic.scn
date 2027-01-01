@@ -1,0 +1,13 @@
+# 戦闘のルール集合を単独で(村や森を通らない): 攻撃・防御・薬・逃げる(B-001〜B-020)
+begin wolf 20 1 false 10
+show
+# HP は満タンではないが、まず攻撃
+attack
+defend
+potion
+# 薬は1つだけ
+potion
+run
+run
+run
+show

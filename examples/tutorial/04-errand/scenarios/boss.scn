@@ -1,0 +1,25 @@
+#!from boss
+# ヌシ戦: 剣と薬3つ・HP 満タンでヌシの1つ下から(開始局面 boss)。溜めには防御で受け、怒りの後もしのいで勝つ
+# 勝ったら村へ帰り、長老に薬草を渡してクリア(R-031・R-010)
+show
+walk up
+show
+attack
+attack
+attack
+defend
+potion
+potion
+defend
+potion
+attack
+defend
+attack
+show
+walk down
+walk down
+walk down
+walk down
+walk left
+walk left
+talk

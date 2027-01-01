@@ -1,0 +1,17 @@
+[package]
+name = "tip-seeded-random"
+description = "tips: シード付き乱数を状態に持つ"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+publish = false
+
+[lib]
+name = "dice"
+
+[dependencies]
+omochabox.workspace = true
+
+[dev-dependencies]
+omochabox-runtime.workspace = true

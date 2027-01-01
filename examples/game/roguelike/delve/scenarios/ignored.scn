@@ -1,0 +1,33 @@
+# ignored: 無効な操作は黙って捨てず、理由つきの Ignored で返す(4 章)
+wait
+place slime 7 4
+start 42
+start 43
+descend
+use 9
+use 0
+use 1
+give sword
+use 3
+give blow
+use 4
+give stone
+use 5
+zap 2 e
+equip 2
+throw 1 e
+drop 2
+drop 2
+place slime 0 0
+place slime 13 3
+place slime 13 3
+trap gas 6 4
+trap pit 14 3
+trap pit 14 3
+warp 0
+warp 11
+repeat 16
+give jerky
+end
+give jerky
+show

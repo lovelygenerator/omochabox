@@ -1,0 +1,19 @@
+[package]
+name = "game-boardgame-frontier-view"
+description = "見本 frontier の画面(Macroquad)。p1 を人が操作し、ほかの席を遊び手が動かす。台本も再生できる(ルールのクレートは変えない)"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+publish = false
+
+[[bin]]
+name = "frontier-view"
+path = "src/main.rs"
+
+# 描画・入力だけ。ルールは書かない。
+[dependencies]
+game-boardgame-frontier = { path = ".." }
+omochabox.workspace = true
+omochabox-runtime.workspace = true
+macroquad = { version = "0.4", default-features = false }

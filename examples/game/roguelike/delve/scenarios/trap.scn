@@ -1,0 +1,11 @@
+# trap: 3種の罠(R-080, R-032)。矢の罠でちから −1、眠りの霧で眠る、落とし穴で次の階へ
+start 255
+trap arrow 30 12
+trap gas 31 12
+trap pit 32 12
+move e
+move e
+move e
+show
+move e
+show

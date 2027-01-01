@@ -1,0 +1,14 @@
+[package]
+name = "misc-patterns"
+description = "カタログの足場(cargo omochabox pattern apply)を代表的な引数で生成した結果。生成物がコンパイルでき、テストが通ることを確かめる"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+publish = false
+
+[dependencies]
+omochabox.workspace = true
+
+[dev-dependencies]
+omochabox-runtime.workspace = true

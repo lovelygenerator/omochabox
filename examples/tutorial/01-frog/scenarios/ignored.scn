@@ -1,0 +1,15 @@
+# 受け付けない操作: 始める前の hop・2回目の start・盤の外への hop・決着の後の操作(SPEC 4 章)
+hop up
+start 30
+start 2
+# 手前の岸の下は盤の外
+hop down
+repeat 6 hop l
+# 左端(0,0)
+hop left
+# 3回死んで決着させる((0,3) と (6,2) には車がいる)
+repeat 3 hop up
+repeat 2 hop up
+repeat 2 hop up
+hop up
+start 3

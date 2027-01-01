@@ -1,0 +1,12 @@
+[package]
+name = "{{rules}}"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+# ルールのクレート: 依存は omochabox だけ(runtime はテストでだけ使う)
+[dependencies]
+omochabox.workspace = true
+
+[dev-dependencies]
+omochabox-runtime.workspace = true

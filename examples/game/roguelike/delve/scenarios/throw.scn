@@ -1,0 +1,21 @@
+# throw: 投げる・薬の効果(敵)・外れ・落ちる場所(R-063, R-065, R-066, R-069)
+start 19
+# 壁に向かって投げると足元に落ちる。足元にアイテムがあれば近くのマスにずれる
+give jerky
+drop 3
+give jerky
+throw 3 w
+place slime 45 21
+# 毒薬: 当たれば 5 ダメージ。薬は消える
+give poison
+throw 3 e
+# 石: 4 ダメージ
+give stone
+throw 3 e
+# HP の多いのろがめに石を投げ続け、外れを出す(外れた石も止まった所に落ちる)。
+place tortoise 47 21
+repeat 6
+give stone
+throw 3 e
+end
+show

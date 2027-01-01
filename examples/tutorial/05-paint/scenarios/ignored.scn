@@ -1,0 +1,13 @@
+#!quiet
+# 受け付けない操作(SPEC 4 章)
+steer p1 up
+dash p2
+start 1
+start 2
+dash p1
+dash p1
+@20
+dash p1
+step until finished max 700
+steer p1 up
+start 3

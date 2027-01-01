@@ -1,0 +1,8 @@
+dim 3           # 消えているので何も起きない
+switch_on
+dim 9           # 範囲に丸められる
+step
+dim 2
+show
+switch_off
+show

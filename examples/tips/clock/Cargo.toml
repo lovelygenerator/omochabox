@@ -1,0 +1,19 @@
+[package]
+name = "tip-clock"
+description = "tips: ゲームの中の時刻で台本を書く"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+publish = false
+
+[lib]
+name = "oven"
+
+[[bin]]
+name = "oven"
+path = "src/main.rs"
+
+[dependencies]
+omochabox.workspace = true
+omochabox-runtime.workspace = true

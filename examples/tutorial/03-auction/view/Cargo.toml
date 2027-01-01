@@ -1,0 +1,19 @@
+[package]
+name = "tutorial-auction-view"
+description = "チュートリアル第3回: 封をした入札の競りを Macroquad で描く(自分は p1、ほかの席は遊び手。ルールのクレートは変えない)"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+publish = false
+
+[[bin]]
+name = "auction-view"
+path = "src/main.rs"
+
+# 描画・入力だけ。ルールは書かない。
+[dependencies]
+tutorial-auction = { path = ".." }
+omochabox.workspace = true
+omochabox-runtime.workspace = true
+macroquad = { version = "0.4", default-features = false }

@@ -1,0 +1,7 @@
+target/
+*.png
+!docs/img/*.png
+omochabox-bevy/Cargo.lock
+omochabox-yomi/Cargo.lock
+omochabox-godot/Cargo.lock
+.godot/

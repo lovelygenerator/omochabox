@@ -1,0 +1,17 @@
+[package]
+name = "tip-turn-vs-tick"
+description = "tips: ターン制とティック制(1ステップの意味)"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+publish = false
+
+[lib]
+name = "turret"
+
+[dependencies]
+omochabox.workspace = true
+
+[dev-dependencies]
+omochabox-runtime.workspace = true

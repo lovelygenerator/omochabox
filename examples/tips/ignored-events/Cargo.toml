@@ -1,0 +1,17 @@
+[package]
+name = "tip-ignored-events"
+description = "tips: 局面に合わない操作を Ignored で返す"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+publish = false
+
+[lib]
+name = "door"
+
+[dependencies]
+omochabox.workspace = true
+
+[dev-dependencies]
+omochabox-runtime.workspace = true

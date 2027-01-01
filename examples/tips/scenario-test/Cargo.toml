@@ -1,0 +1,19 @@
+[package]
+name = "tip-scenario-test"
+description = "tips: 台本と期待ログのスナップショットテスト"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+publish = false
+
+[lib]
+name = "vending"
+
+[[bin]]
+name = "vending"
+path = "src/main.rs"
+
+[dependencies]
+omochabox.workspace = true
+omochabox-runtime.workspace = true

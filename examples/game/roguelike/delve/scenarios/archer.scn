@@ -1,0 +1,14 @@
+# archer: 射撃(R-042 の 2)。直線上(距離 2〜6、間に壁も個体もない)なら撃つ。そうでなければ近づいてくる
+start 1
+place archer 30 12
+wait
+wait
+show
+# 階を作り直して、同じ部屋の直線上にない (32,11) に置く(出発は (27,12))。近づいて直線上に来てから撃つ
+warp 1
+place archer 32 11
+wait
+show
+wait
+wait
+show

@@ -1,0 +1,18 @@
+[package]
+name = "game-boardgame-frontier"
+description = "見本: frontier(2〜4人の隊商のボードゲーム)"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+publish = false
+
+[[bin]]
+name = "frontier"
+path = "src/main.rs"
+
+# 方針: ルールのファイル(src/ の main.rs・narration.rs 以外)は omochabox だけを使う。
+# examples/misc/purity のテストがソースを検査する。
+[dependencies]
+omochabox.workspace = true
+omochabox-runtime.workspace = true

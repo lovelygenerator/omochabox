@@ -1,0 +1,10 @@
+#!as spectator
+# round.scn と同じ操作を観戦者から見る。どちらの札も開くまで見えない。
+start 50
+show
+play p1 3
+step
+show
+play p2 5
+step until awaiting max 1
+show

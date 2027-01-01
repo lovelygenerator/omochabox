@@ -1,0 +1,19 @@
+[package]
+name = "game-roguelike-delve-view"
+description = "見本 delve の画面(Macroquad)。プレイヤー視点のタイル画面をキーで遊ぶ。遊び手に任せたり、台本を再生したりもできる(ルールのクレートは変えない)"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+publish = false
+
+[[bin]]
+name = "delve-view"
+path = "src/main.rs"
+
+# 描画・入力だけ。ルールは書かない。
+[dependencies]
+game-roguelike-delve = { path = ".." }
+omochabox.workspace = true
+omochabox-runtime.workspace = true
+macroquad = { version = "0.4", default-features = false }

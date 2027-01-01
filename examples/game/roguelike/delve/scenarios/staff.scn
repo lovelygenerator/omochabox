@@ -1,0 +1,19 @@
+# staff: 押し返し・遅らせ・入れ替え・回数 0・外れ(R-064)
+start 18
+give blow
+give slow
+give swap
+place slime 27 5
+# 押し返し: 壁で止まって 5 ダメージ、当てて識別
+zap 3 e
+# 遅らせ: Normal → Slow
+zap 4 e
+# 入れ替え: プレイヤーと敵が入れ替わる
+zap 5 e
+show
+# 外れ: 西は壁
+zap 3 w
+# 回数を使い切る(押し返しの杖は 3 回)
+zap 3 w
+zap 3 w
+show

@@ -1,0 +1,29 @@
+#!format brief
+# R-030: 遊び手どうし(p1 は賞品が大きいと最大の札・小さいと最小の札、p2 は賞品に近い札)の1回。
+# tests/measure.rs の「台本を書き出す」(DUEL_SEED=4)の操作列を、回ごとに advance で区切ったもの。
+start 4
+play p2 6
+play p1 8
+advance
+play p2 5
+play p1 1
+advance
+play p1 2
+play p2 2
+advance
+play p2 7
+play p1 7
+advance
+play p1 6
+play p2 1
+advance
+play p2 8
+play p1 5
+advance
+play p1 3
+play p2 4
+advance
+play p1 4
+play p2 3
+advance
+show

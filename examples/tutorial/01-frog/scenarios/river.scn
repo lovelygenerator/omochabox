@@ -1,0 +1,12 @@
+# 川: 丸太に乗ると、列が動くたびに一緒に流され(R-020・R-021)、盤の右端の先へ流されると死ぬ
+start 28
+hop up
+@2 hop up
+@3 hop up
+@4 hop up
+@5 hop up
+# (6,6) は丸太。6 行目は 3 ティックごとに右へ動く
+hop up
+show
+step 20
+show

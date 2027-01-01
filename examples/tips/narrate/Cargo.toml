@@ -1,0 +1,19 @@
+[package]
+name = "tip-narrate"
+description = "tips: 表示文言 Narrate と jsonl ログ"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+publish = false
+
+[lib]
+name = "lamp"
+
+[[bin]]
+name = "lamp"
+path = "src/main.rs"
+
+[dependencies]
+omochabox.workspace = true
+omochabox-runtime.workspace = true

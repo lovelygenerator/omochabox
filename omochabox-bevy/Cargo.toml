@@ -1,0 +1,22 @@
+[package]
+name = "omochabox-bevy"
+description = "Run omochabox rules inside Bevy (Resource, Message, FixedUpdate). omochabox のルールを Bevy の中で動かすブリッジ"
+version = "0.1.0"
+edition = "2021"
+license = "MIT OR Apache-2.0"
+repository = "https://github.com/lovelygenerator/omochabox"
+readme = "README.md"
+keywords = ["game", "gamedev", "bevy", "deterministic"]
+categories = ["game-development"]
+publish = false # crates.io には出さない(リポジトリから使う)
+
+# Bevy は最新の Rust を要求するため、MSRV を持つ本体の workspace には入れず、独立した crate にしている。
+[dependencies]
+omochabox = { path = "../omochabox", version = "0.1.0" }
+omochabox-runtime = { path = "../omochabox-runtime", version = "0.1.0" }
+bevy_app = "0.20"
+bevy_ecs = "0.20"
+
+[dev-dependencies]
+bevy_time = "0.20" # 実機の FixedUpdate(Time<Fixed>)で回すテストだけに使う
+game-rts-skirmish = { path = "../examples/game/rts/skirmish" }

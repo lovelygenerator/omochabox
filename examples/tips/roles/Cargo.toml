@@ -1,0 +1,19 @@
+[package]
+name = "tip-roles"
+description = "tips: 見る人ごとに伏せる"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+publish = false
+
+[lib]
+name = "hide"
+
+[[bin]]
+name = "hide"
+path = "src/main.rs"
+
+[dependencies]
+omochabox.workspace = true
+omochabox-runtime.workspace = true

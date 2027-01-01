@@ -1,0 +1,12 @@
+# 水: 丸太のない川のマスへ跳ぶと死ぬ(R-030)
+start 28
+hop up
+@2 hop up
+@3 hop up
+@4 hop up
+@5 hop up
+show
+# (4,6) は水
+hop left
+hop left
+hop up

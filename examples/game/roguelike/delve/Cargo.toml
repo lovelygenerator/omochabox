@@ -1,0 +1,19 @@
+[package]
+name = "game-roguelike-delve"
+description = "見本: delve(全10階を1人で降りるローグライク)"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+publish = false
+
+[[bin]]
+name = "delve"
+path = "src/main.rs"
+
+# 方針: ルールのファイル(src/ の main.rs・narration.rs 以外)は omochabox と omochabox-kit だけを使う。
+# examples/misc/purity のテストがソースを検査する。
+[dependencies]
+omochabox.workspace = true
+omochabox-kit.workspace = true
+omochabox-runtime.workspace = true

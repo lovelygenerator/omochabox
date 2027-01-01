@@ -1,0 +1,11 @@
+#!from boss
+# 店と宿の残りの理由: 剣はもう持っている・薬はもう持てない・HP は満タン(開始局面 boss から村へ戻る)
+walk down
+walk down
+walk down
+walk left
+walk left
+buy sword
+buy potion
+rest
+show

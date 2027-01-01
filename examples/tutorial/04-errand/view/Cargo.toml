@@ -1,0 +1,18 @@
+[package]
+name = "tutorial-errand-view"
+description = "チュートリアル第4回: 森のおつかいを Macroquad で描く(シーンごとに画面が切り替わる。ルールのクレートは変えない)"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+publish = false
+
+[[bin]]
+name = "errand-view"
+path = "src/main.rs"
+
+# 描画・入力だけ。ルールは書かない。
+[dependencies]
+tutorial-errand = { path = ".." }
+omochabox-runtime.workspace = true
+macroquad = { version = "0.4", default-features = false }

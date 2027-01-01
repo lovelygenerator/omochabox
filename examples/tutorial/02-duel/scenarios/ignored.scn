@@ -1,0 +1,32 @@
+# 4 章: 受け付けない操作。席のある操作の無視は、その席(と審判)にだけ見える。
+play p1 1
+start 3
+start 4
+play p1 2
+play p1 3
+play p2 2
+step
+play p1 2
+play p1 1
+play p2 1
+step until awaiting max 1
+play p1 3
+play p2 3
+advance
+play p1 4
+play p2 4
+advance
+play p1 5
+play p2 5
+advance
+play p1 6
+play p2 6
+advance
+play p1 7
+play p2 7
+advance
+play p1 8
+play p2 8
+advance
+start 5
+play p1 1

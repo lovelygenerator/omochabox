@@ -1,0 +1,71 @@
+[workspace]
+members = [
+    "omochabox",
+    "omochabox-macros",
+    "omochabox-runtime",
+    "omochabox-kit",
+    "omochabox-cli",
+    "examples/tips/minimal",
+    "examples/tips/command-args",
+    "examples/tips/turn-vs-tick",
+    "examples/tips/seeded-random",
+    "examples/tips/ignored-events",
+    "examples/tips/aggregate",
+    "examples/tips/fuzz",
+    "examples/tips/scenario-test",
+    "examples/tips/diagram",
+    "examples/tips/narrate",
+    "examples/tips/replay-snapshot",
+    "examples/tips/grid-delta",
+    "examples/tips/command-queue",
+    "examples/tips/lockstep",
+    "examples/tips/clippy-determinism",
+    "examples/tips/status",
+    "examples/tips/roles",
+    "examples/tips/policy-tally",
+    "examples/tips/lookahead",
+    "examples/tips/coverage",
+    "examples/tips/starts",
+    "examples/tips/quiet",
+    "examples/tips/step-when",
+    "examples/tips/clock",
+    "examples/game/rts/skirmish",
+    "examples/game/boardgame/frontier",
+    "examples/game/roguelike/delve",
+    "examples/tutorial/01-frog",
+    "examples/tutorial/01-frog/view",
+    "examples/tutorial/02-duel",
+    "examples/tutorial/02-duel/view",
+    "examples/tutorial/03-auction",
+    "examples/tutorial/03-auction/view",
+    "examples/tutorial/04-errand",
+    "examples/tutorial/04-errand/view",
+    "examples/tutorial/05-paint",
+    "examples/tutorial/05-paint/view",
+    "examples/game/rts/skirmish/view",
+    "examples/game/boardgame/frontier/view",
+    "examples/game/roguelike/delve/view",
+    "examples/misc/purity",
+    "examples/misc/patterns",
+]
+resolver = "2"
+# Bevy ブリッジは Bevy が新しい Rust を要求するため、MSRV 検証の対象にしない独立した crate
+exclude = ["omochabox-bevy"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+license = "MIT OR Apache-2.0"
+rust-version = "1.75"
+repository = "https://github.com/lovelygenerator/omochabox"
+
+[workspace.dependencies]
+omochabox = { path = "omochabox", version = "0.1.0" }
+omochabox-macros = { path = "omochabox-macros", version = "0.1.0" }
+omochabox-runtime = { path = "omochabox-runtime", version = "0.1.0" }
+omochabox-kit = { path = "omochabox-kit", version = "0.1.0" }
+
+# テスト(総当たり・ランダム操作列・遊び手)が計算の重い見本を多く回すので、軽い最適化を付ける。
+# 桁あふれの検査と debug_assert は開発用の既定のまま有効
+[profile.dev]
+opt-level = 1

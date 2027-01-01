@@ -1,0 +1,38 @@
+# 初期配置: 置き順の席・距離の規則・離れた街道・2 巡目の最初の資源・手番 1 の開始
+# (R-010 R-020 R-021 K-01 K-02)
+# 設定が範囲の外(人数 5・目標 2 点)
+setup p1 5 1 fixed 10 0
+setup p1 4 1 fixed 2 0
+setup p3 4 1 fixed 10 0
+# 順でない席(p2)が置く
+camp p2 v10
+# 最初の置き場所に野営地を置く前に街道は置けない
+trail p1 e20
+camp p1 v13
+# 置いたばかりの野営地に接しない街道
+trail p1 e1
+# 野営地の途中で別の野営地は置けない
+camp p1 v9
+trail p1 e20
+# 距離の規則(v13 の隣 v9)・同じ頂点
+camp p2 v9
+camp p2 v13
+camp p2 v10
+trail p2 e16
+camp p3 v31
+trail p3 e45
+camp p4 v42
+trail p4 e60
+# 2 巡目は p4 から
+camp p3 v33
+camp p4 v52
+trail p4 e67
+camp p3 v33
+trail p3 e49
+camp p2 v21
+trail p2 e32
+# 初期配置の途中で設定は変えられない
+setup p1 3 9 fixed 10 0
+camp p1 v4
+trail p1 e7
+show

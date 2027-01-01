@@ -1,0 +1,14 @@
+# 受け付けない操作(SPEC 4.1)。剣・薬が満ちているときの理由は shop.scn、決着の後は gameover.scn
+talk
+start 1
+start 2
+# 村では歩けない
+walk up
+buy sword
+rest
+go_out
+walk left
+# 森では店も宿も使えない
+buy potion
+rest
+attack

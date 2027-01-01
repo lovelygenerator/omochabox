@@ -1,0 +1,17 @@
+[package]
+name = "tip-grid-delta"
+description = "tips: 大規模: 格子による近傍探索と差分"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+publish = false
+
+[lib]
+name = "swarm"
+
+[dependencies]
+omochabox.workspace = true
+
+[dev-dependencies]
+omochabox-runtime.workspace = true

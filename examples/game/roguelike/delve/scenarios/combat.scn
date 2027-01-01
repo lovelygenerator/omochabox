@@ -1,0 +1,13 @@
+# combat: 攻撃・外れ・倒す・経験値とレベル(K-11, K-12, R-075, K-16)
+# やり兵(経験値 8)と殴り合って倒し、ねばねば(経験値 2)を倒すと経験値 10 でレベル 2 になる
+start 26
+place spearman 13 12
+move e
+move e
+move e
+show
+place slime 12 11
+move n
+# 残り HP 2 のやり兵を倒して経験値 10
+move e
+show

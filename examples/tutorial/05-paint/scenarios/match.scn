@@ -1,0 +1,141 @@
+#!format brief
+#!quiet
+# 対戦: 塗る遊び手どうし(tests/common の Match)の操作列を書き出したもの(R-040)
+# 作り方: PAINT_SEED=1 cargo test -p tutorial-paint --test measure 台本 -- --ignored --nocapture
+start 1
+dash p1
+dash p2
+@9 steer p1 down
+steer p2 up
+@10 steer p1 left
+steer p2 right
+@33 steer p1 down
+steer p2 up
+@36 steer p1 right
+steer p2 left
+@42 steer p1 down
+steer p2 up
+@45 steer p1 left
+steer p2 right
+@54 steer p1 up
+steer p2 down
+@63 dash p1
+dash p2
+@66 steer p1 right
+steer p2 left
+@68 steer p1 up
+steer p2 down
+@69 steer p1 left
+steer p2 right
+@71 steer p1 up
+steer p2 down
+@72 steer p1 right
+steer p2 left
+@99 steer p1 down
+steer p2 up
+@102 steer p1 left
+steer p2 right
+@111 steer p1 down
+steer p2 up
+@114 steer p1 right
+steer p2 left
+@123 steer p1 down
+steer p2 up
+@135 steer p1 right
+steer p2 left
+@138 steer p1 down
+steer p2 up
+@141 steer p1 left
+steer p2 right
+@150 steer p1 down
+steer p2 up
+@153 steer p1 right
+steer p2 left
+@162 steer p1 down
+steer p2 up
+@165 steer p1 left
+steer p2 right
+@195 steer p1 up
+steer p2 down
+@198 steer p1 right
+steer p2 left
+@210 steer p1 up
+steer p2 down
+@213 steer p1 left
+steer p2 right
+@225 steer p1 up
+steer p2 down
+@237 steer p1 left
+steer p2 right
+@240 steer p1 up
+steer p2 down
+@243 steer p1 right
+steer p2 left
+@249 steer p1 up
+steer p2 down
+@252 steer p1 left
+steer p2 right
+@258 steer p1 up
+steer p2 down
+@261 steer p1 right
+steer p2 left
+@291 steer p1 down
+steer p2 up
+@294 steer p1 left
+steer p2 left
+@297 steer p2 up
+@303 steer p1 down
+@306 steer p1 right
+@318 steer p1 up
+@321 steer p2 right
+@327 steer p1 left
+@328 dash p1
+@339 steer p1 down
+@354 steer p2 down
+@357 steer p2 left
+@369 steer p1 right
+steer p2 down
+@372 steer p2 right
+@387 steer p2 down
+@388 dash p2
+@396 steer p2 left
+@399 steer p1 up
+@414 steer p1 left
+@426 steer p2 up
+@432 steer p1 up
+@435 steer p1 right
+@450 steer p2 left
+@453 steer p2 down
+@454 dash p2
+@456 steer p1 down
+@461 steer p2 right
+@474 steer p1 right
+@477 steer p1 up
+@486 steer p2 up
+@495 steer p2 left
+@501 steer p1 left
+@513 steer p2 up
+@516 steer p2 right
+@522 steer p1 up
+@525 steer p1 right
+@537 steer p2 down
+@543 steer p2 right
+@546 steer p1 up
+steer p2 up
+@549 steer p1 right
+@552 steer p1 left
+@555 steer p2 left
+@558 steer p1 down
+@567 steer p1 left
+@573 steer p2 up
+@576 steer p1 down
+steer p2 left
+@579 steer p2 down
+@582 steer p1 right
+steer p2 left
+@585 steer p2 up
+@588 steer p1 down
+@591 steer p2 left
+@594 steer p1 left
+step 6
+show

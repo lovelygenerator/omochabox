@@ -1,0 +1,10 @@
+# R-010・R-020: 1回分。1人目が出しただけでは進まず(相手を待つ)、2人がそろってから開く。
+# 同じ操作を p1・観戦者から見たログは round_p1.scn・round_spectator.scn。
+start 50
+show
+play p1 3
+step
+show
+play p2 5
+step until awaiting max 1
+show

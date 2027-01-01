@@ -1,0 +1,14 @@
+# R-030: 同点の席は同じ順位の組になる。p3 だけが1品目を 1 で落札し、残りは全員が見送る。
+# p1 と p2 は所持金 30 のままで同点(p3 は 29 + 値打ち)。
+start 3 7
+bid p1 0
+bid p2 0
+bid p3 1
+step
+repeat 5
+bid p1 0
+bid p2 0
+bid p3 0
+step
+end
+show

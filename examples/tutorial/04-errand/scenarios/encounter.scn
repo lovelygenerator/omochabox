@@ -1,0 +1,17 @@
+# 出会いと戦闘(全体の台本): 草むらで出会い、戦闘のコマンドは戦闘のルール集合へ委譲される(R-030・R-031)
+start 250
+talk
+go_out
+walk up
+walk left
+walk up
+walk up
+walk right
+# (3,4) でオオカミと出会う
+walk right
+show
+repeat 4 attack
+show
+# 森で薬。2本目はもうない
+potion
+potion

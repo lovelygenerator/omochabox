@@ -1,0 +1,12 @@
+# R-010・R-020: 4人で1品。入札していない人がいる間は進まず(全員を待つ)、全員がそろってから開く。
+# 同じ操作を負けた人(p2)・観戦者から見たログは round_p2.scn・round_spectator.scn。
+start 4 259
+show
+bid p1 6
+bid p2 9
+step
+show
+bid p3 0
+bid p4 11
+step until awaiting max 1
+show

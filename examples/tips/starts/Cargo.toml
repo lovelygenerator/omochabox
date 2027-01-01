@@ -1,0 +1,19 @@
+[package]
+name = "tip-starts"
+description = "tips: 途中の局面から台本を始める"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+publish = false
+
+[lib]
+name = "sugoroku"
+
+[[bin]]
+name = "sugoroku"
+path = "src/main.rs"
+
+[dependencies]
+omochabox.workspace = true
+omochabox-runtime.workspace = true

@@ -1,0 +1,41 @@
+#!format brief
+# R-030: 5人の遊び手(p1 見積もりどおり・p2 見積もりの半分・p3〜p5 でたらめ)の1回。同順位の組が中ほどに出る。
+# tests/measure.rs の「台本を書き出す」(AUCTION_SEED=11)の操作列を、品ごとに advance で区切ったもの。
+start 5 11
+bid p3 5
+bid p2 5
+bid p1 11
+bid p4 4
+bid p5 1
+advance
+bid p1 12
+bid p5 12
+bid p4 2
+bid p2 6
+bid p3 7
+advance
+bid p5 4
+bid p1 6
+bid p2 3
+bid p3 7
+bid p4 7
+advance
+bid p5 0
+bid p3 0
+bid p4 2
+bid p2 2
+bid p1 5
+advance
+bid p4 7
+bid p3 8
+bid p5 7
+bid p2 5
+bid p1 11
+advance
+bid p2 5
+bid p5 6
+bid p1 3
+bid p4 7
+bid p3 3
+advance
+show

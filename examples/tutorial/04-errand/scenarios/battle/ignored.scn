@@ -1,0 +1,13 @@
+# 戦闘の受け付けない操作(SPEC 4.2)
+attack
+begin boss 30 1 true 2
+begin slime 30 0 false 1
+# HP は満タン
+potion
+run
+attack
+potion
+# 薬はもうない
+potion
+repeat 3 attack
+show

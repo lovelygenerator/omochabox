@@ -1,0 +1,278 @@
+// examples/tutorial/01-frog(かえるの川わたり)のルールを yomi で書いたもの。
+// ルール ID(R-xxx)・計算式(K-xx)は examples/tutorial/01-frog/SPEC.md のもの。イベントと引数の型はホストの game::*。
+
+use game
+use std::rand
+
+const W: int = 13
+const H: int = 11
+const GOAL_Y: int = 10
+const LIVES: int = 3
+const TIME: int = 200
+const FLY_EVERY: int = 60
+const FLY_STAY: int = 40
+const NESTS: list<int> = [1, 4, 8, 11]
+
+struct Lane { y: int, river: bool, dir: int, period: int, pattern: str }
+
+// 動く列(下から上の順。乱数もこの順に引く)
+const LANES: list<Lane> = [
+    Lane { y: 1, river: false, dir: 1, period: 3, pattern: "..##.....##.." },
+    Lane { y: 2, river: false, dir: -1, period: 2, pattern: "#....#....#.." },
+    Lane { y: 3, river: false, dir: 1, period: 4, pattern: ".###......###" },
+    Lane { y: 4, river: false, dir: -1, period: 1, pattern: "......#......" },
+    Lane { y: 6, river: true, dir: 1, period: 3, pattern: "###...####..." },
+    Lane { y: 7, river: true, dir: -1, period: 2, pattern: "..####...###." },
+    Lane { y: 8, river: true, dir: 1, period: 4, pattern: "####....###.." },
+    Lane { y: 9, river: true, dir: -1, period: 3, pattern: ".###..###...." },
+]
+
+enum Phase { Ready, Playing, Finished(game::End) }
+
+struct Fly { nest: int, left: int }
+
+struct Crossing {
+    phase: Phase,
+    tick: int,
+    offsets: list<int>,
+    frog: game::Pos,
+    best_y: int,
+    lives: int,
+    time_left: int,
+    nests: list<bool>,
+    dragonfly: Option<Fly>,
+    score: int,
+    last_cause: Option<game::Cause>,
+    rng: rand::Rng,
+}
+
+fn init() -> Crossing {
+    return Crossing {
+        phase: Phase::Ready,
+        tick: 0,
+        offsets: [0, 0, 0, 0, 0, 0, 0, 0],
+        frog: game::Pos { x: 6, y: 0 },
+        best_y: 0,
+        lives: LIVES,
+        time_left: TIME,
+        nests: [false, false, false, false],
+        dragonfly: None,
+        score: 0,
+        last_cause: None,
+        rng: rand::Rng::new(0),
+    }
+}
+
+impl Crossing {
+    fn playing(self) -> bool {
+        return self.phase == Phase::Playing
+    }
+
+    // 遊んでいないときの理由
+    fn not_playing(self) -> Option<game::Ignore> {
+        match self.phase {
+            Phase::Ready => { return Some(game::Ignore::NotStarted) }
+            Phase::Playing => { return None }
+            Phase::Finished(_) => { return Some(game::Ignore::Finished) }
+        }
+    }
+
+    // 列 i の x のマスに車・丸太があるか
+    fn occupied(self, i: int, x: int) -> bool {
+        let k = (x - self.offsets[i]).rem_euclid(W)
+        return LANES[i].pattern[k..k + 1] == "#"
+    }
+
+    fn next_life(&mut self) {
+        self.frog = game::Pos { x: 6, y: 0 }
+        self.best_y = 0
+        self.time_left = TIME
+    }
+
+    // R-060 決着
+    fn finish(&mut self, result: game::End, events: &mut list<game::Event>) {
+        if result == game::End::Clear {
+            self.score += self.lives * 100
+        }
+        self.phase = Phase::Finished(result)
+        events.push(game::Event::Finished(result))
+    }
+
+    // R-040 死ぬ
+    fn die(&mut self, cause: game::Cause, events: &mut list<game::Event>) {
+        self.lives -= 1
+        self.last_cause = Some(cause)
+        events.push(game::Event::Died(cause, self.frog))
+        if self.lives == 0 {
+            self.finish(game::End::GameOver, &mut events)
+            return
+        }
+        self.next_life()
+        events.push(game::Event::Respawned(self.lives))
+    }
+
+    // R-050 巣をうめる
+    fn fill(&mut self, nest: int, events: &mut list<game::Event>) {
+        self.nests[nest] = true
+        let mut bonus = 0
+        if self.dragonfly.is_some_and(|f| f.nest == nest) {
+            self.dragonfly = None
+            bonus = 100
+        }
+        self.score += 50 + self.time_left / 2 + bonus
+        events.push(game::Event::NestFilled(nest, bonus))
+        if self.nests.all(|n| n) {
+            self.finish(game::End::Clear, &mut events)
+            return
+        }
+        self.next_life()
+    }
+
+    // R-030 着地の判定
+    fn land(&mut self, events: &mut list<game::Event>) {
+        let p = self.frog
+        if let Some(i) = LANES.position(|l| l.y == p.y) {
+            let on = self.occupied(i, p.x)
+            if LANES[i].river && !on {
+                self.die(game::Cause::Water, &mut events)
+                return
+            }
+            if !LANES[i].river && on {
+                self.die(game::Cause::Car, &mut events)
+                return
+            }
+        }
+        if p.y == GOAL_Y {
+            match NESTS.position(|x| x == p.x) {
+                None => { self.die(game::Cause::Bank, &mut events) }
+                Some(n) => {
+                    if self.nests[n] {
+                        self.die(game::Cause::Filled, &mut events)
+                    } else {
+                        self.fill(n, &mut events)
+                    }
+                }
+            }
+        }
+    }
+}
+
+fn ignored(s: Crossing, reason: game::Ignore) -> (Crossing, list<game::Event>) {
+    return (s, [game::Event::Ignored(reason)])
+}
+
+// R-001 始める
+fn start(s: Crossing, seed: int) -> (Crossing, list<game::Event>) {
+    match s.phase {
+        Phase::Ready => {}
+        Phase::Playing => { return ignored(s, game::Ignore::AlreadyStarted) }
+        Phase::Finished(_) => { return ignored(s, game::Ignore::Finished) }
+    }
+    let mut n = init()
+    n.rng = rand::Rng::new(seed)
+    let mut i = 0
+    while i < LANES.len() {
+        n.offsets[i] = n.rng.between(0, W - 1)
+        i += 1
+    }
+    n.phase = Phase::Playing
+    return (n, [game::Event::Started(seed)])
+}
+
+// R-010 跳ぶ
+fn hop(s: Crossing, dir: game::Dir) -> (Crossing, list<game::Event>) {
+    if let Some(reason) = s.not_playing() {
+        return ignored(s, reason)
+    }
+    let mut to = s.frog
+    match dir {
+        game::Dir::Up => { to.y += 1 }
+        game::Dir::Down => { to.y -= 1 }
+        game::Dir::Left => { to.x -= 1 }
+        game::Dir::Right => { to.x += 1 }
+    }
+    if to.x < 0 || to.x >= W || to.y < 0 || to.y >= H {
+        return ignored(s, game::Ignore::Edge)
+    }
+    let mut n = s
+    n.frog = to
+    let mut events = [game::Event::Hopped(to)]
+    if to.y > n.best_y {
+        n.best_y = to.y
+        n.score += 10
+    }
+    n.land(&mut events)
+    return (n, events)
+}
+
+fn count(s: Crossing) -> (Crossing, list<game::Event>) {
+    let mut n = s
+    n.tick += 1
+    return (n, [])
+}
+
+// R-020・R-021・R-030 列が動き、川の上のかえるが流され、着地を判定する
+fn flow(s: Crossing) -> (Crossing, list<game::Event>) {
+    let mut n = s
+    let mut events: list<game::Event> = []
+    let mut i = 0
+    while i < LANES.len() {
+        let lane = LANES[i]
+        if n.tick % lane.period == 0 {
+            n.offsets[i] = (n.offsets[i] + lane.dir).rem_euclid(W)
+            if lane.river && n.frog.y == lane.y {
+                let x = n.frog.x + lane.dir
+                if x < 0 || x >= W {
+                    n.die(game::Cause::Carried, &mut events)
+                    if !n.playing() {
+                        break
+                    }
+                } else {
+                    n.frog.x = x
+                    events.push(game::Event::Carried(n.frog))
+                }
+            }
+        }
+        i += 1
+    }
+    if n.playing() {
+        n.land(&mut events)
+    }
+    return (n, events)
+}
+
+// R-035 時間が減る
+fn clock(s: Crossing) -> (Crossing, list<game::Event>) {
+    let mut n = s
+    let mut events: list<game::Event> = []
+    n.time_left -= 1
+    if n.time_left == 0 {
+        n.die(game::Cause::TimeUp, &mut events)
+    }
+    return (n, events)
+}
+
+// R-055 とんぼ
+fn dragonfly(s: Crossing) -> (Crossing, list<game::Event>) {
+    let mut n = s
+    let mut events: list<game::Event> = []
+    match s.dragonfly {
+        Some(f) => {
+            if f.left == 1 {
+                n.dragonfly = None
+                events.push(game::Event::DragonflyLeft(f.nest))
+            } else {
+                n.dragonfly = Some(Fly { nest: f.nest, left: f.left - 1 })
+            }
+        }
+        None => {
+            if n.tick % FLY_EVERY == 0 {
+                let empty = (0..NESTS.len()).collect().filter(|i| !s.nests[i])
+                let nest = empty[n.rng.between(0, empty.len() - 1)]
+                n.dragonfly = Some(Fly { nest: nest, left: FLY_STAY })
+                events.push(game::Event::DragonflyAppeared(nest))
+            }
+        }
+    }
+    return (n, events)
+}

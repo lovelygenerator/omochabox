@@ -1,0 +1,10 @@
+# 霧(R-070): 審判から見たログ。同じ操作を赤から見たのが fog_red.scn、青から見たのが fog_blue.scn
+# 青の騎兵が赤の拠点へ進撃し、赤の弓兵の視界に入る。青の歩兵と生産は赤の視界の外
+spawn red archer 300 320
+spawn blue cavalry 700 120
+spawn blue infantry 700 560
+train blue archer
+attack blue u2 80 320
+move blue u3 760 600
+@40 show
+@200 show

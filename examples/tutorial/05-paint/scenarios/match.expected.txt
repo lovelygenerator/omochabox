@@ -1,0 +1,33 @@
+[t   0] > start 1  (行5)
+         ・開始: シード 1
+[t   0] > dash p1  (行6)
+         ・p1 がダッシュ
+[t   0] > dash p2  (行7)
+         ・p2 がダッシュ
+[t  63] > dash p1  (行22)
+         ・p1 がダッシュ
+[t  63] > dash p2  (行23)
+         ・p2 がダッシュ
+[t 328] > dash p1  (行92)
+         ・p1 がダッシュ
+[t 388] > dash p2  (行100)
+         ・p2 がダッシュ
+[t 454] > dash p2  (行109)
+         ・p2 がダッシュ
+[t 600]
+         ・時間切れ: p1 75 マス / p2 84 マス
+         ■ 終了: p2_win(p1=75 p2=84 順位 p2>p1)
+[t 600] > show  (行141)
+         → 決着 t600 / p1 75 マス・p2 84 マス / p1 (10,4)左 / p2 (3,8)左
+         →   11|..aaaaaaaaaaaaaa|
+         →   10|..abbbbaaaaaaaa#|
+         →    9|#.aaab#aaaaaaaa.|
+         →    8|.bbBbbb#bbaaaaa.|
+         →    7|.bbabbbbbaaaaaa.|
+         →    6|.bbabbbbbbaaabb.|
+         →    5|.bbaaabbbbbbabb.|
+         →    4|.bbaaabbbbAaabb.|
+         →    3|.bbaaaaa#.abbbb.|
+         →    2|.bbbaaaa.#abbaa#|
+         →    1|#bbbbbbbbbbbbaa.|
+         →    0|..bbbbbbbbbbbbb.|

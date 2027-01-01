@@ -1,0 +1,7 @@
+# 同じティックの入力(SPEC 5.2): コマンドは次の向きを決めるだけなので、同じ筆への2つ目が後勝ちになる。
+# 2人の間の順は結果を変えない(どちらを先に当てても同じになることは tests/invariants.rs が確かめる)
+start 1
+steer p2 up
+steer p1 up
+steer p1 down
+@3 show

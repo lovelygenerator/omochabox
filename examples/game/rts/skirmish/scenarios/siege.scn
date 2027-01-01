@@ -1,0 +1,12 @@
+# 攻城(R-051・R-060): 進撃は見えている相手の拠点へ向かい、拠点を壊せば勝ち。決着の後の操作は断られる
+#!quiet
+repeat 5 spawn red cavalry 640 320
+attack red u1 880 320
+attack red u2 880 320
+attack red u3 880 320
+attack red u4 880 320
+attack red u5 880 320
+@60 show
+step until finished max 2000
+show
+train blue infantry

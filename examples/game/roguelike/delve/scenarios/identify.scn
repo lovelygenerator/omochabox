@@ -1,0 +1,18 @@
+# identify: 見た目の名前と識別(R-070〜R-072, R-062)
+start 90
+give heal
+give power
+give identify
+give map
+show
+# 回復薬を飲む → 回復薬が識別される
+use 3
+# 識別の巻物(4番)を読む → 持ち物の先頭から最初の未識別(力の薬)と、識別の巻物自身が識別される
+use 4
+# もう1枚: 残る未識別は地図の巻物
+give identify
+use 5
+# さらにもう1枚: 未識別がない
+give identify
+use 5
+show

@@ -1,0 +1,9 @@
+# R-020 の 2: 同じ数なら賞品を持ち越し、次の回の勝者がまとめて取る。
+start 153
+play p1 4
+play p2 4
+step
+play p1 6
+play p2 2
+step
+show

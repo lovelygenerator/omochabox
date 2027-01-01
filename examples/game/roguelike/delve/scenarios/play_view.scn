@@ -1,0 +1,11 @@
+# play_view: プレイヤー視点(R-112)。--as player で流す。
+# 未識別の薬は見た目の名前だけが出る。視界の外の敵・湧いた敵(Spawned。40 ターン目)は出ない
+#!as player
+start 989
+move n
+move e
+show
+repeat 40
+wait
+end
+show

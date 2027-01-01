@@ -1,0 +1,6 @@
+light 3      # 火をつける
+step 2
+show
+light 5      # 燃えている間はつけ直せない
+step
+step

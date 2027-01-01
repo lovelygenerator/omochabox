@@ -1,0 +1,480 @@
+# 仕込みなしの実際の遊び(play.scn と同じ操作列)を p4 の視点で流す。奪い・購入が起きるので、見る人ごとの伏せ方を確かめる(tests/view.rs が行ごとに検査)。途中と最後に show を足している
+#!as p4
+setup p1 4 2408620850698436791 fixed 10 200
+camp p1 v6
+trail p1 e5
+camp p2 v41
+trail p2 e59
+camp p3 v53
+trail p3 e70
+camp p4 v19
+trail p4 e28
+camp p4 v11
+trail p4 e18
+camp p3 v26
+trail p3 e32
+camp p2 v17
+trail p2 e19
+camp p1 v34
+trail p1 e40
+roll p1
+pass p1
+roll p2
+pass p2
+roll p3
+offer p3 salt=1,water=1 cloth=2
+reject p1
+reject p4
+withdraw p3
+trail p3 e31
+offer p3 water=1,copper=1 spice=1
+reject p2
+withdraw p3
+pass p3
+roll p4
+trail p4 e17
+offer p4 spice=1,cloth=1 copper=1
+reject p1
+accept p3
+deal p4 p3
+pass p4
+roll p1
+pass p1
+roll p2
+town p2 v41
+bank p2 water salt
+offer p2 salt=1 copper=2
+accept p3
+reject p1
+reject p4
+withdraw p2
+offer p2 salt=1 water=2
+reject p4
+reject p1
+accept p3
+deal p2 p3
+pass p2
+roll p3
+trail p3 e71
+pass p3
+roll p4
+offer p4 spice=1 water=2
+reject p2
+reject p3
+reject p1
+pass p4
+roll p1
+pass p1
+roll p2
+pass p2
+roll p3
+camp p3 v54
+pass p3
+roll p4
+offer p4 spice=2 water=1
+accept p1
+reject p3
+accept p2
+deal p4 p1
+offer p4 spice=1 salt=1
+withdraw p4
+buy p4
+pass p4
+roll p1
+trail p1 e9
+trail p1 e15
+bank p1 salt copper
+pass p1
+roll p2
+pass p2
+roll p3
+pass p3
+roll p4
+pass p4
+roll p1
+pass p1
+roll p2
+discard p3 water=2,copper=2
+discard p2 water=4,copper=1
+raid p2 h13 p1
+buy p2
+pass p2
+roll p3
+pass p3
+roll p4
+pass p4
+roll p1
+pass p1
+roll p2
+hoard p2 salt
+pass p2
+roll p3
+offer p3 copper=1 water=1
+reject p1
+reject p2
+reject p4
+pass p3
+roll p4
+trail p4 e36
+pass p4
+roll p1
+discard p2 salt=3,water=4
+raid p1 h10 p4
+trail p1 e21
+pass p1
+roll p2
+pass p2
+roll p3
+pass p3
+roll p4
+discard p2 water=4
+raid p4 h13 p1
+pass p4
+roll p1
+raid p1 h3 p4
+pass p1
+roll p2
+bank p2 water salt
+pass p2
+roll p3
+pass p3
+roll p4
+raid p4 h18 p2
+trail p4 e23
+plenty p4 cloth=1,water=1
+buy p4
+offer p4 spice=1 salt=1,copper=1
+reject p3
+withdraw p4
+pass p4
+roll p1
+pass p1
+roll p2
+raid p2 h19 p3
+pass p2
+roll p3
+pass p3
+roll p4
+pass p4
+roll p1
+bank p1 salt copper
+buy p1
+show
+pass p1
+roll p2
+offer p2 salt=1 spice=1
+withdraw p2
+offer p2 salt=1,water=1 copper=2
+reject p3
+reject p1
+withdraw p2
+bank p2 water salt
+offer p2 water=1 copper=2
+reject p3
+reject p1
+reject p4
+pass p2
+roll p3
+pass p3
+roll p4
+guard p4
+raid p4 h1 none
+pass p4
+roll p1
+pass p1
+roll p2
+raid p2 h12 p3
+pass p2
+roll p3
+pass p3
+roll p4
+trail p4 e16
+pass p4
+roll p1
+pass p1
+roll p2
+town p2 v17
+pass p2
+roll p3
+trail p3 e38
+town p3 v53
+pass p3
+roll p4
+pass p4
+roll p1
+pass p1
+roll p2
+offer p2 water=1 salt=2
+accept p1
+reject p4
+withdraw p2
+offer p2 salt=1 cloth=1
+reject p1
+withdraw p2
+bank p2 salt spice
+trail p2 e58
+pass p2
+roll p3
+pass p3
+roll p4
+pass p4
+roll p1
+pass p1
+roll p2
+pass p2
+roll p3
+offer p3 water=1,copper=1 cloth=1
+accept p4
+deal p3 p4
+pass p3
+roll p4
+trail p4 e43
+pass p4
+roll p1
+paving p1
+trail p1 e6
+trail p1 e14
+pass p1
+roll p2
+pass p2
+roll p3
+pass p3
+roll p4
+bank p4 spice cloth
+buy p4
+pass p4
+roll p1
+discard p2 water=2,copper=4
+discard p1 salt=6,cloth=1,water=1
+raid p1 h15 p2
+pass p1
+roll p2
+bank p2 water salt
+pass p2
+roll p3
+offer p3 spice=1,cloth=1 copper=2
+reject p2
+reject p4
+withdraw p3
+offer p3 spice=1,copper=1 salt=1
+accept p1
+reject p2
+deal p3 p1
+pass p3
+roll p4
+guard p4
+raid p4 h12 p3
+pass p4
+roll p1
+camp p1 v9
+bank p1 cloth water
+bank p1 salt copper
+offer p1 copper=1 salt=1
+accept p2
+deal p1 p2
+pass p1
+roll p2
+raid p2 h5 p1
+pass p2
+roll p3
+pass p3
+roll p4
+discard p3 salt=2,spice=1,water=1
+discard p2 water=1,copper=3
+raid p4 h4 p2
+pass p4
+roll p1
+offer p1 copper=1 spice=1
+withdraw p1
+pass p1
+roll p2
+offer p2 water=1 spice=1
+reject p3
+reject p4
+reject p1
+pass p2
+roll p3
+buy p3
+pass p3
+roll p4
+pass p4
+roll p1
+discard p4 spice=3,cloth=1
+raid p1 h6 p4
+trail p1 e50
+bank p1 salt cloth
+offer p1 water=1,copper=1 salt=1,spice=1
+accept p4
+accept p3
+withdraw p1
+buy p1
+pass p1
+roll p2
+bank p2 water cloth
+offer p2 water=1 spice=1
+reject p1
+reject p4
+reject p3
+pass p2
+roll p3
+trail p3 e33
+guard p3
+raid p3 h1 p1
+show
+trail p3 e22
+pass p3
+roll p4
+pass p4
+roll p1
+hoard p1 spice
+trail p1 e10
+pass p1
+roll p2
+bank p2 water copper
+bank p2 water spice
+bank p2 copper cloth
+offer p2 spice=1 salt=1,cloth=1
+accept p4
+reject p1
+reject p3
+deal p2 p4
+pass p2
+roll p3
+pass p3
+roll p4
+pass p4
+roll p1
+discard p1 salt=1,spice=1,copper=2
+discard p2 cloth=1,water=3
+raid p1 h18 p3
+trail p1 e4
+offer p1 water=2 salt=1
+accept p3
+reject p4
+reject p2
+deal p1 p3
+pass p1
+roll p2
+offer p2 cloth=1,water=1 salt=1
+reject p3
+reject p4
+reject p1
+pass p2
+roll p3
+bank p3 water cloth
+trail p3 e65
+offer p3 water=1 salt=1,spice=1
+withdraw p3
+pass p3
+roll p4
+trail p4 e29
+trail p4 e51
+trail p4 e57
+offer p4 spice=1,cloth=1 copper=1
+withdraw p4
+pass p4
+roll p1
+trail p1 e55
+pass p1
+roll p2
+bank p2 water spice
+pass p2
+roll p3
+raid p3 h4 p2
+camp p3 v27
+pass p3
+roll p4
+pass p4
+roll p1
+bank p1 salt cloth
+town p1 v6
+pass p1
+roll p2
+offer p2 cloth=1,water=1 spice=1
+accept p4
+reject p1
+reject p3
+deal p2 p4
+offer p2 water=1 spice=1,copper=1
+reject p1
+accept p4
+reject p3
+deal p2 p4
+pass p2
+roll p3
+trail p3 e30
+pass p3
+roll p4
+raid p4 h11 p3
+pass p4
+roll p1
+trail p1 e3
+offer p1 spice=1,cloth=1 water=1,copper=1
+withdraw p1
+pass p1
+roll p2
+pass p2
+roll p3
+pass p3
+roll p4
+camp p4 v35
+pass p4
+roll p1
+buy p1
+bank p1 salt spice
+pass p1
+roll p2
+offer p2 spice=1,copper=1 cloth=1
+reject p3
+withdraw p2
+bank p2 spice salt
+pass p2
+roll p3
+trail p3 e72
+pass p3
+roll p4
+pass p4
+roll p1
+pass p1
+roll p2
+buy p2
+offer p2 water=1 spice=1
+accept p4
+deal p2 p4
+trail p2 e64
+bank p2 water cloth
+pass p2
+roll p3
+bank p3 water cloth
+pass p3
+roll p4
+buy p4
+trail p4 e44
+trail p4 e56
+pass p4
+roll p1
+bank p1 salt copper
+trail p1 e41
+trail p1 e2
+camp p1 v44
+bank p1 cloth spice
+pass p1
+roll p2
+guard p2
+raid p2 h16 none
+pass p2
+roll p3
+trail p3 e66
+pass p3
+roll p4
+trail p4 e27
+trail p4 e20
+plenty p4 spice=1,cloth=1
+offer p4 spice=1,cloth=1 copper=1
+accept p1
+deal p4 p1
+pass p4
+roll p1
+camp p1 v1
+buy p1
+show

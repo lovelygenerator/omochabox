@@ -1,0 +1,26 @@
+// examples/tips/minimal の爆弾を yomi で書いたもの。イベントはホストの型 game::Event。
+
+use game
+
+struct Bomb { fuse: Option<int>, exploded: bool }
+
+fn init() -> Bomb {
+    return Bomb { fuse: None, exploded: false }
+}
+
+// 導火線に火をつける(コマンド)。
+fn light(s: Bomb, fuse: int) -> (Bomb, list<game::Event>) {
+    if s.exploded || s.fuse != None || fuse == 0 {
+        return (s, [game::Event::Ignored])
+    }
+    return (Bomb { fuse: Some(fuse), exploded: s.exploded }, [game::Event::Lit(fuse)])
+}
+
+// 毎ステップ、導火線が1つ燃える。
+fn burn(s: Bomb) -> (Bomb, list<game::Event>) {
+    match s.fuse {
+        Some(1) => { return (Bomb { fuse: None, exploded: true }, [game::Event::Exploded]) }
+        Some(n) => { return (Bomb { fuse: Some(n - 1), exploded: s.exploded }, [game::Event::Burning(n - 1)]) }
+        None => { return (s, []) }
+    }
+}

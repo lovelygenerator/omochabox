@@ -1,0 +1,6 @@
+#!as guesser
+# round.scn と同じ操作を当てる人から見る。開くまで数は「?」で、hide の行は見えない
+hide 7
+show
+guess 3
+show

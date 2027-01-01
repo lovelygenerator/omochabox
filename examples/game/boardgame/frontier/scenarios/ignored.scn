@@ -1,0 +1,48 @@
+# 残りの無視の理由: NoSuchSeat(2 人の卓に p3)・NoSuchPlace(番号が範囲の外)・BankEmpty(豊作と仕込み)・DeckEmpty
+# (ほかの理由は setup / storm / build / trade などの台本、全部は tests/ignored.rs で確かめている)
+setup p1 2 7 fixed 10 0
+# 人数の外の席
+camp p3 v1
+grant p4 salt=1
+# 範囲の外の番号(v99 e99 は読めるがその場所はない)
+camp p1 v99
+camp p1 v13
+trail p1 e99
+trail p1 e20
+camp p2 v10
+trail p2 e16
+camp p2 v21
+trail p2 e32
+camp p1 v4
+trail p1 e7
+# 2 人の卓では p3 は手番の席にならない
+pass p3
+rig 5 6
+roll p1
+# --- 豊作で銀行にない資源
+grant p1 cloth=1,water=1,copper=1
+stack plenty
+buy p1
+pass p1
+rig 5 6
+roll p2
+pass p2
+rig 5 6
+roll p1
+# 銀行の spice をほとんど手札へ移す
+grant p2 spice=18
+# 銀行の spice は 1 枚しかない。2 枚は取れない(札は使われない)
+plenty p1 spice=2
+# 仕込みも銀行にない分は配れない
+grant p2 spice=2
+plenty p1 spice=1,salt=1
+# --- 山札を空にする(23 枚)
+repeat 22
+  grant p1 cloth=1,water=1,copper=1
+  buy p1
+end
+grant p1 cloth=1,water=1,copper=1
+buy p1
+# 山札にない種類は先頭に出せない
+stack guard
+show

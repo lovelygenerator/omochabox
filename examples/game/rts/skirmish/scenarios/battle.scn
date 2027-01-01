@@ -1,0 +1,25 @@
+# 5対5(仕込み): 列がずれた両軍が進撃する。赤は縦に広い隊形、青は中央に固まった隊形
+# 索敵が無かった最初の版では、射程の外ですれ違って中央の1組しか戦わなかった題材
+#!quiet
+spawn red infantry 260 160
+spawn red archer 240 240
+spawn red cavalry 260 320
+spawn red archer 240 400
+spawn red infantry 260 480
+spawn blue infantry 700 300
+spawn blue archer 720 310
+spawn blue cavalry 700 320
+spawn blue archer 720 330
+spawn blue infantry 700 340
+attack red u1 600 160
+attack red u2 600 240
+attack red u3 600 320
+attack red u4 600 400
+attack red u5 600 480
+attack blue u6 360 300
+attack blue u7 360 310
+attack blue u8 360 320
+attack blue u9 360 330
+attack blue u10 360 340
+@40 show
+@300 show

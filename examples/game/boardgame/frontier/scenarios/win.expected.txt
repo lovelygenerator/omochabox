@@ -1,0 +1,98 @@
+[手番   0] > setup p1 4 1 fixed 3 0  (行3)
+         ・卓を設定: 4人 シード1 盤 fixed 目標 3点 上限なし
+[手番   0] > camp p1 v13  (行6)
+         ・p1 が v13 に野営地
+[手番   0] > trail p1 e20  (行7)
+         ・p1 が e20 に街道(費用なし)
+[手番   0] > camp p2 v10  (行8)
+         ・p2 が v10 に野営地
+[手番   0] > trail p2 e16  (行9)
+         ・p2 が e16 に街道(費用なし)
+[手番   0] > camp p3 v31  (行10)
+         ・p3 が v31 に野営地
+[手番   0] > trail p3 e45  (行11)
+         ・p3 が e45 に街道(費用なし)
+[手番   0] > camp p4 v42  (行12)
+         ・p4 が v42 に野営地
+[手番   0] > trail p4 e60  (行13)
+         ・p4 が e60 に街道(費用なし)
+[手番   0] > camp p4 v52  (行14)
+         ・p4 が v52 に野営地
+         ・p4 が最初の資源 spice=1
+[手番   0] > trail p4 e67  (行15)
+         ・p4 が e67 に街道(費用なし)
+[手番   0] > camp p3 v33  (行16)
+         ・p3 が v33 に野営地
+         ・p3 が最初の資源 salt=1
+[手番   0] > trail p3 e49  (行17)
+         ・p3 が e49 に街道(費用なし)
+[手番   0] > camp p2 v21  (行18)
+         ・p2 が v21 に野営地
+         ・p2 が最初の資源 salt=1,spice=1
+[手番   0] > trail p2 e32  (行19)
+         ・p2 が e32 に街道(費用なし)
+[手番   0] > camp p1 v4  (行20)
+         ・p1 が v4 に野営地
+         ・p1 が最初の資源 copper=1
+[手番   0] > trail p1 e7  (行21)
+         ・p1 が e7 に街道(費用なし)
+         ・初期配置を終えた
+         ・手番 1 p1
+[手番   1] > rig 5 6  (行24)
+         ・[仕込み] 次の目 5+6
+[手番   1] > roll p1  (行25)
+         ・p1 のサイコロ 5+6=11
+[手番   1] > grant p1 salt=1,spice=1,cloth=1,water=1,copper=1  (行27)
+         ・[仕込み] p1 に salt=1,spice=1,cloth=1,water=1,copper=1
+[手番   1] > trail p1 e12  (行28)
+         ・p1 が e12 に街道
+[手番   1] > show  (行29)
+         → 手番 1 p1(Main)  砂嵐 h10  銀行 salt=18,spice=18,cloth=19,water=19,copper=18  山札 23
+         → 盤:
+         →          h1 銅10    h2 織 3    h3 塩 9 
+         →      h4 泉12    h5 香 6    h6 織 4    h7 香10 
+         →  h8 泉 9    h9 塩11   h10 砂--*  h11 銅 5   h12 塩 8 
+         →    h13 塩 8   h14 銅 5   h15 泉 4   h16 織 9 
+         →        h17 香 5   h18 泉 6   h19 香 2 
+         → 建物: v4 p1営 / v10 p2営 / v13 p1営 / v21 p2営 / v31 p3営 / v33 p3営 / v42 p4営 / v52 p4営
+         → 街道:   p1 e7 e12 e20 / p2 e16 e32 / p3 e45 e49 / p4 e60 e67
+         → p1  2点(公開 2)  手札 cloth=1,water=1,copper=2(4枚)  計画 なし  衛兵 0  街道 3
+         → p2  2点(公開 2)  手札 salt=1,spice=1(2枚)  計画 なし  衛兵 0  街道 1
+         → p3  2点(公開 2)  手札 salt=1(1枚)  計画 なし  衛兵 0  街道 1
+         → p4  2点(公開 2)  手札 spice=1(1枚)  計画 なし  衛兵 0  街道 1
+         → 称号: 隊商路 なし / 守備隊 なし
+         → 山札の並び: guard,guard,plenty,guard,paving,monument,guard,paving,hoard,monument,guard,guard,guard,monument,guard,guard,monument,guard,guard,plenty,guard,hoard,monument
+[手番   1] > stack guard  (行31)
+         ・[仕込み] 山札の先頭を guard に
+[手番   1] > buy p1  (行32)
+         ・p1 が計画カード guard を買った
+[手番   1] > grant p1 cloth=1,water=1,copper=1  (行33)
+         ・[仕込み] p1 に cloth=1,water=1,copper=1
+[手番   1] > stack monument  (行34)
+         ・[仕込み] 山札の先頭を monument に
+[手番   1] > buy p1  (行35)
+         ・p1 が計画カード monument を買った
+         ・p1 の記念碑 1 枚を公開
+         ・p1 の勝ち(3 点)
+         ・決着: p1_win 順位 p1>p2=p3=p4
+         ■ 終了: p1_win(vp_p1=3 vp_p2=2 vp_p3=2 vp_p4=2 public_vp_p1=2 public_vp_p2=2 public_vp_p3=2 public_vp_p4=2 turns=1 順位 p1>p2=p3=p4)
+[手番   1] > pass p1  (行37)
+         ・(無視: p1 決着した後)
+[手番   1] > roll p2  (行38)
+         ・(無視: p2 決着した後)
+[手番   1] > show  (行39)
+         → 手番 1 p1(Over p1_win)  砂嵐 h10  銀行 salt=18,spice=18,cloth=20,water=20,copper=19  山札 21
+         → 盤:
+         →          h1 銅10    h2 織 3    h3 塩 9 
+         →      h4 泉12    h5 香 6    h6 織 4    h7 香10 
+         →  h8 泉 9    h9 塩11   h10 砂--*  h11 銅 5   h12 塩 8 
+         →    h13 塩 8   h14 銅 5   h15 泉 4   h16 織 9 
+         →        h17 香 5   h18 泉 6   h19 香 2 
+         → 建物: v4 p1営 / v10 p2営 / v13 p1営 / v21 p2営 / v31 p3営 / v33 p3営 / v42 p4営 / v52 p4営
+         → 街道:   p1 e7 e12 e20 / p2 e16 e32 / p3 e45 e49 / p4 e60 e67
+         → p1  3点(公開 2)  手札 copper=1(1枚)  計画 guard,monument(今の手番)  衛兵 0  街道 3
+         → p2  2点(公開 2)  手札 salt=1,spice=1(2枚)  計画 なし  衛兵 0  街道 1
+         → p3  2点(公開 2)  手札 salt=1(1枚)  計画 なし  衛兵 0  街道 1
+         → p4  2点(公開 2)  手札 spice=1(1枚)  計画 なし  衛兵 0  街道 1
+         → 称号: 隊商路 なし / 守備隊 なし
+         → 山札の並び: guard,plenty,guard,paving,guard,paving,hoard,monument,guard,guard,guard,monument,guard,guard,monument,guard,guard,plenty,guard,hoard,monument

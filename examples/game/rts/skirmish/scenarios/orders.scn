@@ -1,0 +1,11 @@
+# 命令(R-011〜R-013・R-040): 移動は相手を追わない・進撃は視界の相手を追う・停止はその場で待つ(仕込み)
+# 赤の u1 は移動、u2 は進撃で、同じ青の歩兵の近くを通る
+spawn red infantry 300 220
+spawn red infantry 300 420
+spawn blue infantry 520 320
+move red u1 700 220
+attack red u2 700 420
+# 青は待機(待機中も視界の相手を追う)
+stop blue u3
+@50 show
+@200 show

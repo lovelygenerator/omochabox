@@ -1,0 +1,12 @@
+#!as spectator
+# round.scn と同じ操作を観戦者から見る。入札額は誰のものも見えず、落札者と落札額だけが見える。
+start 4 259
+show
+bid p1 6
+bid p2 9
+step
+show
+bid p3 0
+bid p4 11
+step until awaiting max 1
+show

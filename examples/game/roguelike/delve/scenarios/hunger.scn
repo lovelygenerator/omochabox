@@ -1,0 +1,10 @@
+# hunger: 空腹(R-050, K-15, R-100)。食料を置いて待ち続ける。
+# 敵に倒されないよう、20 ターンごとに warp 1 で階を作り直す(敵が最初の配置に戻る。ターンと腹ぐあいは戻らない)
+start 42
+drop 2
+def block
+repeat 20 wait
+warp 1
+end
+repeat 52 call block
+show

@@ -1,0 +1,27 @@
+# R-030: 2人が毎回同じ札を出すと、全部持ち越して 0 対 0 の引き分け。最後の持ち越しは誰のものにもならない。
+start 7
+play p1 1
+play p2 1
+step
+play p1 2
+play p2 2
+step
+play p1 3
+play p2 3
+step
+play p1 4
+play p2 4
+step
+play p1 5
+play p2 5
+step
+play p1 6
+play p2 6
+step
+play p1 7
+play p2 7
+step
+play p1 8
+play p2 8
+step
+show

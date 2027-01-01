@@ -1,0 +1,15 @@
+[package]
+name = "omochabox-runtime"
+description = "Runtime for omochabox: runs rules, scenario scripts, logs, a CLI and testing helpers (fuzzing, playtest metrics). omochabox のランタイム: 実行・台本・ログ・CLI・テスト補助"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+repository.workspace = true
+readme = "README.md"
+keywords = ["game", "gamedev", "deterministic", "testing", "replay"]
+categories = ["game-development", "development-tools::testing"]
+documentation = "https://docs.rs/omochabox-runtime"
+
+[dependencies]
+omochabox.workspace = true

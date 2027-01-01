@@ -1,0 +1,19 @@
+# drake: ブレス(K-14)。必中の 15 ダメージ。HP が 15 だと一撃で倒れるので、回復薬で最大 HP を上げておく
+start 1
+give heal
+use 3
+give heal
+use 3
+give heal
+use 3
+give heal
+use 3
+give heal
+use 3
+give heal
+use 3
+place drake 33 12
+repeat 6
+wait
+end
+show

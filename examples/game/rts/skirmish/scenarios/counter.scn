@@ -1,0 +1,16 @@
+# 相性(K-01): 3組の1対1を、互いに見えないほど離して同時に戦わせる(仕込み)
+# 上の組: 歩兵 対 騎兵 / 中の組: 騎兵 対 弓兵 / 下の組: 弓兵 対 歩兵。どの組も、相性の良いほう(先に書いたほう)が残る
+#!quiet
+spawn red infantry 440 80
+spawn blue cavalry 520 80
+spawn red cavalry 440 320
+spawn blue archer 560 320
+spawn red archer 400 560
+spawn blue infantry 520 560
+attack red u1 520 80
+attack red u3 560 320
+attack red u5 520 560
+attack blue u2 440 80
+attack blue u4 440 320
+attack blue u6 400 560
+@200 show

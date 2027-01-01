@@ -1,0 +1,86 @@
+# 計画カード: 買った手番には使えない・1 手番 1 枚・衛兵(サイコロの前)・敷石・豊作・買い占め(R-053 R-071〜R-075)
+# stack で山札の先頭を決める
+# 4 人の初期配置(折り返しの順 p1 p2 p3 p4 p4 p3 p2 p1)
+def setup4
+  camp p1 v13
+  trail p1 e20
+  camp p2 v10
+  trail p2 e16
+  camp p3 v31
+  trail p3 e45
+  camp p4 v42
+  trail p4 e60
+  camp p4 v52
+  trail p4 e67
+  camp p3 v33
+  trail p3 e49
+  camp p2 v21
+  trail p2 e32
+  camp p1 v4
+  trail p1 e7
+end
+call setup4
+# p2 p3 p4 が何もせず手番を回す(11 は誰も生産しない)
+def others
+  rig 5 6
+  roll p2
+  pass p2
+  rig 5 6
+  roll p3
+  pass p3
+  rig 5 6
+  roll p4
+  pass p4
+end
+# --- 手番 1(p1): 4 枚を買う。買った手番には使えない
+rig 1 1
+roll p1
+grant p1 cloth=4,water=4,copper=3
+stack guard
+buy p1
+guard p1
+stack paving
+buy p1
+stack plenty
+buy p1
+stack hoard
+buy p1
+paving p1
+pass p1
+call others
+# --- 手番 5(p1): サイコロの前に衛兵。砂嵐を動かしてからサイコロ
+guard p1
+roll p1
+plenty p1 salt=1,spice=1
+raid p1 h15 p3
+# 1 手番に 2 枚目は使えない
+paving p1
+rig 5 6
+roll p1
+hoard p1 salt
+pass p1
+call others
+# --- 手番 9(p1): サイコロの前に敷石(2 本まで無料)
+paving p1
+roll p1
+trail p1 e53
+trail p1 e12
+trail p1 e11
+rig 5 6
+roll p1
+pass p1
+call others
+# --- 手番 13(p1): 豊作(銀行から好きな 2 枚)
+rig 5 6
+roll p1
+plenty p1 salt=1
+plenty p1 salt=1,spice=1
+pass p1
+call others
+# --- 手番 17(p1): 買い占め。0 枚の席も報告に出る
+rig 5 6
+roll p1
+hoard p1 salt
+# 使った札は無くなっている
+hoard p1 salt
+show

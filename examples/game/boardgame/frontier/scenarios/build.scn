@@ -1,0 +1,62 @@
+# 建設: 街道・野営地・宿場町・計画カード(R-050〜R-053)と、費用不足・つながらない・駒切れ
+# 4 人の初期配置(折り返しの順 p1 p2 p3 p4 p4 p3 p2 p1)
+def setup4
+  camp p1 v13
+  trail p1 e20
+  camp p2 v10
+  trail p2 e16
+  camp p3 v31
+  trail p3 e45
+  camp p4 v42
+  trail p4 e60
+  camp p4 v52
+  trail p4 e67
+  camp p3 v33
+  trail p3 e49
+  camp p2 v21
+  trail p2 e32
+  camp p1 v4
+  trail p1 e7
+end
+call setup4
+rig 1 1
+roll p1
+# --- 街道(salt 1, spice 1)
+trail p1 e12
+grant p1 salt=1,spice=1
+# 離れた辺(p1 の街道・建物につながっていない)。費用は減らない
+trail p1 e53
+trail p1 e12
+# --- 野営地(salt 1, spice 1, cloth 1, water 1)
+grant p1 salt=2,spice=2,cloth=1,water=1
+# 街道が接していない頂点
+camp p1 v12
+# v8 の街道から v12 への街道を延ばせば置ける。v8 は自分の野営地 v4 の隣なので距離の規則で置けない
+trail p1 e11
+camp p1 v8
+camp p1 v12
+# --- 宿場町(water 3, copper 2)
+# 他人の野営地・空き地は宿場町にできない(費用の前に判定)
+town p1 v10
+town p1 v14
+town p1 v13
+grant p1 water=3,copper=1
+town p1 v13
+# --- 計画カード(cloth 1, water 1, copper 1)
+buy p1
+grant p1 cloth=1,water=1,copper=1
+buy p1
+# --- 駒切れ: 街道は 14 本まで(盤に 2 + 12 = 14 本)
+grant p1 salt=11,spice=11
+trail p1 e19
+trail p1 e25
+trail p1 e26
+trail p1 e24
+trail p1 e34
+trail p1 e1
+trail p1 e2
+trail p1 e8
+trail p1 e13
+trail p1 e3
+trail p1 e27
+show

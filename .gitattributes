@@ -1,0 +1,4 @@
+# 期待ログ・台本・図は LF に固定する(Windows の core.autocrlf で比較が落ちないように)
+*.expected.txt text eol=lf
+*.scn text eol=lf
+*.mmd text eol=lf

@@ -1,0 +1,18 @@
+#!quiet
+# 引き分け: 2人が点対称に同じ操作をすると、盤も点対称のまま進み、必ず引き分ける(公平さ)
+start 1
+steer p1 up
+steer p2 down
+@12
+steer p1 right
+steer p2 left
+dash p1
+dash p2
+@30
+steer p1 down
+steer p2 up
+@45
+steer p1 right
+steer p2 left
+step until finished max 700
+show

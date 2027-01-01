@@ -1,0 +1,95 @@
+[手番   0] > setup p1 4 1 fixed 10 3  (行2)
+         ・卓を設定: 4人 シード1 盤 fixed 目標 10点 3手番まで
+[手番   0] > camp p1 v13  (行5)
+         ・p1 が v13 に野営地
+[手番   0] > trail p1 e20  (行6)
+         ・p1 が e20 に街道(費用なし)
+[手番   0] > camp p2 v10  (行7)
+         ・p2 が v10 に野営地
+[手番   0] > trail p2 e16  (行8)
+         ・p2 が e16 に街道(費用なし)
+[手番   0] > camp p3 v31  (行9)
+         ・p3 が v31 に野営地
+[手番   0] > trail p3 e45  (行10)
+         ・p3 が e45 に街道(費用なし)
+[手番   0] > camp p4 v42  (行11)
+         ・p4 が v42 に野営地
+[手番   0] > trail p4 e60  (行12)
+         ・p4 が e60 に街道(費用なし)
+[手番   0] > camp p4 v52  (行13)
+         ・p4 が v52 に野営地
+         ・p4 が最初の資源 spice=1
+[手番   0] > trail p4 e67  (行14)
+         ・p4 が e67 に街道(費用なし)
+[手番   0] > camp p3 v33  (行15)
+         ・p3 が v33 に野営地
+         ・p3 が最初の資源 salt=1
+[手番   0] > trail p3 e49  (行16)
+         ・p3 が e49 に街道(費用なし)
+[手番   0] > camp p2 v21  (行17)
+         ・p2 が v21 に野営地
+         ・p2 が最初の資源 salt=1,spice=1
+[手番   0] > trail p2 e32  (行18)
+         ・p2 が e32 に街道(費用なし)
+[手番   0] > camp p1 v4  (行19)
+         ・p1 が v4 に野営地
+         ・p1 が最初の資源 copper=1
+[手番   0] > trail p1 e7  (行20)
+         ・p1 が e7 に街道(費用なし)
+         ・初期配置を終えた
+         ・手番 1 p1
+[手番   1] > rig 5 6  (行24)
+         ・[仕込み] 次の目 5+6
+[手番   1] > roll p1  (行25)
+         ・p1 のサイコロ 5+6=11
+[手番   1] > grant p1 water=3,copper=1  (行26)
+         ・[仕込み] p1 に water=3,copper=1
+[手番   1] > town p1 v13  (行27)
+         ・p1 が v13 を宿場町に
+[手番   1] > pass p1  (行28)
+         ・p1 が手番 1 を終えた
+         ・手番 2 p2
+[手番   2] > rig 5 6  (行30)
+         ・[仕込み] 次の目 5+6
+[手番   2] > roll p2  (行31)
+         ・p2 のサイコロ 5+6=11
+[手番   2] > grant p2 water=3,copper=2  (行32)
+         ・[仕込み] p2 に water=3,copper=2
+[手番   2] > town p2 v10  (行33)
+         ・p2 が v10 を宿場町に
+[手番   2] > pass p2  (行34)
+         ・p2 が手番 2 を終えた
+         ・手番 3 p3
+[手番   3] > rig 5 6  (行36)
+         ・[仕込み] 次の目 5+6
+[手番   3] > roll p3  (行37)
+         ・p3 のサイコロ 5+6=11
+[手番   3] > grant p3 cloth=1,water=1,copper=1  (行38)
+         ・[仕込み] p3 に cloth=1,water=1,copper=1
+[手番   3] > stack monument  (行39)
+         ・[仕込み] 山札の先頭を monument に
+[手番   3] > buy p3  (行40)
+         ・p3 が計画カード monument を買った
+[手番   3] > pass p3  (行41)
+         ・p3 が手番 3 を終えた
+         ・p3 の記念碑 1 枚を公開
+         ・決着: timeout 順位 p1=p2=p3>p4
+         ■ 終了: timeout(vp_p1=3 vp_p2=3 vp_p3=3 vp_p4=2 public_vp_p1=3 public_vp_p2=3 public_vp_p3=2 public_vp_p4=2 turns=3 順位 p1=p2=p3>p4)
+[手番   3] > roll p4  (行43)
+         ・(無視: p4 決着した後)
+[手番   3] > show  (行44)
+         → 手番 3 p3(Over timeout)  砂嵐 h10  銀行 salt=18,spice=18,cloth=20,water=20,copper=20  山札 22
+         → 盤:
+         →          h1 銅10    h2 織 3    h3 塩 9 
+         →      h4 泉12    h5 香 6    h6 織 4    h7 香10 
+         →  h8 泉 9    h9 塩11   h10 砂--*  h11 銅 5   h12 塩 8 
+         →    h13 塩 8   h14 銅 5   h15 泉 4   h16 織 9 
+         →        h17 香 5   h18 泉 6   h19 香 2 
+         → 建物: v4 p1営 / v10 p2宿 / v13 p1宿 / v21 p2営 / v31 p3営 / v33 p3営 / v42 p4営 / v52 p4営
+         → 街道:   p1 e7 e20 / p2 e16 e32 / p3 e45 e49 / p4 e60 e67
+         → p1  3点(公開 3)  手札 -(0枚)  計画 なし  衛兵 0  街道 1
+         → p2  3点(公開 3)  手札 salt=1,spice=1(2枚)  計画 なし  衛兵 0  街道 1
+         → p3  3点(公開 2)  手札 salt=1(1枚)  計画 monument(使える)  衛兵 0  街道 1
+         → p4  2点(公開 2)  手札 spice=1(1枚)  計画 なし  衛兵 0  街道 1
+         → 称号: 隊商路 なし / 守備隊 なし
+         → 山札の並び: guard,guard,plenty,guard,paving,guard,paving,hoard,monument,guard,guard,guard,monument,guard,guard,monument,guard,guard,plenty,guard,hoard,monument

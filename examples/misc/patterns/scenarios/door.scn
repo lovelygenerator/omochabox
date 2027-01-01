@@ -1,0 +1,6 @@
+# door: 表の遷移を順にたどる(`cargo omochabox pattern apply state-machine` で生成)
+close   # closed では効かない
+open    # closed → open
+close   # open → closed
+lock    # closed → locked
+unlock  # locked → closed

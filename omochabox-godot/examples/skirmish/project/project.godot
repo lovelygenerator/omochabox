@@ -1,0 +1,21 @@
+config_version=5
+
+[application]
+
+config/name="omochabox: skirmish"
+run/main_scene="res://main.tscn"
+config/features=PackedStringArray("4.6", "GL Compatibility")
+
+[display]
+
+window/size/viewport_width=960
+window/size/viewport_height=728
+
+[physics]
+
+; ルールの1ティック = 物理の1フレーム(30Hz)。動きの補間は画面の側で行う
+common/physics_ticks_per_second=30
+
+[rendering]
+
+renderer/rendering_method="gl_compatibility"

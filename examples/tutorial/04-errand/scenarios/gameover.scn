@@ -1,0 +1,18 @@
+#!from forest
+# ゲームオーバー: 剣も薬の備えもなく、まっすぐヌシのマスへ行く(開始局面 forest)
+walk up
+walk left
+walk up
+walk up
+walk right
+# (3,4) でオオカミと出会う。剣がなくても勝てる
+walk right
+repeat 4 attack
+show
+# ヌシのマス
+walk right
+repeat 2 attack
+show
+# 決着の後の操作は受け付けない
+walk down
+start 2

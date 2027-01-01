@@ -1,0 +1,19 @@
+[package]
+name = "tip-minimal"
+description = "README の「5分で試す」の題材(爆弾の導火線)"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+publish = false
+
+[lib]
+name = "bomb"
+
+[[bin]]
+name = "bomb"
+path = "src/main.rs"
+
+[dependencies]
+omochabox.workspace = true
+omochabox-runtime.workspace = true

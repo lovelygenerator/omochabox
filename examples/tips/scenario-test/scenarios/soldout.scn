@@ -1,0 +1,9 @@
+# 売り切れ: 在庫が尽きたら、お金を入れても売れない
+refill 1
+coin 3
+push
+coin 3
+push
+show
+refill 1
+push

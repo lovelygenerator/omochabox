@@ -1,0 +1,68 @@
+# 他人の手番に目標点に届いても勝たない。自分の次の手番の始まりに勝つ(R-090 R-081)
+# 目標 5 点。p1 は宿場町で 3 点、隊商路(2 点)が移ってきて 5 点になる。p2 は称号で 4 点まで
+setup p1 4 1 fixed 5 0
+
+def setup4
+  camp p1 v13
+  trail p1 e20
+  camp p2 v10
+  trail p2 e16
+  camp p3 v31
+  trail p3 e45
+  camp p4 v42
+  trail p4 e60
+  camp p4 v52
+  trail p4 e67
+  camp p3 v33
+  trail p3 e49
+  camp p2 v21
+  trail p2 e32
+  camp p1 v4
+  trail p1 e7
+end
+call setup4
+# --- 手番 1(p1): 宿場町にして 3 点。街道は 4 本まで(称号はまだ)
+rig 5 6
+roll p1
+grant p1 salt=3,spice=3,water=3,copper=1
+town p1 v13
+trail p1 e12
+trail p1 e26
+pass p1
+# --- 手番 2(p2): 6 本で取る
+rig 5 6
+roll p2
+grant p2 salt=4,spice=4
+trail p2 e15
+trail p2 e22
+trail p2 e31
+trail p2 e14
+pass p2
+rig 5 6
+roll p3
+pass p3
+rig 5 6
+roll p4
+pass p4
+# --- 手番 5(p1): 5 本。6 本の p2 が持ち主のまま
+rig 5 6
+roll p1
+trail p1 e25
+pass p1
+rig 5 6
+roll p2
+pass p2
+# --- 手番 7(p3): p2 の街道の途中 v20 に野営地を置く。p2 は 4 本に分断され、p1 に称号が移って 5 点になる。でも p3 の手番なので勝たない
+rig 5 6
+roll p3
+grant p3 salt=3,spice=3,cloth=1,water=1
+trail p3 e37
+trail p3 e30
+camp p3 v20
+show
+pass p3
+rig 5 6
+roll p4
+pass p4
+# --- 手番 9(p1): 手番の始まり(サイコロの前)に勝つ
+show

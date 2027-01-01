@@ -1,0 +1,12 @@
+#!as p2
+# round.scn と同じ操作を、負けた p2 から見る。他人の入札額と落札した品の値打ちは見えない。シードと他人の操作の行も見えない。
+start 4 259
+show
+bid p1 6
+bid p2 9
+step
+show
+bid p3 0
+bid p4 11
+step until awaiting max 1
+show

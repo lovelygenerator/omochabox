@@ -1,0 +1,54 @@
+#!quiet
+# 巣: 1つうめる(K-02)。次の命でうまった巣へ、その次の命で巣のない岸へ跳ぶ(R-030・R-050)
+# 道すじは、ほかの死に方をしない最短の手順を幅優先で探したもの。流される出来事は省く(#!quiet)
+start 1
+@0 hop left
+@2 hop up
+@3 hop right
+@4 hop up
+@5 hop up
+@6 hop up
+@7 hop left
+@9 hop up
+@10 hop up
+@11 hop up
+@12 hop up
+@13 hop up
+@14 hop up
+show
+# 2つ目の命: うまった巣へ跳ぶ
+@14 hop left
+@15 hop left
+@16 hop left
+@17 hop left
+@19 hop up
+@20 hop up
+@21 hop up
+@22 hop up
+@23 hop up
+@24 hop right
+@25 hop up
+@26 hop up
+@27 hop right
+@28 hop up
+@29 hop up
+@30 hop right
+@31 hop right
+@32 hop up
+# 3つ目の命: 巣のない岸へ跳ぶ
+@32 hop left
+@33 hop right
+@34 hop up
+@35 hop up
+@36 hop up
+@37 hop up
+@38 hop up
+@39 hop right
+@40 hop right
+@41 hop up
+@42 hop up
+@43 hop up
+@45 hop up
+show
+@46 hop up
+show

@@ -1,0 +1,25 @@
+[package]
+name = "omochabox-godot"
+description = "omochabox のルールを Godot の中で動かすブリッジ(GDExtension。画面は GDScript で書く)"
+version = "0.1.0"
+edition = "2021"
+license = "MIT OR Apache-2.0"
+repository = "https://github.com/lovelygenerator/omochabox"
+readme = "README.md"
+keywords = ["game", "gamedev", "godot", "deterministic"]
+categories = ["game-development"]
+publish = false # crates.io には出さない(リポジトリから使う)
+# godot 0.5.6 は Rust 1.94 を要求するため、MSRV 1.75 を持つ本体の workspace には入れず、独立した workspace にしている。
+rust-version = "1.94"
+
+[workspace]
+members = ["examples/frog", "examples/skirmish"]
+
+[dependencies]
+omochabox = { path = "../omochabox", version = "0.1.0" }
+omochabox-runtime = { path = "../omochabox-runtime", version = "0.1.0" }
+# 0.x の間は版を固定し、上げるときは専用の PR にする。api-4-6 = 4.6 以上の Godot で動く
+godot = { version = "=0.5.6", features = ["api-4-6"] }
+
+[dev-dependencies]
+tutorial-frog = { path = "../examples/tutorial/01-frog" }

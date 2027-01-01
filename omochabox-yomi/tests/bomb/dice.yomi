@@ -1,0 +1,30 @@
+// omochabox::Rng と同じ列を yomi の rand::Rng から引くサイコロ。
+
+use game
+use omochabox
+use std::rand
+
+struct Dice { rng: rand::Rng, total: int }
+
+fn init() -> Dice {
+    return Dice { rng: rand::Rng::new(1), total: 0 }
+}
+
+fn roll(s: Dice, sides: int) -> (Dice, list<game::Event>) {
+    let mut d = s
+    let v = d.rng.between(1, sides)
+    d.total += v
+    return (d, [game::Event::Rolled(v)])
+}
+
+fn coin(s: Dice, num: int, den: int) -> (Dice, list<game::Event>) {
+    let mut d = s
+    let hit = d.rng.ratio(num, den)
+    return (d, [game::Event::Flipped(hit)])
+}
+
+fn leap(s: Dice) -> (Dice, list<game::Event>) {
+    let mut d = s
+    omochabox::jump(&mut d.rng)
+    return (d, [])
+}

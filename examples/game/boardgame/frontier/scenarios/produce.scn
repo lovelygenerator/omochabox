@@ -1,0 +1,55 @@
+# 生産: 数字ごとの席の順・宿場町は 2 枚(R-030 R-032)。砂嵐のタイルが止まるのは storm.scn
+# 4 人の初期配置(折り返しの順 p1 p2 p3 p4 p4 p3 p2 p1)
+def setup4
+  camp p1 v13
+  trail p1 e20
+  camp p2 v10
+  trail p2 e16
+  camp p3 v31
+  trail p3 e45
+  camp p4 v42
+  trail p4 e60
+  camp p4 v52
+  trail p4 e67
+  camp p3 v33
+  trail p3 e49
+  camp p2 v21
+  trail p2 e32
+  camp p1 v4
+  trail p1 e7
+end
+call setup4
+# 範囲の外の目は仕込めない
+rig 0 3
+rig 7 1
+# p1: 5+5=10 -> h1(銅10) p1 の野営地 2 つ(v13 v4)で copper=2、h7(香10) p2 spice=1
+rig 5 5
+roll p1
+pass p1
+# p2: 4+5=9 -> h3(塩9) p2、h16(織9) p4
+rig 4 5
+roll p2
+# p2 の野営地 v10 を宿場町にする
+grant p2 water=3,copper=2
+town p2 v10
+pass p2
+# p3: 1+3=4 -> h6(織4) p2 の宿場町で cloth=2、h15(泉4) p3 と p4 が water=1 ずつ(席の順)
+rig 1 3
+roll p3
+pass p3
+# p4: 4+6=10 -> 銅10 と香10(h1 h7)
+rig 4 6
+roll p4
+pass p4
+# p1: 6+6=12 -> h4(泉12) p1 water=1
+rig 6 6
+roll p1
+pass p1
+# p2: 12 -> 同じく p1 だけ
+rig 6 6
+roll p2
+pass p2
+# p3: 1+1=2 -> h19(香2) p4
+rig 1 1
+roll p3
+show

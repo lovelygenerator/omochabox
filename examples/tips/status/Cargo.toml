@@ -1,0 +1,19 @@
+[package]
+name = "tip-status"
+description = "tips: 入力待ち・決着を外周に伝える"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+publish = false
+
+[lib]
+name = "candles"
+
+[[bin]]
+name = "candles"
+path = "src/main.rs"
+
+[dependencies]
+omochabox.workspace = true
+omochabox-runtime.workspace = true

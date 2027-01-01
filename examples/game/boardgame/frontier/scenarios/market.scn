@@ -1,0 +1,59 @@
+# 市場の交易: 市場なし 4:1・3:1・2:1(その資源だけ)・銀行の不足(R-065 K-04)
+# 市場: p1 は v4(copper 2:1)、p2 は v21(3:1)、p3 は v33(spice 2:1)、p4 は v52(3:1)
+# 4 人の初期配置(折り返しの順 p1 p2 p3 p4 p4 p3 p2 p1)
+def setup4
+  camp p1 v13
+  trail p1 e20
+  camp p2 v10
+  trail p2 e16
+  camp p3 v31
+  trail p3 e45
+  camp p4 v42
+  trail p4 e60
+  camp p4 v52
+  trail p4 e67
+  camp p3 v33
+  trail p3 e49
+  camp p2 v21
+  trail p2 e32
+  camp p1 v4
+  trail p1 e7
+end
+call setup4
+# --- p1: copper の 2:1 市場。それ以外は 4:1
+rig 1 1
+roll p1
+grant p1 salt=3,copper=1
+# 同じ資源どうしは交換できない
+bank p1 copper copper
+# salt は市場がないので 4:1。3 枚では足りない
+bank p1 salt water
+grant p1 salt=1
+bank p1 salt water
+# copper は 2:1(2 枚で 1 枚)
+bank p1 copper cloth
+# water は 4:1(1 枚では足りない)
+bank p1 water spice
+pass p1
+# --- p2: 3:1 の市場。どの資源も 3 枚
+rig 1 1
+roll p2
+grant p2 salt=2
+bank p2 salt copper
+# spice は 1 枚しかない
+bank p2 spice cloth
+pass p2
+# --- p3: spice の 2:1 市場。spice だけが 2:1
+rig 1 1
+roll p3
+grant p3 spice=2,salt=2
+bank p3 salt water
+bank p3 spice cloth
+pass p3
+# --- p4: 3:1 の市場。銀行に cloth がない(p4 が 18 枚持つ)と受け取れない
+rig 1 1
+roll p4
+grant p4 cloth=18,water=3
+bank p4 water cloth
+bank p4 water copper
+show

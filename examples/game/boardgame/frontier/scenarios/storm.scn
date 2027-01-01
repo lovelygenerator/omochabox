@@ -1,0 +1,51 @@
+# 7 の捨て札(複数人を同時に待つ)と砂嵐(R-030 R-033 R-035)
+# 4 人の初期配置(折り返しの順 p1 p2 p3 p4 p4 p3 p2 p1)
+def setup4
+  camp p1 v13
+  trail p1 e20
+  camp p2 v10
+  trail p2 e16
+  camp p3 v31
+  trail p3 e45
+  camp p4 v42
+  trail p4 e60
+  camp p4 v52
+  trail p4 e67
+  camp p3 v33
+  trail p3 e49
+  camp p2 v21
+  trail p2 e32
+  camp p1 v4
+  trail p1 e7
+end
+call setup4
+# 8 枚以上の席を 3 つ作る(p1 9 枚・p2 10 枚・p3 9 枚。p4 は 1 枚)
+grant p1 salt=8
+grant p2 spice=4,cloth=4
+grant p3 water=8
+rig 3 4
+roll p1
+# 捨てるのは p1 4 枚・p2 5 枚・p3 4 枚。席の順と逆に入れる
+# 枚数違い・持っていない札・捨てなくてよい席・砂嵐はまだ動かせない
+discard p3 water=3
+discard p3 copper=4
+discard p4 spice=1
+raid p1 h15 p3
+discard p3 water=4
+# もう捨てた席
+discard p3 water=1
+discard p2 spice=2,cloth=3
+discard p1 salt=4
+# 砂嵐: 手番の席(p1)だけ。同じタイル・奪える相手がいるのに none・建物を持たない相手・自分は選べない
+raid p2 h15 p3
+raid p1 h10 none
+raid p1 h15 none
+raid p1 h15 p2
+raid p1 h15 p1
+raid p1 h99 none
+raid p1 h15 p3
+# 砂嵐のいるタイル(h15 泉4)は生産しない。h6(織4)の p2 だけ
+pass p1
+rig 2 2
+roll p2
+show

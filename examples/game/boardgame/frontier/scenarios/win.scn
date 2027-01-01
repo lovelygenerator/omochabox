@@ -1,0 +1,39 @@
+# 勝利(R-090 R-091 K-22): 目標 3 点。記念碑(得点のカード)を買ったその手番に 3 点になって勝つ。
+# 買った記念碑は伏せたまま得点に入り、勝った時にだけ Revealed で明かされる。決着の後のコマンドは GameOver
+setup p1 4 1 fixed 3 0
+
+def setup4
+  camp p1 v13
+  trail p1 e20
+  camp p2 v10
+  trail p2 e16
+  camp p3 v31
+  trail p3 e45
+  camp p4 v42
+  trail p4 e60
+  camp p4 v52
+  trail p4 e67
+  camp p3 v33
+  trail p3 e49
+  camp p2 v21
+  trail p2 e32
+  camp p1 v4
+  trail p1 e7
+end
+call setup4
+rig 5 6
+roll p1
+# 街道を延ばしても 2 点のまま
+grant p1 salt=1,spice=1,cloth=1,water=1,copper=1
+trail p1 e12
+show
+# 買ったのが記念碑でなければ勝たない(山札の先頭は guard)
+stack guard
+buy p1
+grant p1 cloth=1,water=1,copper=1
+stack monument
+buy p1
+# 決着の後は何も受け付けない
+pass p1
+roll p2
+show

@@ -1,0 +1,17 @@
+[package]
+name = "tip-clippy-determinism"
+description = "tips: 決定論の予防(clippy 設定)"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+publish = false
+
+[lib]
+name = "ledger"
+
+[dependencies]
+omochabox.workspace = true
+
+[dev-dependencies]
+omochabox-runtime.workspace = true

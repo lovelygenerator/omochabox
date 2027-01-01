@@ -1,0 +1,37 @@
+# 銀行の不足(K-03): 2 席以上が欲しいと誰にも配らず Shortage、1 席だけなら残り全部を配る
+# 4 人の初期配置(折り返しの順 p1 p2 p3 p4 p4 p3 p2 p1)
+def setup4
+  camp p1 v13
+  trail p1 e20
+  camp p2 v10
+  trail p2 e16
+  camp p3 v31
+  trail p3 e45
+  camp p4 v42
+  trail p4 e60
+  camp p4 v52
+  trail p4 e67
+  camp p3 v33
+  trail p3 e49
+  camp p2 v21
+  trail p2 e32
+  camp p1 v4
+  trail p1 e7
+end
+call setup4
+# water を銀行に 1 枚だけ残す。copper も 1 枚だけ残す
+grant p3 water=19
+grant p1 copper=18
+# 2+2=4: h15(泉4) を p3 と p4 が欲しがる(合計 2 > 銀行 1、2 席) -> 誰にも配らない
+# 同じ数字の h6(織4) は p2 の cloth=1(銀行は足りている)
+rig 2 2
+roll p1
+pass p1
+# 5+5=10: h1(銅10) を p1 だけが 2 枚欲しがる(銀行 1) -> 残りの 1 枚を配る。h7(香10) は p2 spice=1
+rig 5 5
+roll p2
+# 銀行の copper は 0 になった。もう一度 10 を出しても配れない(1 席だけなので Shortage は出ない)
+pass p2
+rig 5 5
+roll p3
+show

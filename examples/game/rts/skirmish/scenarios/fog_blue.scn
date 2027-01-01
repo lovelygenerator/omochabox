@@ -1,0 +1,10 @@
+# 霧(R-070): fog.scn を青から見る。赤の弓兵は青の騎兵の視界に入るまで見えない
+#!as blue
+spawn red archer 300 320
+spawn blue cavalry 700 120
+spawn blue infantry 700 560
+train blue archer
+attack blue u2 80 320
+move blue u3 760 600
+@40 show
+@200 show

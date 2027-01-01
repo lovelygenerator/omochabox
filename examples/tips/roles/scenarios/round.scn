@@ -1,0 +1,5 @@
+# 審判から見る。隠した数も hide の行も見える
+hide 7
+show
+guess 3
+show

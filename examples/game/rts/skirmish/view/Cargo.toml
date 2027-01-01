@@ -1,0 +1,19 @@
+[package]
+name = "game-rts-skirmish-view"
+description = "見本 skirmish の画面(Macroquad)。赤を人が操作し、青を遊び手が動かす。台本も再生できる(ルールのクレートは変えない)"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+publish = false
+
+[[bin]]
+name = "skirmish-view"
+path = "src/main.rs"
+
+# 描画・入力だけ。ルールは書かない。
+[dependencies]
+game-rts-skirmish = { path = ".." }
+omochabox.workspace = true
+omochabox-runtime.workspace = true
+macroquad = { version = "0.4", default-features = false }

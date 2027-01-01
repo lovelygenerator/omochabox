@@ -1,0 +1,118 @@
+[手番   0] > camp p1 v13  (行4)
+         ・p1 が v13 に野営地
+[手番   0] > trail p1 e20  (行5)
+         ・p1 が e20 に街道(費用なし)
+[手番   0] > camp p2 v10  (行6)
+         ・p2 が v10 に野営地
+[手番   0] > trail p2 e16  (行7)
+         ・p2 が e16 に街道(費用なし)
+[手番   0] > camp p3 v31  (行8)
+         ・p3 が v31 に野営地
+[手番   0] > trail p3 e45  (行9)
+         ・p3 が e45 に街道(費用なし)
+[手番   0] > camp p4 v42  (行10)
+         ・p4 が v42 に野営地
+[手番   0] > trail p4 e60  (行11)
+         ・p4 が e60 に街道(費用なし)
+[手番   0] > camp p4 v52  (行12)
+         ・p4 が v52 に野営地
+         ・p4 が最初の資源 spice=1
+[手番   0] > trail p4 e67  (行13)
+         ・p4 が e67 に街道(費用なし)
+[手番   0] > camp p3 v33  (行14)
+         ・p3 が v33 に野営地
+         ・p3 が最初の資源 salt=1
+[手番   0] > trail p3 e49  (行15)
+         ・p3 が e49 に街道(費用なし)
+[手番   0] > camp p2 v21  (行16)
+         ・p2 が v21 に野営地
+         ・p2 が最初の資源 salt=1,spice=1
+[手番   0] > trail p2 e32  (行17)
+         ・p2 が e32 に街道(費用なし)
+[手番   0] > camp p1 v4  (行18)
+         ・p1 が v4 に野営地
+         ・p1 が最初の資源 copper=1
+[手番   0] > trail p1 e7  (行19)
+         ・p1 が e7 に街道(費用なし)
+         ・初期配置を終えた
+         ・手番 1 p1
+[手番   1] > rig 1 1  (行22)
+         ・[仕込み] 次の目 1+1
+[手番   1] > roll p1  (行23)
+         ・p1 のサイコロ 1+1=2
+         ・p4 が生産 spice=1
+[手番   1] > trail p1 e12  (行25)
+         ・(無視: p1 資源が足りない)
+[手番   1] > grant p1 salt=1,spice=1  (行26)
+         ・[仕込み] p1 に salt=1,spice=1
+[手番   1] > trail p1 e53  (行28)
+         ・(無視: p1 つながっていない)
+[手番   1] > trail p1 e12  (行29)
+         ・p1 が e12 に街道
+[手番   1] > grant p1 salt=2,spice=2,cloth=1,water=1  (行31)
+         ・[仕込み] p1 に salt=2,spice=2,cloth=1,water=1
+[手番   1] > camp p1 v12  (行33)
+         ・(無視: p1 つながっていない)
+[手番   1] > trail p1 e11  (行35)
+         ・p1 が e11 に街道
+[手番   1] > camp p1 v8  (行36)
+         ・(無視: p1 隣に建物がある)
+[手番   1] > camp p1 v12  (行37)
+         ・p1 が v12 に野営地
+[手番   1] > town p1 v10  (行40)
+         ・(無視: p1 自分の野営地ではない)
+[手番   1] > town p1 v14  (行41)
+         ・(無視: p1 自分の野営地ではない)
+[手番   1] > town p1 v13  (行42)
+         ・(無視: p1 資源が足りない)
+[手番   1] > grant p1 water=3,copper=1  (行43)
+         ・[仕込み] p1 に water=3,copper=1
+[手番   1] > town p1 v13  (行44)
+         ・p1 が v13 を宿場町に
+[手番   1] > buy p1  (行46)
+         ・(無視: p1 資源が足りない)
+[手番   1] > grant p1 cloth=1,water=1,copper=1  (行47)
+         ・[仕込み] p1 に cloth=1,water=1,copper=1
+[手番   1] > buy p1  (行48)
+         ・p1 が計画カード guard を買った
+[手番   1] > grant p1 salt=11,spice=11  (行50)
+         ・[仕込み] p1 に salt=11,spice=11
+[手番   1] > trail p1 e19  (行51)
+         ・p1 が e19 に街道
+[手番   1] > trail p1 e25  (行52)
+         ・p1 が e25 に街道
+         ・隊商路: なし → p1(5)
+[手番   1] > trail p1 e26  (行53)
+         ・p1 が e26 に街道
+[手番   1] > trail p1 e24  (行54)
+         ・p1 が e24 に街道
+[手番   1] > trail p1 e34  (行55)
+         ・p1 が e34 に街道
+[手番   1] > trail p1 e1  (行56)
+         ・p1 が e1 に街道
+[手番   1] > trail p1 e2  (行57)
+         ・p1 が e2 に街道
+[手番   1] > trail p1 e8  (行58)
+         ・p1 が e8 に街道
+[手番   1] > trail p1 e13  (行59)
+         ・p1 が e13 に街道
+[手番   1] > trail p1 e3  (行60)
+         ・p1 が e3 に街道
+[手番   1] > trail p1 e27  (行61)
+         ・(無視: p1 駒が残っていない)
+[手番   1] > show  (行62)
+         → 手番 1 p1(Main)  砂嵐 h10  銀行 salt=17,spice=16,cloth=20,water=20,copper=20  山札 22
+         → 盤:
+         →          h1 銅10    h2 織 3    h3 塩 9 
+         →      h4 泉12    h5 香 6    h6 織 4    h7 香10 
+         →  h8 泉 9    h9 塩11   h10 砂--*  h11 銅 5   h12 塩 8 
+         →    h13 塩 8   h14 銅 5   h15 泉 4   h16 織 9 
+         →        h17 香 5   h18 泉 6   h19 香 2 
+         → 建物: v4 p1営 / v10 p2営 / v12 p1営 / v13 p1宿 / v21 p2営 / v31 p3営 / v33 p3営 / v42 p4営 / v52 p4営
+         → 街道:   p1 e1 e2 e3 e7 e8 e11 e12 e13 e19 e20 e24 e25 e26 e34 / p2 e16 e32 / p3 e45 e49 / p4 e60 e67
+         → p1  6点(公開 6)  手札 salt=1,spice=1(2枚)  計画 guard(今の手番)  衛兵 0  街道 12
+         → p2  2点(公開 2)  手札 salt=1,spice=1(2枚)  計画 なし  衛兵 0  街道 1
+         → p3  2点(公開 2)  手札 salt=1(1枚)  計画 なし  衛兵 0  街道 1
+         → p4  2点(公開 2)  手札 spice=2(2枚)  計画 なし  衛兵 0  街道 1
+         → 称号: 隊商路 p1 / 守備隊 なし
+         → 山札の並び: guard,plenty,guard,paving,monument,guard,paving,hoard,monument,guard,guard,guard,monument,guard,guard,monument,guard,guard,plenty,guard,hoard,monument

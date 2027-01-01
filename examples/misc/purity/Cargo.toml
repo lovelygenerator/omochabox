@@ -1,0 +1,8 @@
+[package]
+name = "misc-purity"
+description = "tips・game のルールのファイルが純粋であること(runtime・描画・入力・音に依存しない)をソースで検査する"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+publish = false

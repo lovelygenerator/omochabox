@@ -1,0 +1,4 @@
+# {{name}}: 上限まで増やす → 足りないと払えない → 払う
+gain {{over}}
+spend {{too_much}}
+spend 1

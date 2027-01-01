@@ -1,0 +1,8 @@
+# 3本に火をつけ、燃え尽きる前に全部吹き消す(clear)
+light 3
+blow
+step 2
+blow
+step
+blow
+show

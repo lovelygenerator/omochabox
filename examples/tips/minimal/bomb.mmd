@@ -1,0 +1,11 @@
+stateDiagram-v2
+    state "火がついていない" as s0
+    state "燃えている(残り1)" as s1
+    state "燃えている(残り2)" as s2
+    state "爆発した" as s3
+    [*] --> s0
+    s0 --> s1: Light fuse=1
+    s0 --> s2: Light fuse=2
+    s1 --> s3: step
+    s2 --> s1: step
+    s3 --> [*]

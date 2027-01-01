@@ -1,0 +1,68 @@
+# 席どうしの交易: 申し出 -> 答え(複数人を待つ)-> 成立 / 取り下げ / 全員の拒否 / 申し出の上限(R-060〜R-064)
+# 4 人の初期配置(折り返しの順 p1 p2 p3 p4 p4 p3 p2 p1)
+def setup4
+  camp p1 v13
+  trail p1 e20
+  camp p2 v10
+  trail p2 e16
+  camp p3 v31
+  trail p3 e45
+  camp p4 v42
+  trail p4 e60
+  camp p4 v52
+  trail p4 e67
+  camp p3 v33
+  trail p3 e49
+  camp p2 v21
+  trail p2 e32
+  camp p1 v4
+  trail p1 e7
+end
+call setup4
+rig 1 1
+roll p1
+grant p1 salt=2
+grant p2 water=2
+grant p4 water=1
+# 申し出の前の答え・成立は受け付けない
+accept p2
+deal p1 p2
+# 申し出の条件: 空の組・同じ資源が両方・持っていない札
+offer p1 - water=1
+offer p1 salt=1 salt=2
+offer p1 copper=3 water=1
+# --- 1 回目: p1 が salt=2 を出して water=1 が欲しい
+offer p1 salt=2 water=1
+# Trade の間は他の行動もできない
+pass p1
+# 手番の席は答えない。手番でない席は取り下げ・成立できない
+accept p1
+withdraw p2
+deal p2 p1
+accept p2
+# もう答えた席
+accept p2
+# p3 は water を持っていないので受けられない -> 断る
+accept p3
+reject p3
+# 断られた席・まだ答えていない席とは成立できない
+deal p1 p3
+deal p1 p4
+# p4 の答えを待たずに p2 と成立する
+deal p1 p2
+# --- 2 回目: 出してすぐ取り下げる
+offer p1 water=1 cloth=1
+withdraw p1
+# --- 3 回目: 全員が断ると閉じる
+offer p1 water=1 spice=1
+reject p2
+reject p3
+reject p4
+# --- 4 回目は上限(1 手番 3 回)
+offer p1 water=1 copper=1
+show
+# 次の手番では回数が戻る
+pass p1
+rig 1 1
+roll p2
+offer p2 water=1 salt=1

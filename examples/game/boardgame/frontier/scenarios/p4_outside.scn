@@ -1,0 +1,19 @@
+# 仕込みの行(grant rig stack)は審判だけに出る。仕込みなしの見え方は watch_play 等で確かめる
+# 人数の外の席の視点: 2 人の卓を p4 の視点で見る。show は「その席はない」、イベントは観戦者と同じに伏せる
+#!as p4
+setup p1 2 7 fixed 10 0
+show
+camp p1 v13
+trail p1 e20
+camp p2 v10
+trail p2 e16
+camp p2 v21
+trail p2 e32
+camp p1 v4
+trail p1 e7
+grant p1 cloth=1,water=1,copper=1
+rig 5 6
+roll p1
+stack monument
+buy p1
+show

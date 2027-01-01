@@ -1,0 +1,18 @@
+[package]
+name = "tutorial-auction"
+description = "チュートリアル第3回: 封をした入札の競り(3人以上・全員を待つ・一部の人にだけ見える結果・順位)"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+publish = false
+
+[[bin]]
+name = "auction"
+path = "src/main.rs"
+
+# 方針: ルールのファイル(src/ の main.rs・narration.rs 以外)は omochabox だけを使う。
+# examples/misc/purity のテストがソースを検査する。
+[dependencies]
+omochabox.workspace = true
+omochabox-runtime.workspace = true

@@ -1,0 +1,16 @@
+[package]
+name = "omochabox"
+description = "Write game mechanics as pure functions and run, test and replay them without a screen (core). ゲームのルールだけを純粋関数で書き、画面なしで動かし・テストし・再現するフレームワーク(コア)"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+repository.workspace = true
+readme = "README.md"
+keywords = ["game", "gamedev", "deterministic", "rules", "framework"]
+categories = ["game-development", "simulation"]
+documentation = "https://docs.rs/omochabox"
+
+# コア: Outcome・RuleSet と #[rules] の再公開。依存はマクロ(ビルド時のみ)だけにする。
+[dependencies]
+omochabox-macros.workspace = true

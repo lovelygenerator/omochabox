@@ -1,0 +1,17 @@
+[package]
+name = "tip-fuzz"
+description = "tips: 不変条件を Fuzz で確かめる"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+publish = false
+
+[lib]
+name = "bank"
+
+[dependencies]
+omochabox.workspace = true
+
+[dev-dependencies]
+omochabox-runtime.workspace = true
