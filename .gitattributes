@@ -1,4 +1,4 @@
-# 期待ログ・台本・図は LF に固定する(Windows の core.autocrlf で比較が落ちないように)
-*.expected.txt text eol=lf
-*.scn text eol=lf
-*.mmd text eol=lf
+# テキストはすべて LF で取り出す(Windows の core.autocrlf でも変わらない)。
+# 期待ログの比較と、crates.io のパッケージやビルドに埋め込む雛形に CRLF を混ぜないため。
+* text=auto eol=lf
+*.png binary
