@@ -3,8 +3,11 @@
 **面白さは、ルールにある。** ゲームのルール(メカニクス)だけを純粋関数で書き、
 画面がなくても動かせて、テストできて、再現できるようにする Rust のフレームワークです。
 
+**▶ [ブラウザで試す(playground)](https://lovelygenerator.github.io/omochabox/)** — 何も入れずに、見本のゲーム8本を遊び、台本を書き換えてログを読めます。
+
 > **English**: *The fun is in the rules.* omochabox is a Rust framework for writing game mechanics as pure functions,
-> separate from rendering, input, audio and assets. You declare rules with `#[rules]`; the framework builds the rest —
+> separate from rendering, input, audio and assets. Try the eight sample games in your browser in the
+> [playground](https://lovelygenerator.github.io/omochabox/) (UI in Japanese). You declare rules with `#[rules]`; the framework builds the rest —
 > applying commands, advancing turns or ticks, running scenario scripts, a CLI, logs for people (text) and for AI or tools
 > (JSON Lines), invariant fuzzing, playtesting bots with metrics (win rates, comebacks, choice width), and lockstep networking. Rules are deterministic, so a recorded
 > command list replays exactly. The runtime is swappable, so the same rules run in a CLI, in Macroquad, or behind a Bevy
@@ -43,7 +46,7 @@
 
 ### 0. 見本を動かす
 
-何も入れずに試すなら、ブラウザの [playground](https://lovelygenerator.github.io/omochabox/) で見本の8本を遊び、台本を書き換えてログを読めます。
+手元で動かす手順です(ブラウザで試すなら [playground](https://lovelygenerator.github.io/omochabox/))。
 
 ```sh
 # かえるの川わたり(チュートリアル第1回)の台本を流してログを読む
