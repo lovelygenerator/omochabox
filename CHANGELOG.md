@@ -4,7 +4,7 @@
 バージョンは [セマンティックバージョニング](https://semver.org/lang/ja/) に従う。
 0.x の間は、破壊的変更(最低サポートの Rust の引き上げを含む)で minor を上げる。
 
-## [0.1.0] - 未公開
+## [0.1.0] - 2027-01-01
 
 初めての公開。5つのクレート(`omochabox` / `omochabox-macros` / `omochabox-runtime` / `omochabox-kit` / `omochabox-cli`)を同じ版で出す。
 
