@@ -1,7 +1,8 @@
 //! ブラウザの playground で、ページの欄に書かれた yomi のルールで台本を実行し、ログを返す。
 //!
 //! コマンドの読み取り・文言・画面は見本のクレートのものをそのまま使い、ルールの中身だけを yomi の `fn` に
-//! 差し替える([`ScriptRuntime`])。JavaScript との受け渡しは `playground/log/src/io.rs`。
+//! 差し替える([`ScriptRuntime`])。「新しく作る」では、コマンド・イベント・文言も欄の中で宣言する
+//! ([`run_new`])。JavaScript との受け渡しは `playground/log/src/io.rs`。
 
 mod bomb_game;
 #[path = "../../log/src/bomb.rs"]
@@ -9,10 +10,12 @@ mod bomb_text;
 mod frog_game;
 #[path = "../../log/src/io.rs"]
 mod io;
+mod new_game;
 mod script;
 
 pub use bomb_game::BombGame;
 pub use frog_game::FrogGame;
+pub use new_game::{run_new, NewReport};
 pub use script::{compile, Game, ScriptRuntime};
 
 use std::cell::RefCell;
@@ -83,5 +86,21 @@ pub extern "C" fn run_rules() -> u32 {
         let mut next = || parts.next().ok_or("入力の項目が足りません");
         let r = run_script(next()?, next()?, next()?, next()?)?;
         Ok(format!("{}\0{}", r.note, r.log))
+    })
+}
+
+/// 「新しく作る」のルールで台本を実行する。入力は `形式 \0 ルール \0 台本`、出力は
+/// `成否(1 か 0) \0 ルール集合の説明(JSON) \0 変換後の yomi \0 今の状態 \0 ログ(失敗なら理由)`。説明・変換後の yomi・今の状態は、作れなければ空。
+#[no_mangle]
+pub extern "C" fn run_new_rules() -> u32 {
+    io::answer(|input| {
+        let mut parts = input.splitn(3, '\0');
+        let mut next = || parts.next().ok_or("入力の項目が足りません");
+        let r = run_new(next()?, next()?, next()?);
+        let (ok, text) = match r.log {
+            Ok(log) => (1, log),
+            Err(e) => (0, e),
+        };
+        Ok(format!("{ok}\0{}\0{}\0{}\0{text}", r.info, r.core, r.state))
     })
 }

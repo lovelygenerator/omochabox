@@ -1,0 +1,10 @@
+start 7
+repeat 3 play roll
+show
+play hold
+repeat 3 play roll
+play hold
+show
+play roll
+play hold
+show

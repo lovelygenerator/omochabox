@@ -67,5 +67,18 @@ writeFileSync(
   join(dist, "games.json"),
   JSON.stringify(games.map(({ package: screen, bin: _, ...rest }) => ({ ...rest, screen: Boolean(screen), rules: Boolean(rest.rules) }))),
 );
+// 「新しく作る」のひな形(始めの1つが、初めて開いたときの中身)
+const template = (name, id) => {
+  const [rules, script] = ["rule.yomi", "scn"].map((ext) => readFileSync(join(here, "new", `${id}.${ext}`), "utf8"));
+  return { name, rules, script };
+};
+writeFileSync(
+  join(dist, "new.json"),
+  JSON.stringify([
+    template("数を増やす(いちばん小さい形)", "empty"),
+    template("爆弾(毎ステップのルール)", "bomb"),
+    template("さいころ(乱数と、選ぶ引数)", "dice"),
+  ]),
+);
 if (!existsSync(join(dist, "index.html"))) throw new Error("index.html がない");
 console.log(`書き出した: ${dist}`);

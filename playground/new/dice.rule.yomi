@@ -1,0 +1,58 @@
+// さいころ。振ると出た目が手元に足され、貯めると得点になる。1 が出ると手元は 0 に戻る。20 点で勝ち。
+use std::rand
+
+enum Move { Roll, Hold }
+
+const GOAL: int = 20
+
+state {
+    hand: int = 0
+    score: int = 0
+    turns: int = 0
+    rng: rand::Rng = rand::Rng::new(1)
+}
+
+event {
+    Rolled(eye: int, hand: int) "${eye} が出た(手元 ${hand})"
+    Lost                        "1 が出て、手元が 0 に戻った"
+    Held(score: int)            "貯めた(${score} 点)"
+    NothingToHold               "手元に何もない"
+}
+
+command start(seed: int) {
+    s.rng = rand::Rng::new(seed)
+}
+
+command play(how: Move) {
+    s.turns += 1
+    match how {
+        Move::Roll => {
+            let eye = s.rng.between(1, 6)
+            if eye == 1 {
+                s.hand = 0
+                emit Lost
+            } else {
+                s.hand += eye
+                emit Rolled(eye, s.hand)
+            }
+        }
+        Move::Hold => {
+            require s.hand > 0 else NothingToHold
+            s.score += s.hand
+            s.hand = 0
+            emit Held(s.score)
+        }
+    }
+}
+
+finish "win" if s.score >= GOAL
+
+show {
+    "${s.turns} 手目  手元 ${s.hand} 点"
+    line "得点 [${bar(s.score)}] ${s.score} / ${GOAL}"
+}
+
+fn bar(score: int) -> str {
+    let n = score.min(GOAL)
+    "${"#".repeat(n)}${".".repeat(GOAL - n)}"
+}

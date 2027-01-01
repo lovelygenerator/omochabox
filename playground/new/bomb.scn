@@ -1,0 +1,5 @@
+light 3
+show
+# 火がついている間は、もう一度つけられない
+light 5
+step until finished max 10

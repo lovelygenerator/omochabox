@@ -442,6 +442,7 @@ dependencies = [
  "tutorial-frog",
  "tutorial-frog-view",
  "yomi-core",
+ "yomi-std",
 ]
 
 [[package]]

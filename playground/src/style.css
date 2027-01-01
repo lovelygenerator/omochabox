@@ -28,19 +28,33 @@ main {
 section { min-width: 0; padding: 12px; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; }
 #log-area { grid-column: 1 / -1; }
 #edit { display: flex; flex-direction: column; }
-#pane-script, #pane-rules, #pane-commands { flex: 1; min-height: 320px; }
+#pane-script, #pane-rules, #pane-core, #pane-commands { flex: 1; min-height: 320px; }
 #pane-script, .editor { display: flex; position: relative; overflow: hidden; }
-#pane-rules { display: flex; flex-direction: column; }
-#pane-rules p { margin: 0 0 8px; font-size: 13px; }
-.editor { flex: 1; }
+#pane-rules, #pane-core { display: flex; flex-direction: column; }
+#pane-rules p, #pane-core p { margin: 0 0 8px; font-size: 13px; }
+#pane-core pre { flex: 1 1 0; height: auto; }
+#about-new { margin: 0 0 8px; font-size: 13px; }
+#about-new dl { margin: 8px 0; max-height: 220px; overflow: auto; }
+#about-new dd { margin: 0 0 6px 16px; }
+.editor { flex: 1; min-height: 240px; }
 .line { position: absolute; left: 1px; right: 1px; border-left: 3px solid var(--accent); background: light-dark(#cfe9c9, #2b4a31); }
 .error-line { border-color: var(--error); background: light-dark(#f8d4d0, #5a2723); }
+.making .editor, .making #pane-script, .making #pane-core { min-height: 460px; }
 #pane-commands { overflow: auto; max-height: 70vh; }
 .bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-bottom: 8px; }
 #stage { position: relative; overflow: hidden; background: #0d0f0f; border-radius: 4px; margin-bottom: 8px; }
 #stage iframe { position: absolute; top: 0; left: 0; border: 0; transform-origin: 0 0; }
 #about { margin: 0 0 8px; }
 #no-screen { margin: 0 0 8px; padding: 24px 16px; background: var(--bg); border-radius: 4px; }
+#no-screen p { margin: 0; }
+#state { height: auto; min-height: 120px; max-height: 50vh; margin-bottom: 8px; font-size: 15px; }
+#moves { display: flex; flex-direction: column; gap: 8px; margin-bottom: 12px; }
+#moves form { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; }
+#moves code { min-width: 6em; }
+#moves label { font-size: 13px; }
+#moves input { font: inherit; width: 8em; color: inherit; background: var(--bg); border: 1px solid var(--line); border-radius: 6px; padding: 4px 8px; }
+#make.off { opacity: .5; }
+#make p { margin: 0; color: var(--quiet); font-size: 13px; }
 #note { margin: 0 0 8px; font-size: 13px; }
 #controls, #mode, #status { margin: 0; color: var(--quiet); font-size: 13px; }
 #touch { display: none; margin: 8px 0 0; font-size: 13px; }

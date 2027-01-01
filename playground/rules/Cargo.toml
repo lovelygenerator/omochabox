@@ -25,8 +25,9 @@ path = "src/main.rs"
 omochabox = { path = "../../omochabox", version = "0.1.0" }
 omochabox-runtime = { path = "../../omochabox-runtime", version = "0.1.0" }
 omochabox-yomi = { path = "../../omochabox-yomi", version = "0.1.0" }
-# 誤りの文(日本語)を使う
-yomi-core = { version = "0.5.0", features = ["messages"] }
+# 誤りの文(日本語)と、「新しく作る」の方言(new_game/rule.yomi)を使う。方言は不安定な機能なので、版は Cargo.lock で固定する
+yomi-core = { version = "0.5.0", features = ["messages", "unstable-dialect"] }
+yomi-std = "0.5.0"
 tip-minimal = { path = "../../examples/tips/minimal" }
 tutorial-frog = { path = "../../examples/tutorial/01-frog" }
 tutorial-frog-view = { path = "../../examples/tutorial/01-frog/view" }

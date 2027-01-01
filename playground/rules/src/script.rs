@@ -39,7 +39,7 @@ type StateOf<G> = <<G as Game>::Rules as RuleSet>::State;
 type EventOf<G> = <<G as Game>::Rules as RuleSet>::Event;
 type CommandOf<G> = <<G as Game>::Rules as RuleSet>::Command;
 
-fn messages() -> Messages {
+pub(crate) fn messages() -> Messages {
     Messages::new(Lang::Ja)
 }
 

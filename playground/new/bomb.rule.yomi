@@ -1,0 +1,39 @@
+// 爆弾。火をつけると導火線が1ステップに1つずつ燃え、なくなると爆発する。
+
+state {
+    fuse: Option<int> = None
+    exploded: bool = false
+}
+
+event {
+    Lit(left: int)     "火がついた(あと${left})"
+    Burning(left: int) "じりじり…あと${left}"
+    Exploded           "ドカン!"
+    Ignored            "何も起きない"
+}
+
+command light(fuse: int) {
+    // 条件を満たさなければ、Ignored を出して終わる
+    require !s.exploded && s.fuse == None && fuse > 0 else Ignored
+    s.fuse = Some(fuse)
+    emit Lit(fuse)
+}
+
+step burn {
+    if let Some(left) = s.fuse {
+        if left > 1 {
+            s.fuse = Some(left - 1)
+            emit Burning(left - 1)
+        } else {
+            s.fuse = None
+            s.exploded = true
+            emit Exploded
+        }
+    }
+}
+
+finish "boom" if s.exploded
+
+show {
+    line match s.fuse { Some(left) => "火がついている(あと${left})", None => "火はついていない" }
+}

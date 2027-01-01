@@ -1,0 +1,27 @@
+// 数を増やすだけのゲーム。ここから書き換えて、自分のルールを作れます。
+
+// 状態: 名前: 型 = 始めの値
+state {
+    count: int = 0
+}
+
+// 出来事: 名前(引数: 型) "ログの文言"
+event {
+    Added(total: int) "1つ増えた(${total})"
+}
+
+// コマンド: 台本に書くと動く。s が今の状態
+command add() {
+    s.count += 1
+    emit Added(s.count)
+}
+
+// 毎ステップのルールは、step 名前 { … } と書く
+
+// 決着: finish "結果" if 条件
+finish "clear" if s.count >= 3
+
+// 台本の show で出す状態
+show {
+    "数: ${s.count}"
+}

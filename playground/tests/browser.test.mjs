@@ -230,6 +230,117 @@ test("爆弾には画面がなく、台本とルールを書き換えてログ�
   await page.close();
 });
 
+test("「新しく作る」で、宣言したコマンドが台本で動き、書きかけが残り、共有できる", async () => {
+  const page = await newPage();
+  await page.goto(base);
+  await page.selectOption("#game", "new");
+  await logged(page, "■ 終了: clear");
+  assert.equal(await page.isVisible("#rules"), true);
+  await page.selectOption("#scenario", { label: "さいころ(乱数と、選ぶ引数)" });
+  await logged(page, "■ 終了: win");
+  if (shots) await page.screenshot({ path: join(shots, "new.png") });
+
+  // コマンドと出来事を足す
+  await editRules(page, "command play(", 'command cheat(points: int) {\n    s.score += points\n    emit Cheated(points)\n}\n\ncommand play(');
+  await logged(page, "'Cheated'");
+  await page.click("#wrong");
+  await page.waitForSelector("#rules-line:visible");
+  await editRules(page, "event {\n", 'event {\n    Cheated(points: int) "ずるをした(${points})"\n');
+  await page.waitForSelector("#rules-line", { state: "hidden" });
+  await page.click("#tab-script");
+  await page.fill("#script", "cheat 30\n");
+  await logged(page, "ずるをした(30)");
+  await page.click("#tab-commands");
+  assert.match(await page.textContent("#pane-commands"), /cheat <points>.*points: int/);
+  await page.click("#tab-core");
+  assert.match(await page.textContent("#core"), /pub fn cheat\(s: &mut State/);
+  if (shots) await page.screenshot({ path: join(shots, "new-core.png") });
+
+  // 開き直しても残る
+  await page.reload();
+  await page.waitForFunction(() => document.getElementById("game").options.length > 0);
+  await page.selectOption("#game", "new");
+  await logged(page, "ずるをした(30)");
+  assert.equal(await page.inputValue("#scenario"), "");
+
+  // 共有リンクは、書きかけのないブラウザでも同じになる
+  await page.click("#share");
+  await page.waitForFunction(() => location.hash.startsWith("#s="));
+  const context = await browser.newContext();
+  const other = await context.newPage();
+  await other.goto(page.url());
+  await logged(other, "ずるをした(30)");
+  assert.equal(await other.inputValue("#rules"), await page.inputValue("#rules"));
+  await context.close();
+
+  // ひな形を選び直しても、前の書きかけに戻せる
+  await page.selectOption("#scenario", { label: "爆弾(毎ステップのルール)" });
+  await logged(page, "ドカン!");
+  await page.selectOption("#scenario", "before");
+  await logged(page, "ずるをした(30)");
+
+  // ほかのゲームに移ると、見本の欄に戻る
+  await page.selectOption("#game", "duel");
+  await mode(page, "自分で遊んでいます");
+  assert.equal(await page.isVisible("#tab-core"), false);
+  assert.equal(await page.isVisible("#tab-rules"), false);
+  assert.equal(await page.isVisible("#script"), true);
+  await page.close();
+});
+
+test("「新しく作る」は、ボタンで操作すると台本が伸びて状態が変わり、戻せる", async () => {
+  const page = await newPage();
+  const state = (text) => page.waitForFunction((t) => document.getElementById("state").textContent.includes(t), text);
+  const press = (name) => page.click(`#make button:text-is("${name}")`);
+  await page.goto(base);
+  await page.selectOption("#game", "new");
+  await state("数: 3\n■ 終了: clear");
+  await page.selectOption("#scenario", { label: "さいころ(乱数と、選ぶ引数)" });
+  await state("■ 終了: win");
+  assert.equal(await page.isVisible("#step-one"), false);
+  await press("最初から");
+  await state("0 手目");
+  await page.fill("#moves input", "7");
+  await press("実行");
+  for (let i = 1; i <= 3; i++) {
+    await press("roll");
+    await state(`${i} 手目`);
+  }
+  await press("hold");
+  await state("得点 [#######.............] 7 / 20");
+  assert.equal(await page.inputValue("#script"), "start 7\nplay roll\nplay roll\nplay roll\nplay hold\n");
+  if (shots) await page.screenshot({ path: join(shots, "new-play.png") });
+  await press("1つ戻す");
+  await state("3 手目  手元 7 点");
+
+  await page.selectOption("#scenario", { label: "爆弾(毎ステップのルール)" });
+  await state("■ 終了: boom");
+  await press("最初から");
+  await state("火はついていない");
+  await page.fill("#moves input", "3");
+  await press("実行");
+  for (const left of [2, 1]) {
+    await press("1ステップ進める");
+    await state(`あと${left}`);
+  }
+  assert.equal(await page.inputValue("#script"), "light 3\nstep 2\n");
+  await press("1つ戻す");
+  await state("あと2");
+  // 誤りのあるルールの間は押せない
+  await editRules(page, "s.fuse = Some(fuse)", "s.fuse = Some(x)");
+  await page.waitForSelector("#make[inert]");
+  await editRules(page, "s.fuse = Some(x)", "s.fuse = Some(fuse)");
+  await page.waitForSelector("#make:not([inert])");
+
+  // 空白のある文字列も、台本の引数になる
+  await editRules(page, "step burn {", 'command say(words: str) {\n    s.exploded = words == "a \\"b\\" \\\\"\n}\n\nstep burn {');
+  await page.waitForSelector("#moves form:nth-of-type(2)");
+  await page.fill("#moves form:nth-of-type(2) input", 'a "b" \\');
+  await page.click("#moves form:nth-of-type(2) button");
+  await state("■ 終了: boom");
+  await page.close();
+});
+
 test("画面が止まると、ページに知らせが届く", async () => {
   const page = await newPage();
   await page.goto(base);

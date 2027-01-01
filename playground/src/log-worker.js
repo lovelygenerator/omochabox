@@ -12,7 +12,7 @@ const engines = {};
 
 onmessage = async ({ data: { id, call, args } }) => {
   try {
-    const name = call === "runRules" ? "rules" : "log";
+    const name = call === "runRules" || call === "runNew" ? "rules" : "log";
     const ready = await (engines[name] ??= load(name));
     postMessage({ id, started: true });
     postMessage({ id, ...ready[call](...args) });

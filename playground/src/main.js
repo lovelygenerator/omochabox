@@ -11,6 +11,14 @@ const SOURCE = "https://github.com/lovelygenerator/omochabox/tree/main/";
 const LIMIT_MS = 5000;
 /** 画面に出すログの文字数の上限(長すぎるとブラウザが重くなる)。 */
 const LOG_MAX = 300_000;
+/** 「新しく作る」。見本と違い、ルールと台本の両方を書く(ひな形は `new.json`)。 */
+const NEW = {
+  id: "new",
+  title: "＋ 新しく作る",
+  about: "コマンド・状態・出来事を自分で宣言して、ルールを一から作る。ひな形を選んで書き換える。",
+  dir: "playground/new",
+  custom: true,
+};
 
 // --- ログ(Worker)---
 
@@ -83,7 +91,8 @@ function play(scenario) {
   frame = null;
   const screen = game.screen;
   for (const id of ["stage", "screen-buttons", "controls"]) $(id).hidden = !screen;
-  $("no-screen").hidden = screen;
+  $("no-screen").hidden = screen || game.custom;
+  $("make").hidden = !game.custom;
   $("play-error").hidden = true;
   $("mode").textContent = "読み込み中…";
   playing = 0;
@@ -196,12 +205,64 @@ function rulesChanged() {
   showMode();
 }
 
+// --- 「新しく作る」の書きかけ(このブラウザに残す)---
+
+/** 書きかけ。`before` は、ひな形や共有リンクで置き換わる前のもの。 */
+const stored = (key) => {
+  try {
+    const it = JSON.parse(localStorage.getItem(`omochabox-${key}`));
+    return typeof it?.rules === "string" && typeof it.script === "string" ? it : null;
+  } catch {
+    return null;
+  }
+};
+const store = (key, { rules, script }) => {
+  try {
+    localStorage.setItem(`omochabox-${key}`, JSON.stringify({ rules, script }));
+  } catch {
+    // 保存できない設定のブラウザでも、書くことはできる
+  }
+};
+const same = (a, b) => a?.rules === b?.rules && a?.script === b?.script;
+const current = () => ({ rules: $("rules").value, script: $("script").value });
+
+/** 置き換わる中身を残す。ルールがひな形のままなら、前に残したものを消さないように残さない。 */
+function keep(draft) {
+  if (draft && !scenarios.some((t) => t.rules === draft.rules)) store("before", draft);
+}
+
+/** 「新しく作る」の欄の中身を入れ替える。 */
+function fill({ rules, script }) {
+  $("rules").value = rules;
+  $("script").value = script;
+  $("rules").scrollTop = $("script").scrollTop = 0;
+  rulesChanged();
+  const now = scenarios.find((t) => same(t, current()));
+  const before = stored("before");
+  $("scenario").replaceChildren(
+    ...(now ? [] : [option("", "書きかけ")]),
+    ...scenarios.map((t) => option(t.name, t.name)),
+    ...(before && !same(before, current()) ? [option("before", "前の書きかけに戻す")] : []),
+  );
+  $("scenario").value = now?.name ?? "";
+}
+
+function chooseTemplate(name) {
+  const next = name === "before" ? stored("before") : scenarios.find((t) => t.name === name);
+  if (!next) return;
+  keep(current());
+  store("new", next);
+  fill(next);
+  return run();
+}
+
 async function run() {
   clearTimeout(timer);
   $("status").textContent = "実行中…";
-  const rules = editedRules();
-  const result =
-    rules === null
+  const rules = game.custom ? $("rules").value : editedRules();
+  const result = game.custom
+    ? await ask("runNew", $("format").value, rules, $("script").value)
+    : rules === null
       ? await ask("run", entry, $("role").value, $("format").value, $("script").value)
       : await ask("runRules", entry, $("format").value, rules, $("script").value);
   if (result.cancelled) return;
@@ -211,6 +272,10 @@ async function run() {
   showWrong();
   $("note").textContent = result.note ?? "";
   $("note").hidden = !result.note;
+  if (game.custom) {
+    $("core").textContent = result.core || "(ルールに誤りがあるので、変換できませんでした)";
+    showMake(result);
+  }
   playable = result.ok && entry === game.id && game.screen;
   $("replay").disabled = !playable;
   $("replay").title = entry === game.id ? "" : "この台本は、画面のないルール集合のものです";
@@ -279,6 +344,7 @@ function commandList(info) {
 }
 
 async function chooseScenario(name) {
+  if (game.custom) return chooseTemplate(name);
   const s = scenarios.find((s) => s.name === name);
   if (!s) return;
   $("script").value = s.source;
@@ -291,13 +357,19 @@ async function chooseScenario(name) {
 let opening = 0;
 async function open(id, shared = null) {
   const turn = ++opening;
-  game = games.find((g) => g.id === id) ?? games[0];
+  game = [NEW, ...games].find((g) => g.id === id) ?? games[0];
   original = null;
   $("game").value = game.id;
   $("about").textContent = game.about;
   $("controls").textContent = `操作: ${game.controls ?? "なし"}`;
   $("source").href = SOURCE + game.dir;
   $("replay").disabled = true;
+  for (const id of ["about-new", "tab-core"]) $(id).hidden = !game.custom;
+  $("about-edit").hidden = Boolean(game.custom);
+  document.body.classList.toggle("making", Boolean(game.custom));
+  $("samples-name").textContent = game.custom ? "ひな形" : "見本";
+  if (!game.custom && !$("pane-core").hidden) showTab("script");
+  if (game.custom) return openNew(turn, shared);
   const [list, rules] = await Promise.all([
     json(`games/${game.id}.json`),
     game.rules ? text(`rules/${game.id}.yomi`) : null,
@@ -327,6 +399,108 @@ async function open(id, shared = null) {
   if (turn === opening) await run();
 }
 
+/** 「新しく作る」を開く。共有リンク・書きかけ・始めのひな形の順に探す。 */
+async function openNew(turn, shared) {
+  const list = await json("new.json");
+  if (turn !== opening) return;
+  scenarios = list;
+  choosing++; // 前のゲームのルール集合を、まだ選んでいる途中なら打ち切る
+  entry = NEW.id;
+  $("tab-rules").hidden = false;
+  $("role").replaceChildren(option("", "全部見える"));
+  $("role").disabled = true;
+  $("pane-commands").replaceChildren();
+  made = "";
+  play(null);
+  const draft = stored("new");
+  const link = shared && { rules: shared.rules ?? "", script: shared.script };
+  if (link && !same(link, draft)) keep(draft);
+  fill(link ?? draft ?? list[0]);
+  showTab("rules");
+  await run();
+}
+
+// --- 「新しく作る」の画面(今の状態と、コマンドのボタン)---
+
+/** ボタンを作ったときの宣言。変わらない間は作り直さない(打った値を残すため)。 */
+let made = "";
+
+function showMake({ info, state }) {
+  // 実行できないルールの間は、前のボタンを押せないようにして残す
+  $("make").toggleAttribute("inert", !info);
+  $("make").classList.toggle("off", !info);
+  if (!info) return;
+  $("state").textContent = state || "(show { … } を書くと、ここに状態が出ます)";
+  const key = JSON.stringify(info);
+  if (key === made) return;
+  made = key;
+  $("pane-commands").replaceChildren(...commandList(info));
+  $("moves").replaceChildren(...info.commands.map(moveForm));
+  $("step-one").hidden = info.on_step.length === 0;
+}
+
+/** コマンド1つ分のボタン。最後の引数が選ぶもの(enum・bool)なら、選べる値ごとにボタンにする。 */
+function moveForm({ name, params }) {
+  const form = document.createElement("form");
+  const last = params.at(-1);
+  const choices = last?.options.length ? last.options : null;
+  form.append(element("code", name));
+  const fields = (choices ? params.slice(0, -1) : params).map((p) => {
+    const field = p.options.length ? document.createElement("select") : document.createElement("input");
+    if (p.options.length) field.append(...p.options.map((o) => option(o, o)));
+    else if (p.type === "int") Object.assign(field, { type: "number", step: 1, value: 1, required: true });
+    const label = element("label", `${p.name} `);
+    label.append(field);
+    form.append(label);
+    return field;
+  });
+  for (const choice of choices ?? [null]) {
+    const button = element("button", choice ?? "実行");
+    button.value = choice ?? "";
+    form.append(button);
+  }
+  form.addEventListener("submit", (e) => {
+    e.preventDefault();
+    const args = [...fields.map((f) => f.value), ...(choices ? [e.submitter?.value || choices[0]] : [])];
+    addLine([name, ...args.map(quoted)].join(" "));
+  });
+  return form;
+}
+
+/** 台本の引数にする。空白や記号を含めば引用符で囲む(`omochabox::quote_arg` が読む書き方)。 */
+const quoted = (text) =>
+  /^[\p{L}\p{N}_-]+$/u.test(text) ? text : `"${text.replaceAll("\\", "\\\\").replaceAll('"', '\\"').replaceAll("\n", "\\n")}"`;
+
+/** 台本を `lines` にして流し直し、ログの終わりを見せる。 */
+async function setLines(lines) {
+  $("script").value = lines.length ? `${lines.join("\n")}\n` : "";
+  $("script").scrollTop = $("script").scrollHeight;
+  save();
+  await run();
+  $("log").scrollTop = $("log").scrollHeight;
+}
+const scriptLines = () => $("script").value.trimEnd().split("\n").filter((l, i, all) => l !== "" || all.length > 1);
+
+/** 台本の終わりに1行足す。 */
+const addLine = (line) => setLines([...scriptLines(), line]);
+
+/** 終わりの `step N` の N を変える(続けて進めたときに、行を増やさない)。`step N` でなければ `null`。 */
+function lastStep(lines, by) {
+  const m = lines.at(-1)?.match(/^step(?: (\d+))?$/);
+  if (!m) return null;
+  const n = Number(m[1] ?? 1) + by;
+  return [...lines.slice(0, -1), ...(n > 0 ? [`step ${n}`] : [])];
+}
+$("step-one").addEventListener("click", () => setLines(lastStep(scriptLines(), 1) ?? [...scriptLines(), "step 1"]));
+$("undo").addEventListener("click", () => setLines(lastStep(scriptLines(), -1) ?? scriptLines().slice(0, -1)));
+$("clear").addEventListener("click", () => {
+  keep(current());
+  const rules = $("rules").value;
+  store("new", { rules, script: "" });
+  fill({ rules, script: "" });
+  return run();
+});
+
 // --- 操作 ---
 
 const failed = (e) => {
@@ -346,8 +520,19 @@ $("wrong").addEventListener("click", () => {
   rules.scrollTop = (wrong - 1) * parseFloat(getComputedStyle(rules).lineHeight) - rules.clientHeight / 3;
   showWrong();
 });
-$("script").addEventListener("input", edited);
+/** 「新しく作る」を書き換えたら残す。 */
+function save() {
+  if (!game.custom) return;
+  store("new", current());
+  if ($("scenario").options[0].value !== "") $("scenario").prepend(option("", "書きかけ"));
+  $("scenario").value = "";
+}
+$("script").addEventListener("input", () => {
+  save();
+  edited();
+});
 $("rules").addEventListener("input", () => {
+  save();
   rulesChanged();
   edited();
 });
@@ -363,7 +548,8 @@ $("restart").addEventListener("click", () => play(null));
 $("replay").addEventListener("click", () => playable && play($("script").value));
 
 $("share").addEventListener("click", async () => {
-  const hash = await encode({ game: game.id, entry, script: $("script").value, rules: editedRules() ?? undefined });
+  const rules = game.custom ? $("rules").value : (editedRules() ?? undefined);
+  const hash = await encode({ game: game.id, entry, script: $("script").value, rules });
   history.replaceState(null, "", `#${hash}`);
   try {
     await navigator.clipboard.writeText(location.href);
@@ -374,7 +560,7 @@ $("share").addEventListener("click", async () => {
   setTimeout(() => ($("share").textContent = "共有リンクをコピー"), 2500);
 });
 
-const TABS = ["script", "rules", "commands"];
+const TABS = ["script", "rules", "core", "commands"];
 function showTab(tab) {
   for (const t of TABS) {
     $(`tab-${t}`).setAttribute("aria-selected", String(t === tab));
@@ -385,7 +571,7 @@ for (const tab of TABS) $(`tab-${tab}`).addEventListener("click", () => showTab(
 
 async function start() {
   games = await json("games.json");
-  $("game").replaceChildren(...games.map((g) => option(g.id, g.title)));
+  $("game").replaceChildren(...[NEW, ...games].map((g) => option(g.id, g.title)));
   const shared = await decode(location.hash);
   await open(shared?.game ?? games[0].id, shared);
 }

@@ -21,11 +21,23 @@
     <section id="play" aria-label="ゲームの画面">
       <p id="about"></p>
       <div id="stage"></div>
-      <p id="no-screen" hidden>このゲームには画面がありません。右の欄で台本とルールを書き換えて、下のログを見てください。</p>
+      <div id="no-screen" hidden>
+        <p id="about-screen">このゲームには画面がありません。右の欄で台本とルールを書き換えて、下のログを見てください。</p>
+      </div>
+      <div id="make" hidden>
+        <pre id="state" role="status" aria-label="今の状態" tabindex="0"></pre>
+        <div id="moves"></div>
+        <div class="bar">
+          <button id="step-one" type="button">1ステップ進める</button>
+          <button id="undo" type="button">1つ戻す</button>
+          <button id="clear" type="button">最初から</button>
+        </div>
+        <p>ボタンを押すと、台本の終わりに1行足して、始めから流し直します。</p>
+      </div>
       <p id="play-error" class="error" role="alert" hidden></p>
       <div class="bar" id="screen-buttons">
         <button id="restart" type="button">自分で遊ぶ</button>
-        <button id="replay" type="button">台本を最初から再生</button>
+        <button id="replay" type="button" disabled>台本を最初から再生</button>
         <span id="mode"></span>
       </div>
       <p id="controls"></p>
@@ -35,21 +47,40 @@
       <div class="bar" role="tablist">
         <button id="tab-script" type="button" role="tab" aria-selected="true" aria-controls="pane-script">台本</button>
         <button id="tab-rules" type="button" role="tab" aria-selected="false" aria-controls="pane-rules">ルール<span id="rules-edited" hidden>(書き換え中)</span></button>
+        <button id="tab-core" type="button" role="tab" aria-selected="false" aria-controls="pane-core" hidden>変換後</button>
         <button id="tab-commands" type="button" role="tab" aria-selected="false" aria-controls="pane-commands">コマンド一覧</button>
         <span class="gap"></span>
-        <label id="samples">見本 <select id="scenario"></select></label>
+        <label id="samples"><span id="samples-name">見本</span> <select id="scenario"></select></label>
       </div>
       <div id="pane-script" role="tabpanel" aria-labelledby="tab-script">
         <div id="line" class="line" aria-hidden="true" hidden></div>
         <textarea id="script" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="台本の中身"></textarea>
       </div>
       <div id="pane-rules" role="tabpanel" aria-labelledby="tab-rules" hidden>
-        <p>見本と同じルールを、<a href="https://lovelygenerator.github.io/yomi-lang/" target="_blank" rel="noopener">yomi</a>(スクリプト言語)で書いたものです。書き換えると、ログと画面がこのルールで動きます。<code>game::</code> の型と、元からある <code>fn</code>・状態の名前は変えられません。
+        <p id="about-edit">見本と同じルールを、<a href="https://lovelygenerator.github.io/yomi-lang/" target="_blank" rel="noopener">yomi</a>(スクリプト言語)で書いたものです。書き換えると、ログと画面がこのルールで動きます。<code>game::</code> の型と、元からある <code>fn</code>・状態の名前は変えられません。
           <button id="reset" type="button">元のルールに戻す</button></p>
+        <details id="about-new" hidden>
+          <summary>書き方(<a href="https://lovelygenerator.github.io/yomi-lang/" target="_blank" rel="noopener">yomi</a> に、ルールの宣言を足したもの)</summary>
+          <dl>
+            <dt><code>state { 名前: 型 = 値 }</code></dt><dd>状態と始めの値。1行に1つ書き、ルールの中では <code>s.名前</code> で読み書きする</dd>
+            <dt><code>event { 名前(引数: 型) "文言" }</code></dt><dd>出来事とログの文言。1行に1つ</dd>
+            <dt><code>command 名前(引数: 型) { … }</code></dt><dd>台本に書く操作。引数の型は int・bool・str と、値を持たない enum</dd>
+            <dt><code>step 名前 { … }</code></dt><dd>毎ステップのルール。書いた順に動き、決着した後は動かない</dd>
+            <dt><code>emit 出来事(値)</code></dt><dd>command と step の中で、出来事を出す</dd>
+            <dt><code>require 条件 else 出来事</code></dt><dd>条件を満たさなければ、出来事を出してそこで終わる</dd>
+            <dt><code>finish "結果" if 条件</code></dt><dd>決着</dd>
+            <dt><code>show { "…" }</code></dt><dd>状態の表示。文字列の行か <code>line 式</code> が1行になる。<code>for</code> なども書ける</dd>
+          </dl>
+          <p><code>use</code>・<code>enum</code>・<code>struct</code>・<code>const</code>・<code>fn</code> は、ふつうの yomi としてそのまま書けます。<code>{</code> の後は改行します。書きかけは、このブラウザに保存されます。</p>
+        </details>
         <div class="editor">
           <div id="rules-line" class="line error-line" aria-hidden="true" hidden></div>
           <textarea id="rules" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="ルールの中身"></textarea>
         </div>
+      </div>
+      <div id="pane-core" role="tabpanel" aria-labelledby="tab-core" hidden>
+        <p>「ルール」の宣言を、ふつうの yomi に直したものです。これがそのまま動いています。</p>
+        <pre id="core" tabindex="0"></pre>
       </div>
       <div id="pane-commands" role="tabpanel" aria-labelledby="tab-commands" hidden></div>
     </section>

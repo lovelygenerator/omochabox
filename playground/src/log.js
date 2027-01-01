@@ -28,5 +28,12 @@ export async function instantiate(module) {
       const at = result.text.indexOf("\0");
       return { ...result, note: result.text.slice(0, at), text: result.text.slice(at + 1) };
     },
+    /** 「新しく作る」のルールで台本を実行する(playground/rules の wasm だけ)。`info` はルール集合の説明、`core` は変換後の yomi、`state` は今の状態の表示。 */
+    runNew: (format, rules, source) => {
+      const result = call("run_new_rules", [format, rules, source].join("\0"));
+      if (!result.ok) return result;
+      const [ok, info, core, state, ...text] = result.text.split("\0");
+      return { ...result, ok: ok === "1", info: info && JSON.parse(info), core, state, text: text.join("\0") };
+    },
   };
 }

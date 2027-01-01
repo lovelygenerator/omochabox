@@ -3,7 +3,7 @@
 **面白さは、ルールにある。** ゲームのルール(メカニクス)だけを純粋関数で書き、
 画面がなくても動かせて、テストできて、再現できるようにする Rust のフレームワークです。
 
-**▶ [ブラウザで試す(playground)](https://lovelygenerator.github.io/omochabox/)** — 何も入れずに、見本のゲーム8本を遊び、台本を書き換えてログを読めます。かえるの川わたりと「5分で試す」の爆弾は、ルールもその場で書き換えられます。
+**▶ [ブラウザで試す(playground)](https://lovelygenerator.github.io/omochabox/)** — 何も入れずに、見本のゲーム8本を遊び、台本を書き換えてログを読めます。かえるの川わたりと「5分で試す」の爆弾は、ルールもその場で書き換えられます。「新しく作る」では、コマンドや出来事を自分で宣言して、ルールを一から作れます。
 
 > **English**: *The fun is in the rules.* omochabox is a Rust framework for writing game mechanics as pure functions,
 > separate from rendering, input, audio and assets. Try the eight sample games in your browser in the
