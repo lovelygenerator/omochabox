@@ -151,21 +151,42 @@ fn describe(e: &Event) -> Option<String> {
 /// 台本: コマンドの列(この卓は手番で進むので、ステップを使わない)。
 struct Script {
     viewer: Option<Role>,
-    commands: Vec<Command>,
+    /// (台本の行番号, コマンド)
+    commands: Vec<(usize, Command)>,
 }
 
-fn load_script(path: &str) -> Script {
+/// 台本の名前と中身。ブラウザ(wasm)には引数もファイルもないので、ページが渡す `scenario.scn` を読む
+/// (なければ自分で遊ぶ)。
+async fn read_script(path: Option<&str>) -> Option<(String, String)> {
+    if cfg!(target_arch = "wasm32") {
+        let path = "scenario.scn".to_string();
+        let source = load_string(&path).await.ok()?;
+        return Some((path, source));
+    }
+    let path = path?.to_string();
     let source =
-        std::fs::read_to_string(path).unwrap_or_else(|e| panic!("{path} を読めません: {e}"));
-    let header = scenario::header(&source).unwrap_or_else(|e| panic!("{path}: {e}"));
+        std::fs::read_to_string(&path).unwrap_or_else(|e| panic!("{path} を読めません: {e}"));
+    Some((path, source))
+}
+
+/// 台本の何行目を実行しているかを、ブラウザのページに伝える(`playground/src/game.js` が受け取る)。
+/// 手元で動かすときは何もしない。
+fn tell_line(line: usize) {
+    if cfg!(target_arch = "wasm32") {
+        info!("scenario line {}", line);
+    }
+}
+
+fn load_script(path: &str, source: &str) -> Script {
+    let header = scenario::header(source).unwrap_or_else(|e| panic!("{path}: {e}"));
     let viewer = header.role.map(|(_, name)| {
         Role::from_str(&name).unwrap_or_else(|_| panic!("{path}: 役割 {name} はない"))
     });
-    let commands = scenario::parse::<Rules>(&source)
+    let commands = scenario::parse::<Rules>(source)
         .unwrap_or_else(|e| panic!("{path}: {e}"))
         .into_iter()
         .filter_map(|line| match line.action {
-            Action::Command(c) => Some(c),
+            Action::Command(c) => Some((line.number, c)),
             _ => None,
         })
         .collect();
@@ -237,7 +258,7 @@ enum Click {
 
 struct App {
     sim: ValueRuntime<Rules>,
-    script: Option<Vec<Command>>,
+    script: Option<Vec<(usize, Command)>>,
     next: usize,
     viewer: usize,
     viewers: Vec<Option<Role>>,
@@ -311,10 +332,11 @@ impl App {
     /// 1手進める(台本の次の手か、相手役の手)。進めたら真。
     fn advance(&mut self) -> bool {
         if let Some(script) = &self.script {
-            let Some(c) = script.get(self.next).cloned() else {
+            let Some((line, c)) = script.get(self.next).cloned() else {
                 return false;
             };
             self.next += 1;
+            tell_line(line);
             self.command(c);
             return true;
         }
@@ -802,7 +824,9 @@ fn window_conf() -> Conf {
 #[macroquad::main(window_conf)]
 async fn main() {
     let opts = options();
-    let script = opts.script.as_deref().map(load_script);
+    let script = read_script(opts.script.as_deref())
+        .await
+        .map(|(path, source)| load_script(&path, &source));
     let mut app = App::new(&opts, script.as_ref());
     loop {
         if let Some((n, path)) = &opts.shot {

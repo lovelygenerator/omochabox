@@ -1,0 +1,86 @@
+name: pages
+
+# playground/ を書き出し、ログと画面を確かめてから GitHub Pages に置く。
+# 置くのは公開リポジトリの main だけ(Settings > Pages の Source を「GitHub Actions」にしておく)。
+# PR では書き出しと検査だけを、playground とそれが使うクレートが変わったときに行う(無料枠の節約。考え方は ci.yml の先頭)。
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+    paths:
+      - "playground/**"
+      - "omochabox/**"
+      - "omochabox-macros/**"
+      - "omochabox-kit/**"
+      - "omochabox-runtime/**"
+      - "examples/tutorial/**"
+      - "examples/game/rts/skirmish/**"
+      - "examples/game/boardgame/frontier/**"
+      - "examples/game/roguelike/delve/**"
+      - "Cargo.lock"
+      - ".github/workflows/pages.yml"
+      - "!**.md"
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    if: github.event.pull_request.draft != true && (github.event_name != 'push' || github.repository == 'lovelygenerator/omochabox')
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      CARGO_TERM_COLOR: always
+      RUSTFLAGS: -D warnings
+    steps:
+      - uses: actions/checkout@v5
+      # 開発環境の Rust(1.97.0)に合わせて版を固定する(ci.yml と同じ)
+      - uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: "1.97.0"
+          targets: wasm32-unknown-unknown
+          components: rustfmt, clippy
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: |
+            .
+            playground/log
+          save-if: ${{ github.ref == 'refs/heads/main' }}
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - name: fmt・clippy・test(log)
+        working-directory: playground/log
+        run: cargo fmt --check && cargo clippy --all-targets && cargo test
+      - name: 書き出し
+        run: node playground/build.mjs
+      - name: ログの検査
+        run: node --test playground/tests/log.test.mjs
+      - name: ブラウザの検査
+        run: |
+          npm install --no-save --no-package-lock --prefix playground playwright@1.63.0
+          (cd playground && npx playwright install --with-deps --only-shell chromium)
+          node --test playground/tests/browser.test.mjs
+      - if: github.repository == 'lovelygenerator/omochabox' && github.ref == 'refs/heads/main'
+        uses: actions/upload-pages-artifact@v4
+        with:
+          path: playground/dist
+  deploy:
+    needs: build
+    if: github.repository == 'lovelygenerator/omochabox' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

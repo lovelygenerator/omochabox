@@ -43,6 +43,8 @@
 
 ### 0. 見本を動かす
 
+何も入れずに試すなら、ブラウザの [playground](https://lovelygenerator.github.io/omochabox/) で見本の8本を遊び、台本を書き換えてログを読めます。
+
 ```sh
 # かえるの川わたり(チュートリアル第1回)の台本を流してログを読む
 cargo run -p tutorial-frog -- frog examples/tutorial/01-frog/scenarios/road.scn

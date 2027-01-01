@@ -1,0 +1,47 @@
+# playground
+
+見本のゲーム8本(チュートリアル5回と、小競り合い・砂漠の隊商・10階のローグライク)をブラウザで遊び、台本を書き換えてログを読むページです。サーバは使わず、静的なファイルだけで動きます。
+
+- **画面**: 各見本の `view/` を、そのまま wasm にしたもの。ルールも画面のコードも、手元で動かすものと同じです
+- **台本**: 見本の台本を選ぶか書き換えると、ログがその場で変わります。「台本を最初から再生」で、新しいゲームに同じ台本を流します(遊んでいた盤面の続きではありません)。再生している行は、台本の欄で色が付きます
+- **共有リンク**: ゲームと台本を、縮めてアドレスの `#` の後ろに入れます。サーバには何も送りません
+
+画面の操作にはキーボード(ゲームによってはマウス)が要ります。スマートフォンでは、台本とログだけを試せます。
+
+## 手元で動かす
+
+要るのは Rust と Node(22 以上)だけです。
+
+```sh
+rustup target add wasm32-unknown-unknown
+node playground/build.mjs      # playground/dist/ に書き出す
+node playground/serve.mjs      # http://localhost:8000/
+```
+
+## 構成
+
+| 場所 | 役割 |
+|---|---|
+| `games.json` | 載せるゲームの一覧(表示名・クレート・画面の大きさ・操作・最初に開く台本) |
+| `log/` | 台本を実行してログを返す wasm。見本の登録表(`ENTRIES`)をそのまま使う。本体の workspace の外 |
+| `src/` | ページ(HTML・CSS・JavaScript。変換せずに置く)。画面は iframe、ログは Web Worker で動かす |
+| `build.mjs` / `serve.mjs` | 書き出しと、手元で見るためのサーバ |
+| `tests/` | 書き出したものの検査 |
+
+画面の大きさ(`width`・`height`)は、各 `view/` の `window_conf` の値と同じにします。
+
+## 検査
+
+```sh
+(cd playground/log && cargo test)
+node --test playground/tests/log.test.mjs       # 全部の台本のログが、期待ログと一致するか
+# Chromium で8本を起動し、台本を再生する(Playwright が要る)
+npm install --no-save --no-package-lock --prefix playground playwright
+(cd playground && npx playwright install chromium)
+node --test playground/tests/browser.test.mjs
+```
+
+## 制限
+
+- 台本の再生では、`step until` と `advance`(長さが状態で決まる進め方)は画面に流しません。小競り合い・かえるの川わたり・2人の陣取りは、その行の前までを再生します
+- 画面の文字は英数字だけです

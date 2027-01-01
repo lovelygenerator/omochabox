@@ -84,32 +84,68 @@ impl Fx {
 /// 台本: 何ティック目に・どのコマンドを。`step until …` から後は、決着まで流すだけ。
 struct Script {
     viewer: Option<Role>,
-    commands: Vec<(u64, Command)>,
+    cues: Vec<Cue>,
 }
 
-fn load_script(path: &str) -> Script {
+/// 台本の1行。コマンドのない行(`step` など)も、どこまで進んだかを伝えるために残す。
+#[derive(Clone)]
+struct Cue {
+    /// このティックに達してから行う
+    tick: u64,
+    /// 台本の行番号
+    line: usize,
+    command: Option<Command>,
+}
+
+/// 台本の名前と中身。ブラウザ(wasm)には引数もファイルもないので、ページが渡す `scenario.scn` を読む
+/// (なければ自分で遊ぶ)。
+async fn read_script(path: Option<&str>) -> Option<(String, String)> {
+    if cfg!(target_arch = "wasm32") {
+        let path = "scenario.scn".to_string();
+        let source = load_string(&path).await.ok()?;
+        return Some((path, source));
+    }
+    let path = path?.to_string();
     let source =
-        std::fs::read_to_string(path).unwrap_or_else(|e| panic!("{path} を読めません: {e}"));
-    let header = scenario::header(&source).unwrap_or_else(|e| panic!("{path}: {e}"));
+        std::fs::read_to_string(&path).unwrap_or_else(|e| panic!("{path} を読めません: {e}"));
+    Some((path, source))
+}
+
+/// 台本の何行目を実行しているかを、ブラウザのページに伝える(`playground/src/game.js` が受け取る)。
+/// 手元で動かすときは何もしない。
+fn tell_line(line: usize) {
+    if cfg!(target_arch = "wasm32") {
+        info!("scenario line {}", line);
+    }
+}
+
+fn load_script(path: &str, source: &str) -> Script {
+    let header = scenario::header(source).unwrap_or_else(|e| panic!("{path}: {e}"));
     let viewer = header.role.map(|(_, name)| {
         Some(Role::from_str(&name).unwrap_or_else(|_| panic!("{path}: 役割 {name} はない")))
     });
-    let mut commands = Vec::new();
+    let mut cues = Vec::new();
     let mut tick = 0;
-    for line in scenario::parse::<Rules>(&source).unwrap_or_else(|e| panic!("{path}: {e}")) {
+    for line in scenario::parse::<Rules>(source).unwrap_or_else(|e| panic!("{path}: {e}")) {
         if let Some(at) = line.at {
             tick = tick.max(at);
         }
-        match line.action {
-            Action::Command(c) => commands.push((tick, c)),
-            Action::Step(n) => tick += n,
-            Action::Show => {}
+        let (command, steps) = match line.action {
+            Action::Command(c) => (Some(c), 0),
+            Action::Step(n) => (None, n),
+            Action::Show => (None, 0),
             _ => break,
-        }
+        };
+        cues.push(Cue {
+            tick,
+            line: line.number,
+            command,
+        });
+        tick += steps;
     }
     Script {
         viewer: viewer.unwrap_or(None),
-        commands,
+        cues,
     }
 }
 
@@ -150,7 +186,7 @@ struct App {
     sim: ValueRuntime<Rules>,
     prev: Battlefield,
     /// 台本(なければ遊ぶ)
-    script: Option<Vec<(u64, Command)>>,
+    script: Option<Vec<Cue>>,
     next: usize,
     bot: Bot,
     viewer: usize,
@@ -166,7 +202,7 @@ impl App {
         App {
             sim: ValueRuntime::default(),
             prev: Battlefield::default(),
-            script: script.map(|s| s.commands.clone()),
+            script: script.map(|s| s.cues.clone()),
             next: 0,
             bot: Bot::new(Team::Blue, Strategy::Counter),
             viewer: VIEWERS.iter().position(|v| *v == viewer).unwrap_or(0),
@@ -191,14 +227,17 @@ impl App {
     fn step(&mut self) {
         let tick = self.sim.tick();
         if let Some(script) = &self.script {
-            let due: Vec<Command> = script[self.next..]
+            let due: Vec<Cue> = script[self.next..]
                 .iter()
-                .take_while(|(t, _)| *t <= tick)
-                .map(|(_, c)| c.clone())
+                .take_while(|cue| cue.tick <= tick)
+                .cloned()
                 .collect();
             self.next += due.len();
-            for c in due {
-                self.command(c);
+            for cue in due {
+                tell_line(cue.line);
+                if let Some(c) = cue.command {
+                    self.command(c);
+                }
             }
         } else {
             let ready = tick.is_multiple_of(u64::from(BOT_THINK));
@@ -516,7 +555,9 @@ fn window_conf() -> Conf {
 #[macroquad::main(window_conf)]
 async fn main() {
     let opts = options();
-    let script = opts.script.as_deref().map(load_script);
+    let script = read_script(opts.script.as_deref())
+        .await
+        .map(|(path, source)| load_script(&path, &source));
     let mut app = App::new(script.as_ref());
     let mut acc = 0.0f32;
     loop {

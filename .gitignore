@@ -5,3 +5,6 @@ omochabox-bevy/Cargo.lock
 omochabox-yomi/Cargo.lock
 omochabox-godot/Cargo.lock
 .godot/
+/playground/dist/
+/playground/node_modules/
+playground/log/Cargo.lock

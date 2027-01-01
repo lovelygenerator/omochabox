@@ -77,29 +77,48 @@ fn options() -> Options {
 /// 台本: 開始局面(`#!from`)と、当てるコマンドの列。
 struct Script {
     start: Errand,
-    commands: Vec<Command>,
+    /// (台本の行番号, コマンド)
+    commands: Vec<(usize, Command)>,
 }
 
-fn load_script(path: Option<&str>) -> Script {
-    let Some(path) = path else {
-        return Script {
-            start: Errand::default(),
-            commands: Vec::new(),
-        };
-    };
+/// 台本の名前と中身。ブラウザ(wasm)には引数もファイルもないので、ページが渡す `scenario.scn` を読む
+/// (なければ自分で遊ぶ)。
+async fn read_script(path: Option<&str>) -> Option<(String, String)> {
+    if cfg!(target_arch = "wasm32") {
+        let path = "scenario.scn".to_string();
+        let source = load_string(&path).await.ok()?;
+        return Some((path, source));
+    }
+    let path = path?.to_string();
     let source =
-        std::fs::read_to_string(path).unwrap_or_else(|e| panic!("{path} を読めません: {e}"));
-    let header = scenario::header(&source).unwrap_or_else(|e| panic!("{path}: {e}"));
+        std::fs::read_to_string(&path).unwrap_or_else(|e| panic!("{path} を読めません: {e}"));
+    Some((path, source))
+}
+
+/// 台本の何行目を実行しているかを、ブラウザのページに伝える(`playground/src/game.js` が受け取る)。
+/// 手元で動かすときは何もしない。
+fn tell_line(line: usize) {
+    if cfg!(target_arch = "wasm32") {
+        info!("scenario line {}", line);
+    }
+}
+
+fn load_script(path: &str, source: &str) -> Script {
+    let header = scenario::header(source).unwrap_or_else(|e| panic!("{path}: {e}"));
     let start = match header.from {
         Some((_, name)) => {
             ErrandText::start(&name).unwrap_or_else(|| panic!("{path}: 開始局面 {name} はない"))
         }
         None => Errand::default(),
     };
-    let commands = scenario::commands::<Rules>(&source)
+    // 行動駆動なので、時刻や進め方の行は使わず、コマンドの行だけを順に当てる
+    let commands = scenario::parse::<Rules>(source)
         .unwrap_or_else(|e| panic!("{path}: {e}"))
         .into_iter()
-        .map(|(_, c)| c)
+        .filter_map(|line| match line.action {
+            scenario::Action::Command(c) => Some((line.number, c)),
+            _ => None,
+        })
         .collect();
     Script { start, commands }
 }
@@ -382,7 +401,13 @@ fn window_conf() -> Conf {
 #[macroquad::main(window_conf)]
 async fn main() {
     let opts = options();
-    let script = load_script(opts.script_path.as_deref());
+    let script = read_script(opts.script_path.as_deref())
+        .await
+        .map(|(path, source)| load_script(&path, &source))
+        .unwrap_or_else(|| Script {
+            start: Errand::default(),
+            commands: Vec::new(),
+        });
     let mut app = App::new(&script);
     let mut acc = 0.0f32;
 
@@ -392,7 +417,7 @@ async fn main() {
             if app.next < *n && app.next < script.commands.len() {
                 // 演出は1手ごとに消し、保存する手の演出だけを残す
                 app.popups.clear();
-                app.command(script.commands[app.next].clone());
+                app.command(script.commands[app.next].1.clone());
                 app.next += 1;
             } else {
                 app.draw();
@@ -414,7 +439,9 @@ async fn main() {
             acc += dt;
             if acc >= PLAY_SECONDS {
                 acc = 0.0;
-                app.command(script.commands[app.next].clone());
+                let (line, command) = script.commands[app.next].clone();
+                tell_line(line);
+                app.command(command);
                 app.next += 1;
             }
         }

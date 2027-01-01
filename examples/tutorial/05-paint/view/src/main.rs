@@ -77,7 +77,7 @@ fn owner(c: &Command) -> usize {
 struct App {
     peers: Vec<Peer>,
     prev: Paint,
-    script: Vec<(u64, Command)>,
+    script: Vec<Cue>,
     next_script: usize,
     /// 入力をためておき、次のティックの頭で出す(1ティックに何回押しても、出すのは最後の向き)
     pending: [Vec<Command>; 2],
@@ -85,7 +85,7 @@ struct App {
 }
 
 impl App {
-    fn new(script: Vec<(u64, Command)>) -> Self {
+    fn new(script: Vec<Cue>) -> Self {
         let ids = [PlayerId(1), PlayerId(2)];
         let peers = Loopback::group(2)
             .into_iter()
@@ -109,11 +109,14 @@ impl App {
     /// 1ティック: 台本・入力のコマンドをそれぞれの参加者から出し、2人そろって進める。
     fn step(&mut self) {
         let tick = self.peers[0].runtime().tick();
-        while let Some((t, c)) = self.script.get(self.next_script) {
-            if *t > tick {
+        while let Some(cue) = self.script.get(self.next_script) {
+            if cue.tick > tick {
                 break;
             }
-            self.pending[owner(c)].push(c.clone());
+            tell_line(cue.line);
+            if let Some(c) = &cue.command {
+                self.pending[owner(c)].push(c.clone());
+            }
             self.next_script += 1;
         }
         for (i, peer) in self.peers.iter_mut().enumerate() {
@@ -232,13 +235,60 @@ impl App {
     }
 }
 
-fn load_script(path: Option<&str>) -> Vec<(u64, Command)> {
-    let Some(path) = path else {
-        return Vec::new();
-    };
+/// 台本の1行。コマンドのない行(`step` など)も、どこまで進んだかを伝えるために残す。
+#[derive(Clone)]
+struct Cue {
+    /// このティックに達してから行う
+    tick: u64,
+    /// 台本の行番号
+    line: usize,
+    command: Option<Command>,
+}
+
+/// 台本の名前と中身。ブラウザ(wasm)には引数もファイルもないので、ページが渡す `scenario.scn` を読む
+/// (なければ自分で遊ぶ)。
+async fn read_script(path: Option<&str>) -> Option<(String, String)> {
+    if cfg!(target_arch = "wasm32") {
+        let path = "scenario.scn".to_string();
+        let source = load_string(&path).await.ok()?;
+        return Some((path, source));
+    }
+    let path = path?.to_string();
     let source =
-        std::fs::read_to_string(path).unwrap_or_else(|e| panic!("{path} を読めません: {e}"));
-    scenario::commands::<Rules>(&source).unwrap_or_else(|e| panic!("{path}: {e}"))
+        std::fs::read_to_string(&path).unwrap_or_else(|e| panic!("{path} を読めません: {e}"));
+    Some((path, source))
+}
+
+/// 台本のコマンドと、当てるティック。`step until` / `advance` は長さが状態で決まるので、その前までを再生する。
+/// 台本の何行目を実行しているかを、ブラウザのページに伝える(`playground/src/game.js` が受け取る)。
+/// 手元で動かすときは何もしない。
+fn tell_line(line: usize) {
+    if cfg!(target_arch = "wasm32") {
+        info!("scenario line {}", line);
+    }
+}
+
+fn load_script(path: &str, source: &str) -> Vec<Cue> {
+    let mut cues = Vec::new();
+    let mut tick = 0;
+    for line in scenario::parse::<Rules>(source).unwrap_or_else(|e| panic!("{path}: {e}")) {
+        if let Some(at) = line.at {
+            tick = tick.max(at);
+        }
+        let (command, steps) = match line.action {
+            scenario::Action::Command(c) => (Some(c), 0),
+            scenario::Action::Step(n) => (None, n),
+            scenario::Action::Show => (None, 0),
+            _ => break,
+        };
+        cues.push(Cue {
+            tick,
+            line: line.number,
+            command,
+        });
+        tick += steps;
+    }
+    cues
 }
 
 fn window_conf() -> Conf {
@@ -253,7 +303,10 @@ fn window_conf() -> Conf {
 #[macroquad::main(window_conf)]
 async fn main() {
     let opts = options();
-    let script = load_script(opts.script_path.as_deref());
+    let script = read_script(opts.script_path.as_deref())
+        .await
+        .map(|(path, source)| load_script(&path, &source))
+        .unwrap_or_default();
     let mut app = App::new(script.clone());
     let mut acc = 0.0f32;
 

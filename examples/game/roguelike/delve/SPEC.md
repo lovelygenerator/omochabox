@@ -914,6 +914,7 @@ K-03 シャッフル(Fisher–Yates)
 | 台本 | 確かめるルール | 操作の要約 | 期待する結果 |
 |---|---|---|---|
 | `scenarios/play_walk.scn` | R-001, R-020, R-030, R-021, R-111 | `--as player` で、開始し、部屋の中を歩き、壁と角に向かい、通路に出る | `Started`・`Arrived`・`Moved`。壁と角で `Ignored(Blocked)` が出てターンが進まない。地図の記憶が広がる |
+| `scenarios/play_explore.scn` | R-001, R-020, R-030, R-034, R-111 | `--as player` で、遊び手(`bot::Delver`)の操作列を3階に着くまで流す(仕込みなし) | 戦闘・レベルアップ・拾う・装備・識別が出て、無効な操作がなく3階に着く |
 | `scenarios/combat.scn` | K-11, K-12, R-075, K-16 | 隣に `slime` を置いて攻撃を繰り返す | `Attacked`・`Missed`・`Killed`・`LevelUp` |
 | `scenarios/speed.scn` | R-041 | `gale` と `tortoise` を置いて `wait` を数回 | 1コマンドで gale は2回、tortoise は偶数ターンだけ動く(R-041 の順) |
 | `scenarios/sleep.scn` | R-061, R-080, R-040 | 敵を置いて眠り薬を飲む / 眠りの霧を踏む | 1コマンドで5ターン進み、敵が何度も攻撃する。`Woke` |

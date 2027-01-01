@@ -1,0 +1,59 @@
+// playground を dist/ に書き出す。使うのは cargo と Node だけ(npm のパッケージは要らない)。
+//
+//   rustup target add wasm32-unknown-unknown
+//   node playground/build.mjs
+//   node playground/serve.mjs      # http://localhost:8000/
+import { execFileSync } from "node:child_process";
+import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+
+const here = dirname(fileURLToPath(import.meta.url));
+const root = dirname(here);
+const dist = join(here, "dist");
+const target = "wasm32-unknown-unknown";
+const games = JSON.parse(readFileSync(join(here, "games.json"), "utf8"));
+
+const cargo = (cwd, ...args) =>
+  execFileSync("cargo", args, { cwd, stdio: ["ignore", "pipe", "inherit"], maxBuffer: 1 << 28 }).toString();
+const metadata = (cwd, ...args) => JSON.parse(cargo(cwd, "metadata", "--format-version", "1", ...args));
+
+// 1. wasm: 画面8本(本体の workspace)と、ログ(log/)
+cargo(root, "build", "--release", "--locked", "--target", target, ...games.flatMap((g) => ["-p", `${g.package}-view`]));
+cargo(join(here, "log"), "build", "--release", "--target", target);
+
+rmSync(dist, { recursive: true, force: true });
+mkdirSync(join(dist, "wasm"), { recursive: true });
+cpSync(join(here, "src"), dist, { recursive: true });
+
+const meta = metadata(root, "--locked");
+const wasm = (dir, name, as) => cpSync(join(dir, target, "release", `${name}.wasm`), join(dist, "wasm", `${as}.wasm`));
+for (const g of games) wasm(meta.target_directory, g.bin, g.id);
+wasm(metadata(join(here, "log"), "--no-deps").target_directory, "playground_log", "log");
+
+// 2. Macroquad の JavaScript は、使っている版のクレートに入っているものをそのまま置く
+const macroquad = meta.packages.find((p) => p.name === "macroquad");
+cpSync(join(dirname(macroquad.manifest_path), "js", "mq_js_bundle.js"), join(dist, "mq_js_bundle.js"));
+
+// 3. 台本。scenarios/ の直下はゲームのルール集合、下のディレクトリはその名前のルール集合のもの
+const scenarios = (g) => {
+  const list = [];
+  const walk = (dir, entry, prefix) => {
+    for (const e of readdirSync(dir, { withFileTypes: true }).sort((a, b) => (a.name < b.name ? -1 : 1))) {
+      if (e.isDirectory()) walk(join(dir, e.name), e.name, `${prefix}${e.name}/`);
+      else if (e.name.endsWith(".scn"))
+        list.push({ name: prefix + e.name, entry, source: readFileSync(join(dir, e.name), "utf8") });
+    }
+  };
+  walk(join(root, g.dir, "scenarios"), g.id, "");
+  if (!list.some((s) => s.name === g.first)) throw new Error(`${g.id}: 台本 ${g.first} がない`);
+  return list;
+};
+mkdirSync(join(dist, "games"));
+for (const g of games) writeFileSync(join(dist, "games", `${g.id}.json`), JSON.stringify(scenarios(g)));
+writeFileSync(
+  join(dist, "games.json"),
+  JSON.stringify(games.map(({ package: _p, bin: _b, ...rest }) => rest)),
+);
+if (!existsSync(join(dist, "index.html"))) throw new Error("index.html がない");
+console.log(`書き出した: ${dist}`);

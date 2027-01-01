@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="omochabox の見本のゲームをブラウザで遊び、台本を書き換えてログを読む">
+  <title>omochabox playground</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <h1>omochabox playground</h1>
+    <label>ゲーム <select id="game"></select></label>
+    <span class="gap"></span>
+    <button id="share" type="button">共有リンクをコピー</button>
+    <a id="source" target="_blank" rel="noopener">ルールのソース</a>
+    <a href="https://github.com/lovelygenerator/omochabox" target="_blank" rel="noopener">GitHub</a>
+  </header>
+  <main>
+    <section id="play" aria-label="ゲームの画面">
+      <p id="about"></p>
+      <div id="stage"></div>
+      <p id="play-error" class="error" role="alert" hidden></p>
+      <div class="bar">
+        <button id="restart" type="button">自分で遊ぶ</button>
+        <button id="replay" type="button">台本を最初から再生</button>
+        <span id="mode"></span>
+      </div>
+      <p id="controls"></p>
+      <p id="touch">画面の操作にはキーボードが要ります。台本とログはそのまま試せます。</p>
+    </section>
+    <section id="edit" aria-label="台本">
+      <div class="bar" role="tablist">
+        <button id="tab-script" type="button" role="tab" aria-selected="true" aria-controls="pane-script">台本</button>
+        <button id="tab-commands" type="button" role="tab" aria-selected="false" aria-controls="pane-commands">コマンド一覧</button>
+        <span class="gap"></span>
+        <label>見本 <select id="scenario"></select></label>
+      </div>
+      <div id="pane-script" role="tabpanel" aria-labelledby="tab-script">
+        <div id="line" aria-hidden="true" hidden></div>
+        <textarea id="script" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="台本の中身"></textarea>
+      </div>
+      <div id="pane-commands" role="tabpanel" aria-labelledby="tab-commands" hidden></div>
+    </section>
+    <section id="log-area" aria-label="ログ">
+      <div class="bar">
+        <h2>ログ</h2>
+        <label>見る人 <select id="role"></select></label>
+        <label>形式 <select id="format">
+          <option value="">台本の指定</option>
+          <option value="text">text</option>
+          <option value="brief">brief</option>
+          <option value="jsonl">jsonl</option>
+        </select></label>
+        <span id="status" role="status"></span>
+      </div>
+      <pre id="log" tabindex="0"></pre>
+    </section>
+  </main>
+  <script type="module" src="main.js"></script>
+</body>
+</html>

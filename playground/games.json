@@ -1,0 +1,98 @@
+[
+  {
+    "id": "frog",
+    "title": "かえるの川わたり",
+    "about": "車と丸太を避けて川を渡り、4つの巣を全部うめる。1人・リアルタイム。",
+    "package": "tutorial-frog",
+    "bin": "frog-view",
+    "dir": "examples/tutorial/01-frog",
+    "width": 672,
+    "height": 596,
+    "controls": "Enter 始める / 矢印・WASD 跳ぶ / Space 一時停止 / R 最初から",
+    "first": "clear.scn"
+  },
+  {
+    "id": "duel",
+    "title": "伏せて出す数字の勝負",
+    "about": "札を同時に出して点を取り合う。2人・ターン制。相手はでたらめに出す。",
+    "package": "tutorial-duel",
+    "bin": "duel-view",
+    "dir": "examples/tutorial/02-duel",
+    "width": 640,
+    "height": 480,
+    "controls": "Enter 始める / 1〜8 札を出す / V 見る人 / Space 再生の一時停止 / R 最初から",
+    "first": "round.scn"
+  },
+  {
+    "id": "auction",
+    "title": "封をした入札の競り",
+    "about": "見積もりだけを頼りに、伏せて入札する。4人・ターン制。",
+    "package": "tutorial-auction",
+    "bin": "auction-view",
+    "dir": "examples/tutorial/03-auction",
+    "width": 720,
+    "height": 520,
+    "controls": "Enter 始める・入札 / 数字 額を打つ / Backspace 消す / V 見る人 / R 最初から",
+    "first": "round.scn"
+  },
+  {
+    "id": "errand",
+    "title": "森のおつかい",
+    "about": "村で準備して、森のヌシに挑む小さな RPG。1人・行動駆動。",
+    "package": "tutorial-errand",
+    "bin": "errand-view",
+    "dir": "examples/tutorial/04-errand",
+    "width": 560,
+    "height": 480,
+    "controls": "Enter 始める / 村: T 話す・P 薬・S 剣・I 宿・O 森へ / 森: 矢印・Q 薬 / 戦闘: A 攻撃・D 防御・Q 薬・X 逃げる",
+    "first": "town.scn"
+  },
+  {
+    "id": "paint",
+    "title": "2人の陣取り",
+    "about": "床を塗り合う。1つのキーボードで2人・リアルタイム。",
+    "package": "tutorial-paint",
+    "bin": "paint-view",
+    "dir": "examples/tutorial/05-paint",
+    "width": 680,
+    "height": 544,
+    "controls": "Enter 始める / 1人目: WASD・左 Shift / 2人目: 矢印・右 Shift / Space 一時停止 / R 最初から",
+    "first": "move.scn"
+  },
+  {
+    "id": "skirmish",
+    "title": "小競り合い",
+    "about": "拠点と生産、3種の相性、霧のある小さな RTS。青は遊び手が動かす。",
+    "package": "game-rts-skirmish",
+    "bin": "skirmish-view",
+    "dir": "examples/game/rts/skirmish",
+    "width": 960,
+    "height": 728,
+    "controls": "左ドラッグ 選ぶ / 右クリック 移動 / A+右クリック 進撃 / S 停止 / 1・2・3 生産 / V 見る人 / Space 一時停止 / R 最初から",
+    "first": "battle.scn"
+  },
+  {
+    "id": "frontier",
+    "title": "砂漠の隊商",
+    "about": "野営地と街道を広げ、交渉で資源を集めるボードゲーム。3人。ほかの席は遊び手が動かす。",
+    "package": "game-boardgame-frontier",
+    "bin": "frontier-view",
+    "dir": "examples/game/boardgame/frontier",
+    "width": 1240,
+    "height": 760,
+    "controls": "頂点をクリック 野営地・宿場町 / 辺 街道 / タイル 砂嵐 / 右のボタン サイコロ・買う・交易 / V 見る人 / R 最初から",
+    "first": "play.scn"
+  },
+  {
+    "id": "delve",
+    "title": "10階のローグライク",
+    "about": "見えた所だけを覚えて潜る。1人・行動駆動。Tab で遊び手に任せられる。",
+    "package": "game-roguelike-delve",
+    "bin": "delve-view",
+    "dir": "examples/game/roguelike/delve",
+    "width": 1260,
+    "height": 708,
+    "controls": "矢印・hjklyubn 移動 / . 待つ / Enter 降りる / G 使う・Z 振る・T 投げる・D 置く・E 装備 / Tab 任せる / V 見る人 / R 最初から",
+    "first": "play_explore.scn"
+  }
+]

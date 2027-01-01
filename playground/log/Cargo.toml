@@ -1,0 +1,29 @@
+[package]
+name = "playground-log"
+description = "ブラウザの playground で、台本を実行してログを返す wasm"
+version = "0.1.0"
+edition = "2021"
+license = "MIT OR Apache-2.0"
+repository = "https://github.com/lovelygenerator/omochabox"
+publish = false
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+# 本体の workspace に入れない(wasm 専用の書き出しがあり、ルートの Cargo.toml は公開用と揃えるため。omochabox-yomi と同じ)
+[workspace]
+
+[dependencies]
+omochabox-runtime = { path = "../../omochabox-runtime", version = "0.1.0" }
+tutorial-frog = { path = "../../examples/tutorial/01-frog" }
+tutorial-duel = { path = "../../examples/tutorial/02-duel" }
+tutorial-auction = { path = "../../examples/tutorial/03-auction" }
+tutorial-errand = { path = "../../examples/tutorial/04-errand" }
+tutorial-paint = { path = "../../examples/tutorial/05-paint" }
+game-rts-skirmish = { path = "../../examples/game/rts/skirmish" }
+game-boardgame-frontier = { path = "../../examples/game/boardgame/frontier" }
+game-roguelike-delve = { path = "../../examples/game/roguelike/delve" }
+
+[profile.release]
+lto = true
+codegen-units = 1

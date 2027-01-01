@@ -30,8 +30,10 @@ use omochabox_runtime::{Runtime, ValueRuntime};
 const CELL: f32 = 16.0;
 const TOP: f32 = 34.0;
 const PANEL_X: f32 = W as f32 * CELL + 16.0;
-/// 遊び手・台本の1手の間(秒)。
+/// 遊び手の1手の間(秒)。
 const AUTO_SECONDS: f32 = 0.06;
+/// 台本の1手の間(秒)。何が起きたかを目で追える速さにする。
+const SCRIPT_SECONDS: f32 = 0.15;
 const LOG_LINES: usize = 10;
 
 /// 見た目の名前(英数字。既定のフォントで描けるように)。
@@ -218,21 +220,42 @@ fn options() -> Options {
 
 struct Script {
     viewer: Option<Role>,
-    commands: Vec<Command>,
+    /// (台本の行番号, コマンド)
+    commands: Vec<(usize, Command)>,
 }
 
-fn load_script(path: &str) -> Script {
+/// 台本の名前と中身。ブラウザ(wasm)には引数もファイルもないので、ページが渡す `scenario.scn` を読む
+/// (なければ自分で遊ぶ)。
+async fn read_script(path: Option<&str>) -> Option<(String, String)> {
+    if cfg!(target_arch = "wasm32") {
+        let path = "scenario.scn".to_string();
+        let source = load_string(&path).await.ok()?;
+        return Some((path, source));
+    }
+    let path = path?.to_string();
     let source =
-        std::fs::read_to_string(path).unwrap_or_else(|e| panic!("{path} を読めません: {e}"));
-    let header = scenario::header(&source).unwrap_or_else(|e| panic!("{path}: {e}"));
+        std::fs::read_to_string(&path).unwrap_or_else(|e| panic!("{path} を読めません: {e}"));
+    Some((path, source))
+}
+
+/// 台本の何行目を実行しているかを、ブラウザのページに伝える(`playground/src/game.js` が受け取る)。
+/// 手元で動かすときは何もしない。
+fn tell_line(line: usize) {
+    if cfg!(target_arch = "wasm32") {
+        info!("scenario line {}", line);
+    }
+}
+
+fn load_script(path: &str, source: &str) -> Script {
+    let header = scenario::header(source).unwrap_or_else(|e| panic!("{path}: {e}"));
     let viewer = header.role.map(|(_, name)| {
         Role::from_str(&name).unwrap_or_else(|_| panic!("{path}: 役割 {name} はない"))
     });
-    let commands = scenario::parse::<Rules>(&source)
+    let commands = scenario::parse::<Rules>(source)
         .unwrap_or_else(|e| panic!("{path}: {e}"))
         .into_iter()
         .filter_map(|line| match line.action {
-            Action::Command(c) => Some(c),
+            Action::Command(c) => Some((line.number, c)),
             _ => None,
         })
         .collect();
@@ -241,7 +264,7 @@ fn load_script(path: &str) -> Script {
 
 struct App {
     sim: ValueRuntime<Rules>,
-    script: Option<Vec<Command>>,
+    script: Option<Vec<(usize, Command)>>,
     next: usize,
     viewer: Option<Role>,
     auto: bool,
@@ -292,10 +315,11 @@ impl App {
     /// 台本か遊び手の次の1手。進めたら真。
     fn advance(&mut self) -> bool {
         if let Some(script) = &self.script {
-            let Some(c) = script.get(self.next).cloned() else {
+            let Some((line, c)) = script.get(self.next).cloned() else {
                 return false;
             };
             self.next += 1;
+            tell_line(line);
             self.command(c);
             return true;
         }
@@ -322,7 +346,12 @@ impl App {
         }
         if self.script.is_some() || self.auto {
             self.timer += dt;
-            if self.timer >= AUTO_SECONDS {
+            let wait = if self.script.is_some() {
+                SCRIPT_SECONDS
+            } else {
+                AUTO_SECONDS
+            };
+            if self.timer >= wait {
                 self.timer = 0.0;
                 self.advance();
             }
@@ -394,6 +423,16 @@ impl App {
                     self.command(c);
                 }
             }
+        }
+    }
+
+    /// 画面の上に出す、台本の進み具合か、遊び手に任せている印。
+    fn progress(&self) -> String {
+        match &self.script {
+            Some(s) if self.next < s.len() => format!("  [SCRIPT {}/{}]", self.next, s.len()),
+            Some(s) => format!("  [SCRIPT END {0}/{0}]", s.len()),
+            None if self.auto => "  [AUTO]".to_string(),
+            None => String::new(),
         }
     }
 
@@ -478,7 +517,7 @@ impl App {
                 v.strength,
                 v.level,
                 v.satiety,
-                if self.auto { "  [AUTO]" } else { "" }
+                self.progress()
             ),
             8.0,
             22.0,
@@ -526,13 +565,12 @@ impl App {
                 Color::new(0.8, 0.85, 0.9, 1.0),
             );
         }
-        draw_text(
-            "move: numpad/hjklyubn/arrows  .: wait  Enter: descend  G: use  Z: zap  T: throw  D: drop  E: equip  Tab: auto  V: view  R: new",
-            8.0,
-            screen_height() - 8.0,
-            16.0,
-            GRAY,
-        );
+        let help = if self.script.is_some() {
+            "replaying a scenario (keys are off)  V: view"
+        } else {
+            "move: numpad/hjklyubn/arrows  .: wait  Enter: descend  G: use  Z: zap  T: throw  D: drop  E: equip  Tab: auto  V: view  R: new"
+        };
+        draw_text(help, 8.0, screen_height() - 8.0, 16.0, GRAY);
     }
 }
 
@@ -548,7 +586,9 @@ fn window_conf() -> Conf {
 #[macroquad::main(window_conf)]
 async fn main() {
     let opts = options();
-    let script = opts.script.as_deref().map(load_script);
+    let script = read_script(opts.script.as_deref())
+        .await
+        .map(|(path, source)| load_script(&path, &source));
     let mut app = App::new(opts.seed, opts.auto, script.as_ref());
     loop {
         if let Some((n, path)) = &opts.shot {

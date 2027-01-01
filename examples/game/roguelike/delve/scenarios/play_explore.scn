@@ -1,0 +1,64 @@
+# play_explore: 1階から3階までの探索(R-001, R-020, R-030, R-034, R-111)。playground で最初に開く台本
+# 遊び手(bot::Delver)の操作列を書き出したもの。仕込みは使わない
+# シード 2977 を選んだ理由: 138 手の中に、戦闘・レベルアップ・拾う・装備・未識別の薬や杖の識別が一通り出る
+#!as player
+start 2977
+move ne
+repeat 6 move n
+repeat 9 move w
+repeat 2 move n
+repeat 2 move ne
+repeat 2 move e
+move se
+equip 4
+move sw
+repeat 2 move ne
+repeat 2 move se
+repeat 11 move e
+repeat 2 move n
+repeat 4 move e
+zap 3 e
+move e
+move se
+move ne
+repeat 2 move se
+zap 3 e
+repeat 2 move w
+repeat 2 move s
+equip 5
+repeat 3 move s
+move e
+repeat 2 move s
+move sw
+move w
+move e
+repeat 2 move s
+move e
+repeat 4 move s
+move se
+move s
+repeat 4 move e
+move n
+repeat 7 move e
+move w
+move e
+zap 6 e
+move ne
+move e
+repeat 2 move n
+repeat 4 move w
+repeat 2 move n
+move s
+repeat 2 move n
+repeat 2 move e
+move ne
+repeat 2 move e
+repeat 5 move n
+repeat 3 move e
+repeat 2 move n
+use 7
+move n
+move e
+use 7
+repeat 14 move w
+show
