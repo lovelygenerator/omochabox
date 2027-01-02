@@ -25,6 +25,8 @@
 //!     }
 //! }
 //! ```
+//!
+//! コマンド・イベント・文言まで yomi だけで書くときは [`rule`](方言 `rule` の `*.rule.yomi`)。
 #![forbid(unsafe_code)]
 
 use std::collections::BTreeMap;
@@ -33,14 +35,17 @@ use std::marker::PhantomData;
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex, MutexGuard, TryLockError};
 
+use omochabox::{__tr as tr, Lang};
 pub use yomi_core;
+use yomi_core::messages::{self, Messages};
 use yomi_core::{
     compile, CompileOptions, Diagnostic, FnEntry, FromValue, Program, Registry, RegistryError,
-    Source, Value, Vm, VmConfig, VmError,
+    Source, Ty, Value, Vm, VmConfig, VmError,
 };
 pub use yomi_std;
 
 mod rng;
+pub mod rule;
 pub use rng::{from_script_rng, to_script_rng, JumpPackage};
 
 /// 読み込みに失敗した理由。
@@ -57,15 +62,9 @@ pub enum Error {
 impl fmt::Display for Error {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
-            Error::Registry(e) => write!(f, "登録表: {e:?}"),
-            Error::Compile(ds) => {
-                write!(f, "コンパイル:")?;
-                for d in ds {
-                    write!(f, " {d:?}")?;
-                }
-                Ok(())
-            }
-            Error::Vm(e) => write!(f, "VM: {e:?}"),
+            Error::Registry(e) => write!(f, "{}", tr!("registry: {e}", "登録表: {e}")),
+            Error::Compile(all) => f.write_str(&lines(all)),
+            Error::Vm(e) => f.write_str(&messages().vm_error(e)),
         }
     }
 }
@@ -78,6 +77,21 @@ impl From<RegistryError> for Error {
     }
 }
 
+/// yomi の誤りの文(言葉は [`Lang::current`] に合わせる)。
+fn messages() -> Messages {
+    Messages::new(match Lang::current() {
+        Lang::Ja => messages::Lang::Ja,
+        _ => messages::Lang::En,
+    })
+}
+
+/// 診断を1行に1つ、`モジュール:行:桁: 種類: 文` の形で並べる。
+fn lines(all: &[Diagnostic]) -> String {
+    let m = messages();
+    let line = |d: &Diagnostic| m.diagnostic_line(&d.module, d);
+    all.iter().map(line).collect::<Vec<_>>().join("\n")
+}
+
 /// コンパイル済みのスクリプトと、`fn` を呼ぶための VM。
 ///
 /// `RuleSet` の関数は `self` を持たないので、ルール集合ごとに1つを `static`(`OnceLock`)に置き、
@@ -87,6 +101,7 @@ impl From<RegistryError> for Error {
 pub struct Script {
     program: Arc<Program>,
     registry: Arc<Registry>,
+    warnings: Vec<Diagnostic>,
     slots: [Slot; SLOTS],
 }
 
@@ -161,6 +176,11 @@ impl Worker {
         self.entries.insert(name.to_string(), entry);
         result
     }
+
+    /// 呼んだことのある `fn` の、1つ目の引数(状態)の型。
+    fn state_type(&self, name: &str) -> Option<&Ty> {
+        self.entries.get(name)?.params().first()
+    }
 }
 
 impl fmt::Debug for Script {
@@ -173,13 +193,26 @@ impl Script {
     /// ソースをコンパイルする。`registry` にはイベントの型などを登録しておく。
     ///
     /// yomi の `rand`(まだ登録していなければ)と [`JumpPackage`] はここで足す。
-    pub fn new(sources: &[Source], mut registry: Registry) -> Result<Self, Error> {
+    /// 警告があれば標準エラーに出す([`Script::warnings`] でも読める。出さないなら [`Script::compile`])。
+    pub fn new(sources: &[Source], registry: Registry) -> Result<Self, Error> {
+        let script = Script::compile(sources, registry, &CompileOptions::default())?;
+        if !script.warnings.is_empty() {
+            eprintln!("{}", lines(&script.warnings));
+        }
+        Ok(script)
+    }
+
+    /// [`Script::new`] と同じ。コンパイルの設定を渡せ、警告は出さない([`Script::warnings`] で読む)。
+    pub fn compile(
+        sources: &[Source],
+        mut registry: Registry,
+        options: &CompileOptions,
+    ) -> Result<Self, Error> {
         if !registry.packages().any(|p| p.name == "rand") {
             registry.package::<yomi_std::rand::Rand>()?;
         }
         registry.package::<JumpPackage>()?;
-        let (program, _warnings) =
-            compile(sources, &registry, &CompileOptions::default()).map_err(Error::Compile)?;
+        let (program, warnings) = compile(sources, &registry, options).map_err(Error::Compile)?;
         let (program, registry) = (Arc::new(program), Arc::new(registry));
         // VM を作れることをここで確かめる
         let mut slots: [Slot; SLOTS] = Default::default();
@@ -189,18 +222,30 @@ impl Script {
         Ok(Script {
             program,
             registry,
+            warnings,
             slots,
         })
     }
 
+    /// コンパイルの警告(誤りかもしれない所)。
+    pub fn warnings(&self) -> &[Diagnostic] {
+        &self.warnings
+    }
+
     /// `fn` を呼んで値を返す。`fn` が無いとき・スクリプトの実行時エラーは `Err`。
     pub fn call(&self, name: &str, args: Vec<Value>) -> Result<Value, VmError> {
+        self.with_worker(|w| w.call(name, args))
+    }
+
+    fn with_worker<T>(
+        &self,
+        f: impl FnOnce(&mut Worker) -> Result<T, VmError>,
+    ) -> Result<T, VmError> {
         let mut slot = self.free_slot();
-        let worker = match &mut *slot {
+        f(match &mut *slot {
             Some(w) => w,
             empty => empty.insert(Worker::with_copy(&self.program, &self.registry)?),
-        };
-        worker.call(name, args)
+        })
     }
 
     /// 自分の置き場から順に、空いているものを探す。全部使われていれば自分の置き場が空くのを待つ。
@@ -227,14 +272,17 @@ impl Script {
     pub fn init<S>(&self, name: &str) -> State<S> {
         match self.call(name, Vec::new()) {
             Ok(value) => State::new(value),
-            Err(e) => panic!("yomi の fn `{name}` が失敗しました: {e:?}"),
+            Err(e) => panic!(
+                "yomi の fn `{name}` が失敗しました: {}",
+                messages().vm_error(&e)
+            ),
         }
     }
 
     /// ルールを1つ適用する。`fn 名前(s: 状態, 引数...) -> (状態, list<イベント>)` を呼び、`Outcome` にする。
     ///
     /// # Panics
-    /// `fn` が無いとき・実行時エラーになったとき・戻り値の形が違うとき(ルールの誤りなので、`Fuzz` などで見つける)。
+    /// `fn` が無いとき・実行時エラーになったとき・戻り値の形や状態の型が違うとき(ルールの誤りなので、`Fuzz` などで見つける)。
     pub fn apply<S, E: FromValue>(
         &self,
         name: &str,
@@ -244,9 +292,29 @@ impl Script {
         let mut all = Vec::with_capacity(args.len() + 1);
         all.push(state.value);
         all.extend(args);
-        let value = self
-            .call(name, all)
-            .unwrap_or_else(|e| panic!("yomi の fn `{name}` が失敗しました: {e:?}"));
+        // 返した状態の型が引数の状態と違うと、次に使うところで失敗して原因から離れるので、ここで確かめる
+        let (value, wrong) = self
+            .with_worker(|w| {
+                let value = w.call(name, all)?;
+                let wrong = w.state_type(name).filter(|ty| match first(&value) {
+                    Some(state) => !fits(ty, state),
+                    None => false,
+                });
+                let wrong = wrong.map(type_name);
+                Ok((value, wrong))
+            })
+            .unwrap_or_else(|e| {
+                panic!(
+                    "yomi の fn `{name}` が失敗しました: {}",
+                    messages().vm_error(&e)
+                )
+            });
+        if let Some(ty) = wrong {
+            panic!(
+                "yomi の fn `{name}` が返した状態の型が違います({ty} を返してください): {}",
+                value.to_repl_text()
+            );
+        }
         let Some((state, events)) = <(Value, Vec<Value>)>::from_value(&value) else {
             panic!(
                 "yomi の fn `{name}` は (状態, list<イベント>) を返してください: {}",
@@ -268,6 +336,38 @@ impl Script {
             state: State::new(state),
             events,
         }
+    }
+}
+
+/// 組の1つ目の値。
+fn first(value: &Value) -> Option<&Value> {
+    match value {
+        Value::Tuple(all) => all.get("0"),
+        _ => None,
+    }
+}
+
+/// `value` が `ty` の値か。中身は yomi の型検査が済んでいるので、一番外側だけを見る(型引数の違いは見ない)。
+fn fits(ty: &Ty, value: &Value) -> bool {
+    match ty {
+        Ty::Struct(name, _) => matches!(value, Value::Struct(s) if s.ty() == &**name),
+        Ty::Enum(name, _) => matches!(value, Value::Enum(e) if e.ty() == &**name),
+        Ty::Int => matches!(value, Value::Int(_)),
+        Ty::Bool => matches!(value, Value::Bool(_)),
+        Ty::Str => matches!(value, Value::Str(_)),
+        Ty::List(_) => matches!(value, Value::List(_)),
+        Ty::Map(..) => matches!(value, Value::Map(_)),
+        Ty::Option(_) => matches!(value, Value::Option(_)),
+        Ty::Tuple(_) => matches!(value, Value::Tuple(_)),
+        _ => true,
+    }
+}
+
+/// 誤りの文に出す型の名前。
+fn type_name(ty: &Ty) -> String {
+    match ty {
+        Ty::Struct(name, _) | Ty::Enum(name, _) => name.to_string(),
+        other => format!("{other:?}"),
     }
 }
 

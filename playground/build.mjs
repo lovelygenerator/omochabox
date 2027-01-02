@@ -80,11 +80,13 @@ writeFileSync(
       template("数を増やす(いちばん小さい形)", "empty"),
       template("爆弾(毎ステップのルール)", "bomb"),
       template("さいころ(乱数と、選ぶ引数)", "dice"),
+      template("三目並べ(2人で対戦。役割と入力待ち)", "line3"),
     ],
     en: [
       template("Counter (the smallest form)", "empty.en"),
       template("Bomb (a rule for every step)", "bomb.en"),
       template("Dice (randomness, and arguments to choose from)", "dice.en"),
+      template("Tic-tac-toe (two players; roles and waiting for input)", "line3.en"),
     ],
   }),
 );

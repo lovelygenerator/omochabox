@@ -3,6 +3,7 @@
 use std::panic::{catch_unwind, AssertUnwindSafe};
 use std::thread;
 
+use omochabox::Lang;
 use omochabox_yomi::yomi_core::{IntoValue, Registry, Source, Value, VmErrorKind};
 use omochabox_yomi::{Script, State};
 
@@ -101,4 +102,46 @@ fn 状態をスレッドの間で渡しても続きから進められる() {
         assert_eq!(moved, stayed);
         assert_eq!(format!("{moved:?}"), format!("{stayed:?}"));
     }
+}
+
+#[test]
+fn 状態の型が違う戻り値は_返した_fn_の所で見つかる() {
+    let source = "\
+struct Bag { n: int }
+struct Box { n: int }
+fn init() -> Bag { return Bag { n: 0 } }
+fn swap(s: Bag) -> (Box, list<int>) { return (Box { n: s.n }, []) }
+";
+    let script = Script::new(&[Source::core("bag", source)], Registry::new()).unwrap();
+    let state = script.init::<Bag>("bag::init");
+    let failed = catch_unwind(AssertUnwindSafe(|| {
+        script.apply::<Bag, i64>("bag::swap", state, Vec::new())
+    }));
+    let reason = *failed.unwrap_err().downcast::<String>().unwrap();
+    assert!(
+        reason.contains("`bag::swap` が返した状態の型が違います") && reason.contains("Bag"),
+        "{reason}"
+    );
+}
+
+#[test]
+fn コンパイルの警告と誤りは_行と文が読める() {
+    let load = |body: &str| {
+        let source = format!("fn f() -> int {{\n{body}\n}}\n");
+        Script::compile(
+            &[Source::core("m", &source)],
+            Registry::new(),
+            &Default::default(),
+        )
+    };
+    let script = load("let spare = 1\n    return 2").unwrap();
+    let [warning] = script.warnings() else {
+        panic!("{:?}", script.warnings())
+    };
+    assert_eq!(warning.line, 2);
+    let e = Lang::En.scope(|| load("return nothing").unwrap_err().to_string());
+    assert!(
+        e.starts_with("m:2:8: error: ") && e.contains("nothing"),
+        "{e}"
+    );
 }

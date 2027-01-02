@@ -67,7 +67,6 @@ jobs:
 
       # 公開するクレートの API を crates.io の最新版と比べ、今の版番号(Cargo.toml の version)では許されない破壊的変更を見つける。
       # 落ちたら API を元に戻すか、破壊的変更として minor を上げる(0.1 → 0.2)。版番号が crates.io と同じ間は、次の patch とみなして調べる。
-      # omochabox-bot はまだ crates.io に出していないので、比べる相手がない。0.2.0 を出したら足す。
       # 見つけられないもの: #[doc(hidden)] の項目、マクロが受け付ける書き方・生成するコード、型の変化の一部、動作の変化。
       # Rust の版を上げるときは、その版に対応した cargo-semver-checks に合わせて上げる。
       # ビルド先は別にし、上のキャッシュに混ぜない。
@@ -80,7 +79,7 @@ jobs:
           echo "$SEMVER_CHECKS_SHA256  $RUNNER_TEMP/semver-checks.tar.gz" | sha256sum --check
           mkdir "$RUNNER_TEMP/semver-checks"
           tar -xzf "$RUNNER_TEMP/semver-checks.tar.gz" -C "$RUNNER_TEMP/semver-checks"
-          PATH="$RUNNER_TEMP/semver-checks:$PATH" cargo semver-checks -p omochabox -p omochabox-macros -p omochabox-runtime -p omochabox-kit -p omochabox-cli
+          PATH="$RUNNER_TEMP/semver-checks:$PATH" cargo semver-checks -p omochabox -p omochabox-macros -p omochabox-runtime -p omochabox-kit -p omochabox-bot -p omochabox-cli
 
       # 公開する6クレートが MSRV(Cargo.toml の rust-version)でビルドでき、テスト(文書の実行例を含む)が通ることを確かめる。examples は対象外。
       # Cargo.lock(version 4)は古い cargo が読めないので、stable の cargo で MSRV に合う依存のロックファイルを

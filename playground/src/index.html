@@ -68,10 +68,12 @@
             <dt><code>state { 名前: 型 = 値 }</code></dt><dd>状態と始めの値。1行に1つ書き、ルールの中では <code>s.名前</code> で読み書きする</dd>
             <dt><code>event { 名前(引数: 型) "文言" }</code></dt><dd>出来事とログの文言。1行に1つ</dd>
             <dt><code>command 名前(引数: 型) { … }</code></dt><dd>台本に書く操作。引数の型は int・bool・str と、値を持たない enum</dd>
-            <dt><code>step 名前 { … }</code></dt><dd>毎ステップのルール。書いた順に動き、決着した後は動かない</dd>
+            <dt><code>step 名前 { … }</code></dt><dd>毎ステップのルール。書いた順に動き、入力を待つ間と決着した後は動かない</dd>
             <dt><code>emit 出来事(値)</code></dt><dd>command と step の中で、出来事を出す</dd>
             <dt><code>require 条件 else 出来事</code></dt><dd>条件を満たさなければ、出来事を出してそこで終わる</dd>
             <dt><code>finish "結果" if 条件</code></dt><dd>決着</dd>
+            <dt><code>role P1, P2</code></dt><dd>遊ぶ人(役割)。コマンドの引数や状態で <code>Role</code> 型として使い、台本では <code>p1</code> と書く</dd>
+            <dt><code>wait 役割 if 条件</code></dt><dd>入力待ち。条件を満たす間はその役割の操作を待ち、<code>step</code> は動かない。<code>wait 役割</code>・<code>wait if 条件</code> とも書ける</dd>
             <dt><code>show { "…" }</code></dt><dd>状態の表示。文字列の行か <code>line 式</code> が1行になる。<code>for</code> なども書ける</dd>
           </dl>
           <p lang="ja"><code>use</code>・<code>enum</code>・<code>struct</code>・<code>const</code>・<code>fn</code> は、ふつうの yomi としてそのまま書けます。<code>{</code> の後は改行します。書きかけは、このブラウザに保存されます。</p>
@@ -79,10 +81,12 @@
             <dt><code>state { name: type = value }</code></dt><dd>The state and its initial value, one per line. Rules read and write it as <code>s.name</code></dd>
             <dt><code>event { name(argument: type) "wording" }</code></dt><dd>What can happen, and its wording in the log, one per line</dd>
             <dt><code>command name(argument: type) { … }</code></dt><dd>An action to write in scripts. Arguments are int, bool, str or an enum without values</dd>
-            <dt><code>step name { … }</code></dt><dd>A rule for every step. They run in the order written, and not after the game has ended</dd>
+            <dt><code>step name { … }</code></dt><dd>A rule for every step. They run in the order written, but not while waiting for input or after the game has ended</dd>
             <dt><code>emit Event(value)</code></dt><dd>Emits an event, inside command or step</dd>
             <dt><code>require condition else Event</code></dt><dd>If the condition does not hold, emits the event and stops there</dd>
             <dt><code>finish "result" if condition</code></dt><dd>The ending</dd>
+            <dt><code>role P1, P2</code></dt><dd>The players (roles). Use them as the type <code>Role</code> in arguments and in the state, and write <code>p1</code> in scripts</dd>
+            <dt><code>wait role if condition</code></dt><dd>Waiting for input. While the condition holds, the game waits for that role and <code>step</code> does nothing. <code>wait role</code> and <code>wait if condition</code> also work</dd>
             <dt><code>show { "…" }</code></dt><dd>How to show the state. A line with a string, or <code>line expression</code>, becomes one line. You can also use <code>for</code> and so on</dd>
           </dl>
           <p lang="en"><code>use</code>, <code>enum</code>, <code>struct</code>, <code>const</code> and <code>fn</code> work as in ordinary yomi. Start a new line after <code>{</code>. Your draft is kept in this browser.</p>

@@ -1,0 +1,15 @@
+# A game that ends in a draw (the second and third moves are refused)
+put p1 5
+put p1 1
+put p2 5
+put p2 1
+show
+put p1 3
+put p2 7
+put p1 4
+put p2 6
+show
+put p1 2
+put p2 8
+put p1 9
+show

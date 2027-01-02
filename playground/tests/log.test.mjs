@@ -70,7 +70,7 @@ test("「新しく作る」のひな形は決着まで動き、誤りは理由�
   for (const { name, rules, script } of [...all.ja, ...all.en]) {
     const good = engine.runNew("", rules, script);
     assert.ok(good.ok, `${name}: ${good.text}`);
-    assert.match(good.text, /■ finished: /, name);
+    assert.match(good.text, /■ 終了: /, name);
     assert.ok(good.info.commands.length > 0, name);
     assert.match(good.core, /^pub struct State \{$/m, name);
     const bad = engine.runNew("", rules.replace(/^finish /m, "finis "), script);

@@ -38,7 +38,7 @@ Their documents are in Japanese.
 |---|---|
 | [`omochabox-bevy`](omochabox-bevy) | A bridge that runs rules inside Bevy |
 | [`omochabox-godot`](omochabox-godot) | A bridge that runs rules inside Godot (GDExtension, with the screen in GDScript; checked on Linux only) |
-| [`omochabox-yomi`](omochabox-yomi) | Lets you write the bodies of rules in the scripting language yomi (for prototyping; much slower than Rust) |
+| [`omochabox-yomi`](omochabox-yomi) | Lets you write the bodies of rules, or a whole small game, in the scripting language yomi (for prototyping; much slower than Rust) |
 
 The samples are in [examples/](examples/README.md): small recipes by task (`tips/`), the five tutorials of the guide
 (`tutorial/`) and games by genre (`game/`). Their comments and log wording are in Japanese.
