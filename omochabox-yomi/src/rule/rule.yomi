@@ -1,13 +1,15 @@
-// 方言 rule の変換。playground の「新しく作る」で書く宣言(state・event・command・step・finish・show)を、
+// 方言 rule の変換。ゲームを一から書くファイル(*.rule.yomi)の宣言(role・state・event・command・step・finish・
+// wait・show)を、
 // ふつうの yomi の struct・enum・fn に直す。中身の行はそのまま写し、emit と require だけを書き換える。
 //
-// 作るもの(ホストの new_game.rs が呼ぶ。名前の始めの __ は、書く人の名前とぶつけないため):
+// 作るもの(ホストの src/rule/game.rs が呼ぶ。名前の始めの __ は、書く人の名前とぶつけないため):
 //   __init() -> State                         始めの状態
 //   __call_<名前>(State, 引数...) -> (State, list<Event>)   command と step
 //   __commands() -> list<(str, list<(str, str)>)>           名前と、引数の名前・型
 //   __steps() -> list<str>                    毎ステップのルール(書いた順)
 //   __say(Event) -> Option<str>               文言(書いていなければ None)
-//   __status(State) -> Option<str>            決着の結果
+//   __roles() -> list<str>                    役割の台本での名前(宣言した順)
+//   __status(State) -> (Option<str>, Option<list<str>>)     決着の結果と、入力を待っていれば待っている役割
 //   __show(State) -> list<str>                状態の表示
 use dialect
 
@@ -15,7 +17,24 @@ use dialect
 const RESERVED: list<str> = ["step", "turn", "show", "advance", "repeat", "def", "call", "end"]
 // ふつうの yomi としてそのまま写す宣言の、始めの語
 const CORE: list<str> = ["use", "pub", "enum", "struct", "const", "fn", "impl", "trait", "type"]
-const TOP: str = "ここに書けるのは state・event・command・step・finish・show と、yomi の use・enum・struct・const・fn などです␟only state, event, command, step, finish and show can be written here, and use, enum, struct, const, fn and so on of yomi"
+// yomi の次の版では、__Role でない型の誤りを explain で「wait には Role か Option・list を書く」と言い換えられる
+const WHO: str = "trait __Role {
+    fn __names(&self) -> list<str>
+}
+impl __Role for Role {
+    fn __names(&self) -> list<str> { [self.to_string()] }
+}
+impl<T: __Role> __Role for Option<T> {
+    fn __names(&self) -> list<str> { self.map_or([], |r| r.__names()) }
+}
+impl<T: __Role> __Role for list<T> {
+    fn __names(&self) -> list<str> { self.iter().flat_map(|r| r.__names()).collect() }
+}
+fn __who<T: __Role>(who: T) -> list<str> {
+    who.__names()
+}"
+const ROLE: str = "「role P1, P2」の形で、大文字で始まる名前を , で区切って書いてください␟write it as `role P1, P2`, with names that start with a capital letter, separated by commas"
+const TOP: str = "ここに書けるのは role・state・event・command・step・finish・wait・show と、yomi の use・enum・struct・const・fn などです␟only role, state, event, command, step, finish, wait and show can be written here, and use, enum, struct, const, fn and so on of yomi"
 
 // 何の中を読んでいるか。Bad は、宣言の始めの行が誤っている(後の行も読み違えるので、そこで終わる)。
 enum Mode { Top, State, Event, Body, Show, Core, Bad }
@@ -31,15 +50,25 @@ struct Out {
     state: Option<int>,
     event: Option<int>,
     show: Option<int>,
+    role: Option<int>,
+    // wait で役割を書いた、始めの行と桁(role の宣言が要る)
+    asked: Option<(int, int)>,
+    // 役割を書かない wait があるか
+    idle: bool,
     inits: list<Piece>,
     says: list<Piece>,
     wraps: list<Piece>,
     finish: list<Piece>,
+    waits: list<Piece>,
+    // 役割の、宣言での名前と台本での名前
+    roles: list<(str, str)>,
     commands: list<str>,
     steps: list<str>,
     names: list<str>,
     // state の値の、閉じていない ( [ { の数(値が次の行へ続く)
     open: int,
+    // そのまま写す宣言(const など)の、閉じていない ( [ の数(次の行へ続く)
+    nest: int,
 }
 
 fn lower(input: dialect::Input) -> dialect::Lowered {
@@ -48,14 +77,20 @@ fn lower(input: dialect::Input) -> dialect::Lowered {
         state: None,
         event: None,
         show: None,
+        role: None,
+        asked: None,
+        idle: false,
         inits: [],
         says: [],
         wraps: [],
         finish: [],
+        waits: [],
+        roles: [],
         commands: [],
         steps: [],
         names: [],
         open: 0,
+        nest: 0,
     }
     let mut mode = Mode::Top
     let mut depth = 0
@@ -76,7 +111,7 @@ fn lower(input: dialect::Input) -> dialect::Lowered {
         }
         let before = depth
         // 閉じ忘れたまま次の宣言が始まったら、残りの行を誤って読まずにそこで終わる
-        if before > 0 && l.col == 1 && header(words) {
+        if (before > 0 || o.nest > 0) && l.col == 1 && header(words) {
             break
         }
         depth += braces(words)
@@ -84,7 +119,10 @@ fn lower(input: dialect::Input) -> dialect::Lowered {
             o.b.problem(l.number, l.col, "対になる { がありません␟there is no matching {")
             return o.b.finish()
         }
-        if before == 0 {
+        if before == 0 && o.nest > 0 {
+            mode = Mode::Core
+            copy_core(&mut o, l, words)
+        } else if before == 0 {
             opened = (l.number, l.col)
             mode = top(&mut o, l, words, depth)
             if mode == Mode::Bad {
@@ -108,7 +146,7 @@ fn lower(input: dialect::Input) -> dialect::Lowered {
                     if words[0].text == "emit" || words[0].text == "require" {
                         o.b.problem(l.number, l.col, "${words[0].text} は command か step の中に書いてください␟write ${words[0].text} inside command or step")
                     }
-                    copy(&mut o, l)
+                    copy_core(&mut o, l, words)
                 }
                 _ => {}
             }
@@ -116,9 +154,14 @@ fn lower(input: dialect::Input) -> dialect::Lowered {
     }
     if depth > 0 {
         o.b.problem(opened.0, opened.1, "ここから始まる { が閉じていません␟the { that starts here is not closed")
+    } else if o.nest > 0 {
+        o.b.problem(opened.0, opened.1, "ここから始まる ( か [ が閉じていません␟the ( or [ that starts here is not closed")
     }
     if o.state.is_none() && o.b.problems.len() == 0 {
         o.b.problem(1, 1, "状態を state { 名前: 型 = 始めの値 } の形で書いてください(改行して1行に1つ)␟declare the state as state { name: type = initial value } (one per line, on lines of their own)")
+    }
+    if let Some((line, col)) = o.asked && o.role.is_none() {
+        o.b.problem(line, col, "待つ役割を書くには、役割を role P1, P2 の形で宣言してください␟to wait for a role, declare the roles as role P1, P2")
     }
     tail(&mut o, last)
     o.b.finish()
@@ -162,11 +205,17 @@ fn top(o: &mut Out, l: dialect::Line, words: list<dialect::Lexeme>, depth: int) 
     if word == "finish" {
         return finish_line(&mut o, l, words)
     }
+    if word == "role" {
+        return role_line(&mut o, l, words)
+    }
+    if word == "wait" {
+        return wait_line(&mut o, l, words)
+    }
     if !CORE.contains(word) {
         o.b.problem(l.number, l.col, TOP)
         return Mode::Bad
     }
-    copy(&mut o, l)
+    copy_core(&mut o, l, words)
     if depth > 0 { Mode::Core } else { Mode::Top }
 }
 
@@ -250,8 +299,80 @@ fn finish_line(o: &mut Out, l: dialect::Line, words: list<dialect::Lexeme>) -> M
     let (result, result_col) = span(l, words, 1, at)
     let (cond, cond_col) = span(l, words, at + 1, words.len())
     o.finish.push(moved(l, "    if ", cond, cond_col, " {"))
-    o.finish.push(moved(l, "        return Some(", result, result_col, ")"))
+    o.finish.push(moved(l, "        return (Some(", result, result_col, "), None)"))
     o.finish.push(piece(l.number, "    }"))
+    Mode::Top
+}
+
+// role 名前, 名前, ...
+fn role_line(o: &mut Out, l: dialect::Line, words: list<dialect::Lexeme>) -> Mode {
+    if let Some(n) = o.role {
+        o.b.problem(l.number, l.col, "role は1つだけ書けます(${n} 行目にもあります)␟only one role is allowed (there is another on line ${n})")
+        return Mode::Bad
+    }
+    let mut text = "pub enum Role {"
+    let mut marks: list<(int, int, int, int, int)> = []
+    for (i, w) in words.iter().enumerate() {
+        if i == 0 {
+            continue
+        }
+        if i % 2 == 0 && w.text == "," && i < words.len() - 1 {
+            continue
+        }
+        if i % 2 == 0 || w.kind != dialect::TokenKind::Name || !w.text.chars().next().is_some_and(|c| c.is_uppercase()) {
+            o.b.problem(l.number, w.col, ROLE)
+            return Mode::Bad
+        }
+        let name = snake(w.text)
+        if o.roles.iter().any(|(_, n)| n == name) {
+            o.b.problem(l.number, w.col, "${name} という役割が、もうあります␟there is already a role named ${name}")
+            return Mode::Bad
+        }
+        text = "${text} "
+        marks.push((cols(text) + 1, w.len, l.number, w.col, w.len))
+        text = "${text}${w.text},"
+        o.roles.push((w.text, name))
+    }
+    if o.roles.len() == 0 {
+        o.b.problem(l.number, l.col, ROLE)
+        return Mode::Bad
+    }
+    o.role = Some(l.number)
+    put(&mut o.b, Piece { from: l.number, text: "${text} }", marks })
+    Mode::Top
+}
+
+// wait 役割 if 条件(役割か「if 条件」は省ける)
+fn wait_line(o: &mut Out, l: dialect::Line, words: list<dialect::Lexeme>) -> Mode {
+    let size = words.len()
+    let at = words.iter().position(|w| w.text == "if").unwrap_or(size)
+    if size < 2 || at == size - 1 || braces(words) != 0 || nested(words) != 0 {
+        o.b.problem(l.number, l.col, "「wait 役割 if 条件」の形で書いてください(役割か「if 条件」は省けます)␟write it as `wait role if condition` (the role or `if condition` can be left out)")
+        return Mode::Bad
+    }
+    if at < size {
+        let (cond, col) = span(l, words, at + 1, size)
+        o.waits.push(moved(l, "    if ", cond, col, " {"))
+    }
+    if at > 1 {
+        let (who, col) = span(l, words, 1, at)
+        // 役割でない型の誤りは __who の所に出るので、そこも役割の桁に対応させる
+        let n = cols(who)
+        o.waits.push(Piece {
+            from: l.number,
+            text: "        __from.extend(__who(${who}))",
+            marks: [(29, n, l.number, col, n), (23, n + 7, l.number, col, n)],
+        })
+        if o.asked.is_none() {
+            o.asked = Some((l.number, col))
+        }
+    } else {
+        o.idle = true
+        o.waits.push(piece(l.number, "        __wait = true"))
+    }
+    if at < size {
+        o.waits.push(piece(l.number, "    }"))
+    }
     Mode::Top
 }
 
@@ -403,22 +524,57 @@ fn tail(o: &mut Out, last: int) {
         o.b.line(last, "pub fn __show(s: State) -> list<str> {\n    []\n}")
     }
     o.b.line(last, "")
-    o.b.line(last, "// ---- ここから下は、ページが呼ぶための fn (called by the page)")
+    o.b.line(last, "// ---- ここから下は、ホストが呼ぶための fn (called by the host)")
     o.b.line(last, "pub fn __init() -> State {\n    State {")
     put_all(&mut o.b, o.inits)
     o.b.line(last, "    }\n}")
     o.b.line(last, "pub fn __say(e: Event) -> Option<str> {\n    match e {")
     put_all(&mut o.b, o.says)
     o.b.line(last, "    }\n}")
-    o.b.line(last, "pub fn __status(s: State) -> Option<str> {")
+    role_tail(&mut o, last)
+    o.b.line(last, "pub fn __status(s: State) -> (Option<str>, Option<list<str>>) {")
     put_all(&mut o.b, o.finish)
-    o.b.line(last, "    None\n}")
+    if o.waits.len() == 0 {
+        o.b.line(last, "    (None, None)")
+    } else {
+        let wait = if o.idle { "mut " } else { "" }
+        let from = if o.asked.is_some() { "mut " } else { "" }
+        o.b.line(last, "    let ${wait}__wait = false\n    let ${from}__from: list<str> = []")
+        put_all(&mut o.b, o.waits)
+        o.b.line(last, "    (None, if __wait || __from.len() > 0 { Some(__from) } else { None })")
+    }
+    o.b.line(last, "}")
     o.b.line(last, "pub fn __commands() -> list<(str, list<(str, str)>)> {\n    [${o.commands.join(", ")}]\n}")
     o.b.line(last, "pub fn __steps() -> list<str> {\n    [${o.steps.join(", ")}]\n}")
     put_all(&mut o.b, o.wraps)
 }
 
+// 役割の名前と、wait に書ける値(役割・Option・list)から名前を取り出すもの。
+fn role_tail(o: &mut Out, last: int) {
+    let names = o.roles.iter().map(|(_, n)| dialect::quote(n)).collect()
+    o.b.line(last, "pub fn __roles() -> list<str> {\n    [${names.join(", ")}]\n}")
+    if o.role.is_none() {
+        return
+    }
+    o.b.line(last, "impl Display for Role {\n    fn fmt(&self) -> str {\n        match self {")
+    for (variant, name) in o.roles {
+        o.b.line(last, "            Role::${variant} => ${dialect::quote(name)},")
+    }
+    o.b.line(last, "        }\n    }\n}")
+    o.b.line(last, WHO)
+}
+
 // ---- 補助
+
+// 列挙子の台本での名前(ホストの game.rs の snake と同じ)。
+fn snake(name: str) -> str {
+    let mut out = ""
+    for (i, c) in name.chars().enumerate() {
+        let sep = if i > 0 && c.is_uppercase() { "_" } else { "" }
+        out = "${out}${sep}${c.to_string().to_lowercase()}"
+    }
+    out
+}
 
 fn lexer() -> dialect::Lexer {
     let mut x = dialect::Lexer::default()
@@ -431,6 +587,9 @@ fn lexer() -> dialect::Lexer {
 // 宣言の始めの行か(command 名前(…) { など)。
 fn header(words: list<dialect::Lexeme>) -> bool {
     let word = words[0].text
+    if word == "role" || word == "wait" {
+        return words.len() > 1 && words[1].kind == dialect::TokenKind::Name
+    }
     ["state", "event", "command", "step", "show"].contains(word) && words[words.len() - 1].text == "{" || word == "finish"
 }
 
@@ -450,10 +609,13 @@ fn braces(words: list<dialect::Lexeme>) -> int {
     n
 }
 
-// ( と [ の、閉じていない数。
+// ( と [ の、閉じていない数。文字の '(' などは数えない。
 fn nested(words: list<dialect::Lexeme>) -> int {
     let mut n = 0
-    for w in words {
+    for (i, w) in words.iter().enumerate() {
+        if i > 0 && words[i - 1].text == "'" {
+            continue
+        }
         if w.text == "(" || w.text == "[" {
             n += 1
         } else if w.text == ")" || w.text == "]" {
@@ -545,6 +707,12 @@ fn event_push(l: dialect::Line, pad: str, event: str, col: int, whole: int) -> P
 // 桁の数え方(Lexeme の len・Builder の mark と同じ、書記素クラスタ)での長さ。
 fn cols(s: str) -> int {
     s.graphemes().count()
+}
+
+// そのまま写す宣言の行。( と [ が閉じるまでは、次の行も同じ宣言の続き。
+fn copy_core(o: &mut Out, l: dialect::Line, words: list<dialect::Lexeme>) {
+    o.nest = (o.nest + nested(words)).max(0)
+    copy(&mut o, l)
 }
 
 // 行をそのまま写す。

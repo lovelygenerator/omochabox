@@ -434,6 +434,7 @@ name = "omochabox-yomi"
 version = "0.2.0"
 dependencies = [
  "omochabox",
+ "omochabox-runtime",
  "yomi-core",
  "yomi-std",
 ]

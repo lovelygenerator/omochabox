@@ -17,12 +17,15 @@ rust-version = "1.95"
 
 [dependencies]
 omochabox = { path = "../omochabox", version = "0.2.0" }
-yomi-core = "0.5.0"
+# 一から書いたゲーム(*.rule.yomi)の台本・ログ・Fuzz
+omochabox-runtime = { path = "../omochabox-runtime", version = "0.2.0" }
+# messages は誤りの文(日本語と英語)。unstable-dialect は *.rule.yomi の方言で、yomi の不安定な機能なので版を固定する。
+# 上げるときは tests/rule.rs(誤りの行と桁も見る)で確かめる
+yomi-core = { version = "=0.5.2", features = ["messages", "unstable-dialect"] }
 # 乱数(rand::Rng)。ほかの標準パッケージは使う側が登録する
-yomi-std = "0.5.0"
+yomi-std = "=0.5.2"
 
 [dev-dependencies]
-omochabox-runtime = { path = "../omochabox-runtime", version = "0.2.0" }
 tip-minimal = { path = "../examples/tips/minimal" }
 tutorial-frog = { path = "../examples/tutorial/01-frog" }
 
@@ -33,6 +36,10 @@ path = "tests/bomb/main.rs"
 [[test]]
 name = "frog"
 path = "tests/frog/main.rs"
+
+[[test]]
+name = "rule"
+path = "tests/rule.rs"
 
 [[test]]
 name = "script"

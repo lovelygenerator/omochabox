@@ -39,7 +39,7 @@
 | `omochabox-kit` | 部品 | 格子 `Grid` / `DynGrid`・乱数の流れ `streams::split`・予定表 `Agenda` | `omochabox` |
 | `omochabox-cli` | 道具 | メカニクスのカタログ・足場の生成・用語リンク(`cargo omochabox`) | なし |
 | `omochabox-bevy` / `omochabox-godot` | ブリッジ(workspace の外。crates.io には出さない) | Bevy / Godot の中でルールを動かす | `omochabox`・runtime・各エンジンのクレート |
-| `omochabox-yomi` | 連携(workspace の外。crates.io には出さない) | ルールの中身を yomi(スクリプト言語)で書く。試作向け | `omochabox`・`yomi-core`・`yomi-std` |
+| `omochabox-yomi` | 連携(workspace の外。crates.io には出さない) | ルールの中身か、ゲームの全部(`*.rule.yomi`)を yomi(スクリプト言語)で書く。試作向け | `omochabox`・runtime・`yomi-core`・`yomi-std` |
 | `examples/tips/*` | 見本(やりたいこと別) | `minimal`(README の題材。爆弾)ほか | `omochabox`・runtime |
 | `examples/game/<ジャンル>/*` | 見本(ジャンル別のゲーム) | `rts/skirmish` など。1ゲーム = 1クレート(ルール + 表示 + CLI + 台本 + 画面 `view/`) | `omochabox`・runtime |
 | `examples/tutorial/<回>-<名前>` | 見本(ガイドのチュートリアル) | 5回分。各回の画面は `view/`(Macroquad) | `omochabox`・runtime |

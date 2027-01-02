@@ -258,8 +258,8 @@ Metrics are plain counts. **What counts as "good" is your call.**
   steps in `FixedUpdate` and sends `RuleEvent` messages. Your `Project` builds ECS copies; the ECS never writes the state
 - **Godot**: `omochabox-godot` (not on crates.io) wraps the runtime in a `Host` for GDExtension; scenes and GDScript draw,
   the rules stay in Rust. Checked on Linux only
-- **yomi**: `omochabox-yomi` (not on crates.io) lets you write rule bodies in the yomi scripting language. It is for
-  prototyping and much slower than Rust rules
+- **yomi**: `omochabox-yomi` (not on crates.io) lets you write rule bodies, or a whole small game (`*.rule.yomi`), in
+  the yomi scripting language. It is for prototyping and much slower than Rust rules
 - **Online**: `net::Lockstep` advances only when every peer's commands for the turn have arrived. `sync::CommandQueue`
   orders same-tick commands by (player, send order), state hashes detect desyncs, `Snapshot` lets players join late, `sync::Rollback` re-simulates from a snapshot when a command arrives late,
   `Wire` serializes values as one text line, and `delta` sends state differences. `net::Host` is the

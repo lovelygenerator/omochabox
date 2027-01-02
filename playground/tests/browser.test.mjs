@@ -314,6 +314,21 @@ test("「新しく作る」は、ボタンで操作すると台本が伸びて�
   await press("1つ戻す");
   await state("3 手目  手元 7 点");
 
+  // 2人で遊ぶゲームは、役割をボタンの前で選び、待っている役割が出る
+  await page.selectOption("#scenario", { label: "三目並べ(2人で対戦。役割と入力待ち)" });
+  await state("■ 終了: draw");
+  await press("最初から");
+  await state("□ 入力待ち: p1");
+  await page.fill("#moves input", "5");
+  await press("実行");
+  await state("□ 入力待ち: p2");
+  await page.selectOption("#moves select", "p2");
+  await page.fill("#moves input", "1");
+  await press("実行");
+  await state("X . .");
+  assert.equal(await page.inputValue("#script"), "put p1 5\nput p2 1\n");
+  if (shots) await page.screenshot({ path: join(shots, "new-versus.png") });
+
   await page.selectOption("#scenario", { label: "爆弾(毎ステップのルール)" });
   await state("■ 終了: boom");
   await press("最初から");

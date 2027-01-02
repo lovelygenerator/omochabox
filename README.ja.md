@@ -32,7 +32,7 @@
 |---|---|
 | [`omochabox-bevy`](omochabox-bevy) | ルールを Bevy の中で動かすブリッジ |
 | [`omochabox-godot`](omochabox-godot) | ルールを Godot の中で動かすブリッジ(GDExtension。画面は GDScript。確認は Linux だけ) |
-| [`omochabox-yomi`](omochabox-yomi) | ルールの中身をスクリプト言語 yomi で書く連携(試作向け。Rust より大幅に遅い) |
+| [`omochabox-yomi`](omochabox-yomi) | ルールの中身か、小さなゲームの全部をスクリプト言語 yomi で書く連携(試作向け。Rust より大幅に遅い) |
 
 見本は [examples/](examples/README.md) にあります: やりたいこと別の小さな記載例(`tips/`)、ガイドのチュートリアル5回(`tutorial/`)、ジャンル別のゲーム(`game/`)。
 

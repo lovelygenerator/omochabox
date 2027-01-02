@@ -1,0 +1,61 @@
+// 三目並べ。2人が交代で 3×3 の盤に印を置き、縦・横・斜めのどれかに3つ並べると勝ち。
+role P1, P2
+
+// 並ぶと勝ちになる升の組
+const LINES: list<list<int>> = [
+    [1, 2, 3], [4, 5, 6], [7, 8, 9],
+    [1, 4, 7], [2, 5, 8], [3, 6, 9],
+    [1, 5, 9], [3, 5, 7],
+]
+
+state {
+    board: list<Option<Role>> = [None, None, None, None, None, None, None, None, None]
+    turn: Role = Role::P1
+}
+
+event {
+    Put(who: Role, cell: int) "${who} が ${cell} に ${mark(Some(who))} を置いた"
+    Over                      "もう決着している"
+    NotYourTurn(who: Role)    "${who} の番ではない"
+    NoCell(cell: int)         "${cell} の升はない(1〜9)"
+    Taken(cell: int)          "${cell} にはもう印がある"
+}
+
+command put(who: Role, cell: int) {
+    require !won(s.board, Role::P1) && !won(s.board, Role::P2) else Over
+    require who == s.turn else NotYourTurn(who)
+    require 1 <= cell && cell <= 9 else NoCell(cell)
+    require s.board[cell - 1].is_none() else Taken(cell)
+    s.board[cell - 1] = Some(who)
+    s.turn = if who == Role::P1 { Role::P2 } else { Role::P1 }
+    emit Put(who, cell)
+}
+
+finish "p1_win" if won(s.board, Role::P1)
+finish "p2_win" if won(s.board, Role::P2)
+finish "draw" if s.board.iter().all(|m| m.is_some())
+
+// 決着するまで、手番の人の入力を待つ
+wait s.turn
+
+show {
+    for row in 0..3 {
+        line "${cell(s.board, row, 0)} ${cell(s.board, row, 1)} ${cell(s.board, row, 2)}"
+    }
+}
+
+fn won(board: list<Option<Role>>, who: Role) -> bool {
+    LINES.iter().any(|cells| cells.iter().all(|c| board[c - 1] == Some(who)))
+}
+
+fn cell(board: list<Option<Role>>, row: int, col: int) -> str {
+    mark(board[row * 3 + col])
+}
+
+fn mark(who: Option<Role>) -> str {
+    match who {
+        Some(Role::P1) => "O",
+        Some(Role::P2) => "X",
+        None => ".",
+    }
+}

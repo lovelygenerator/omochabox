@@ -12,6 +12,7 @@ on:
       - "omochabox-macros/**"
       - "omochabox-runtime/**"
       - "examples/tips/minimal/**"
+      - "playground/new/**"
       - "Cargo.toml"
       - ".github/workflows/yomi.yml"
       - "!**.md"
