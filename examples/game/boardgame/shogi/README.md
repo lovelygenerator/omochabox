@@ -36,7 +36,7 @@ cargo run -p game-boardgame-shogi-view -- examples/game/boardgame/shogi/scenario
 ```
 
 画面の操作: 駒か持ち駒をクリックし、印の付いた升をクリックで指す(成るかを選べるときは2つの駒から選ぶ)。S で人の席(先手・後手・2人とも・眺める)、
-B で遊び手の強さ、D で入玉宣言(できるときだけ)、G で投了、R で最初から。
+B で対戦相手(強さと性格)、D で入玉宣言(できるときだけ)、G で投了、R で最初から。
 
 ![実際の棋譜を再生した shogi の画面](../../../../docs/img/shogi-oldest.png)
 

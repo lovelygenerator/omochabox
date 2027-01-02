@@ -448,3 +448,25 @@ pub mod rules {
             .attr("plies", i64::from(state.number) - 1)
     }
 }
+
+/// 役割は先手と後手。隠れた情報はなく、どちらにも全部が見える。
+impl omochabox::Visibility for rules::Rules {
+    type Role = Side;
+
+    fn roles(_state: &Shogi) -> Vec<Side> {
+        Side::BOTH.to_vec()
+    }
+
+    fn event_scope(_event: &Event) -> omochabox::Scope<Side, Event> {
+        omochabox::Scope::All
+    }
+}
+
+/// 対戦相手(`bot.rs`)に渡す見え方。
+impl omochabox::Observe for rules::Rules {
+    type View = Shogi;
+
+    fn view(state: &Shogi, _role: Option<&Side>) -> Shogi {
+        state.clone()
+    }
+}

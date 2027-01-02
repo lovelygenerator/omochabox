@@ -261,3 +261,25 @@ pub mod rules {
             .attr("reason", end.reason.to_string())
     }
 }
+
+/// 役割は黒と白。隠れた情報はなく、どちらにも全部が見える。
+impl omochabox::Visibility for rules::Rules {
+    type Role = Side;
+
+    fn roles(_state: &Gomoku) -> Vec<Side> {
+        vec![Side::Black, Side::White]
+    }
+
+    fn event_scope(_event: &Event) -> omochabox::Scope<Side, Event> {
+        omochabox::Scope::All
+    }
+}
+
+/// 対戦相手(`bot.rs`)に渡す見え方。
+impl omochabox::Observe for rules::Rules {
+    type View = Gomoku;
+
+    fn view(state: &Gomoku, _role: Option<&Side>) -> Gomoku {
+        state.clone()
+    }
+}

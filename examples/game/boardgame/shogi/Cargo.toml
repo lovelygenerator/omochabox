@@ -11,9 +11,10 @@ publish = false
 name = "shogi"
 path = "src/main.rs"
 
-# 方針: ルールのファイル(src/ の main.rs・narration.rs 以外)は omochabox と omochabox-kit だけを使う。
+# 方針: ルールのファイル(src/ の main.rs・narration.rs 以外)は omochabox・omochabox-kit・omochabox-bot だけを使う。
 # examples/misc/purity のテストがソースを検査する。
 [dependencies]
 omochabox.workspace = true
 omochabox-kit.workspace = true
+omochabox-bot.workspace = true
 omochabox-runtime.workspace = true

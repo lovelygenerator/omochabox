@@ -1,7 +1,7 @@
 //! 将棋の画面(Macroquad)。ここはルールを書かない。やることは次の3つだけ:
 //!   1. 状態を描く(盤・駒・持ち駒・王手・最後の手・棋譜)
 //!   2. 入力をコマンドに変えて `Runtime::command` に渡す。動ける升・打てる升はルールの `Shogi::legal_moves` に聞く
-//!   3. 人の席でない側は遊び手(`bot::best`)が少し間をおいて指す(画面の側の相手役。入玉宣言はしない)
+//!   3. 人の席でない側は対戦相手(`bot::ROSTER`)が少し間をおいて指す(画面の側の相手役。入玉宣言はしない)
 //!
 //! 使い方:
 //!   cargo run -p game-boardgame-shogi-view                                                        # 自分で遊ぶ
@@ -9,22 +9,25 @@
 //!   cargo run -p game-boardgame-shogi-view -- [<台本>] --shot 20 out.png                          # 20 手目を画像に保存
 //!
 //! 操作: 駒か持ち駒をクリック → 先の升をクリック(成るかを選べるときは、出てくる2つの駒から選ぶ)/
-//!   S = 人の席(先手 → 後手 → 2人とも → 遊び手どうし)/ B = 遊び手の強さ / D = 入玉宣言(できるときだけ)/
+//!   S = 人の席(先手 → 後手 → 2人とも → 遊び手どうし)/ B = 対戦相手 / D = 入玉宣言(できるときだけ)/
 //!   G = 投了 / Space = 一時停止 / R = 最初から(右の欄のボタンでも同じ)
 
 mod men;
 
-use game_boardgame_shogi::bot::{best, Strategy};
+use game_boardgame_shogi::bot::{Style, ROSTER};
 use game_boardgame_shogi::shogi::rules::{Command, Rules};
 use game_boardgame_shogi::shogi::{
     End, Event, Man, Move, Piece, Position, Reason, Shogi, Side, Square,
 };
 use macroquad::prelude::*;
-use omochabox::{Arg, Rng};
+use omochabox::Rng;
+use omochabox_bot::{ask, Npc};
 use omochabox_runtime::scenario::{self, Action};
 use omochabox_runtime::{Runtime, ValueRuntime};
 
-/// 遊び手が指すまで(秒)。
+/// 始めの対戦相手(`ROSTER` の番号)。
+const BOT: usize = 1;
+/// 対戦相手が指すまで(秒)。
 const BOT_SECONDS: f32 = 0.5;
 /// 台本の1手の間隔(秒)。
 const SCRIPT_SECONDS: f32 = 0.6;
@@ -92,7 +95,7 @@ impl People {
 #[derive(Clone, Copy)]
 enum Press {
     People,
-    Strength,
+    Bot,
     Declare,
     Resign,
     Restart,
@@ -203,7 +206,8 @@ struct App {
     script: Option<Vec<(usize, Command)>>,
     next: usize,
     people: People,
-    strategy: Strategy,
+    /// 対戦相手(`ROSTER` の番号)
+    bot: usize,
     rng: Rng,
     timer: f32,
     paused: bool,
@@ -226,7 +230,7 @@ impl App {
             script,
             next: 0,
             people,
-            strategy: Strategy::Reader,
+            bot: BOT,
             rng: Rng::new(seed),
             timer: 0.0,
             paused: false,
@@ -239,7 +243,7 @@ impl App {
         }
     }
 
-    /// 席と強さはそのままで、始めの局面に戻す。
+    /// 席と相手はそのままで、始めの局面に戻す。
     fn restart(&mut self) {
         self.sim = ValueRuntime::from_state(Shogi::default());
         self.next = 0;
@@ -315,12 +319,11 @@ impl App {
         if self.people.plays(game.position.turn) {
             return false;
         }
-        let moves = best(game, self.strategy);
-        if moves.is_empty() {
+        let mut npc: Npc<Style> = ROSTER[self.bot];
+        let Some(command) = ask::<Rules>(&mut npc, &mut self.rng, game, &game.position.turn) else {
             return false;
-        }
-        let mv = self.rng.pick(&moves);
-        self.command(Command::Move { mv });
+        };
+        self.command(command);
         true
     }
 
@@ -450,7 +453,7 @@ impl App {
                 list.push(("resign (G)".into(), Press::Resign));
             }
             list.push((format!("{} (S)", self.people.label()), Press::People));
-            list.push((format!("bot: {} (B)", self.strategy), Press::Strength));
+            list.push((format!("bot: {} (B)", ROSTER[self.bot].name), Press::Bot));
         }
         list.push(("restart (R)".into(), Press::Restart));
         // 下から積む
@@ -471,22 +474,18 @@ impl App {
                 self.selected = None;
                 self.promoting = None;
             }
-            Press::Strength if self.script.is_none() => {
-                let all = Strategy::ALL;
-                let i = all.iter().position(|s| *s == self.strategy).unwrap_or(0);
-                self.strategy = all[(i + 1) % all.len()];
-            }
+            Press::Bot if self.script.is_none() => self.bot = (self.bot + 1) % ROSTER.len(),
             Press::Declare if self.declaration().is_some() => self.command(Command::Declare),
             Press::Resign if self.my_turn() => self.command(Command::Resign),
             Press::Restart => self.restart(),
-            Press::People | Press::Strength | Press::Declare | Press::Resign => {}
+            Press::People | Press::Bot | Press::Declare | Press::Resign => {}
         }
     }
 
     fn update(&mut self, dt: f32) {
         for (key, press) in [
             (KeyCode::S, Press::People),
-            (KeyCode::B, Press::Strength),
+            (KeyCode::B, Press::Bot),
             (KeyCode::D, Press::Declare),
             (KeyCode::G, Press::Resign),
             (KeyCode::R, Press::Restart),

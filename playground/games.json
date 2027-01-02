@@ -174,12 +174,12 @@
     "dir": "examples/game/boardgame/shogi",
     "width": 930,
     "height": 540,
-    "controls": "駒か持ち駒をクリックして、先の升をクリック / S 人の席(先手・後手・2人とも・眺める) / B 遊び手の強さ / D 入玉宣言 / G 投了 / Space 一時停止 / R 最初から",
+    "controls": "駒か持ち駒をクリックして、先の升をクリック / S 人の席(先手・後手・2人とも・眺める) / B 対戦相手(強さと性格) / D 入玉宣言 / G 投了 / Space 一時停止 / R 最初から",
     "first": "oldest.scn",
     "en": {
       "title": "Shogi",
       "about": "Japanese chess: captured pieces come back as drops. Includes the drop, repetition and entering-king rules. You start as sente (moving first) and a bot plays gote.",
-      "controls": "click a piece or a piece in hand, then a square / S your side (sente, gote, both, watch) / B bot strength / D declare (entering king) / G resign / Space pause / R restart"
+      "controls": "click a piece or a piece in hand, then a square / S your side (sente, gote, both, watch) / B opponent (strength and style) / D declare (entering king) / G resign / Space pause / R restart"
     }
   },
   {
@@ -191,12 +191,12 @@
     "dir": "examples/game/boardgame/gomoku",
     "width": 760,
     "height": 540,
-    "controls": "交点をクリック 置く / F 黒の禁じ手の有無(最初から) / S 人の席(黒・白・2人とも・眺める) / B 遊び手の強さ / G 投了 / Space 一時停止 / R 最初から",
+    "controls": "交点をクリック 置く / F 黒の禁じ手の有無(最初から) / S 人の席(黒・白・2人とも・眺める) / B 対戦相手(強さと性格) / G 投了 / Space 一時停止 / R 最初から",
     "first": "match.scn",
     "en": {
       "title": "Five in a row",
       "about": "Get five in a row first. Black's forbidden moves can be switched on. You start as black and a bot plays white.",
-      "controls": "click a point: place / F black's forbidden moves on or off (restarts) / S your side (black, white, both, watch) / B bot strength / G resign / Space pause / R restart"
+      "controls": "click a point: place / F black's forbidden moves on or off (restarts) / S your side (black, white, both, watch) / B opponent (strength and style) / G resign / Space pause / R restart"
     }
   },
   {

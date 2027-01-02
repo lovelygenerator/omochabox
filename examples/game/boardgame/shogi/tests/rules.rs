@@ -1,9 +1,10 @@
 //! ルールを1つずつ確かめる(ID は SPEC.md)。
 
-use game_boardgame_shogi::bot::{best, Strategy};
+use game_boardgame_shogi::bot::{Style, ROSTER};
 use game_boardgame_shogi::shogi::rules::{Command, Rules};
 use game_boardgame_shogi::shogi::{kifu, Event, Ignore, Move, Piece, Reason, Sfen, Shogi, Side};
-use omochabox::Arg;
+use omochabox::Rng;
+use omochabox_bot::{ask, Npc};
 use omochabox_runtime::testing::{assert_round_trip, Driver};
 
 fn from(sfen: &str) -> Driver<'static, Rules> {
@@ -233,22 +234,34 @@ fn 正しくない局面と手の表記は読めない() {
     }
 }
 
-/// 仕様: 10 章(遊び手)
+/// 仕様: 10 章(対戦相手)
 #[test]
-fn 遊び手は1手詰めを指し_ただで取られる手を避ける() {
+fn 対戦相手は合法手だけを返し_強い段は1手詰めを指し_ただで取られる手を避ける() {
+    let strong = ["expert", "hunter", "guard", "counter"];
+    let choose = |npc: &Npc<Style>, seed, state: &Shogi| match ask(
+        &mut { *npc },
+        &mut Rng::new(seed),
+        state,
+        &Side::Sente,
+    ) {
+        Some(Command::Move { mv }) => mv,
+        other => panic!("{}: {other:?}", npc.name),
+    };
+    let start = Shogi::default();
+    let legal = start.legal_moves();
     let mate = from("7nk/9/8G/9/9/9/9/9/4K4 b G 1");
-    assert_eq!(
-        best(mate.state(), Strategy::Reader),
-        ["G*2b", "G*1b"].map(|mv| mv.parse().unwrap())
-    );
     // 5四の歩は金に守られている
     let bait = from("4k4/9/4g4/4p4/9/9/9/4R4/3K5 b - 1");
-    let take: Move = "5h5d".parse().unwrap();
-    assert_eq!(best(bait.state(), Strategy::Taker), [take]);
-    assert!(!best(bait.state(), Strategy::Reader).contains(&take));
-    for s in Strategy::ALL {
-        let start = Shogi::default();
-        let legal = start.legal_moves();
-        assert!(best(&start, *s).iter().all(|mv| legal.contains(mv)), "{s}");
+    for npc in ROSTER {
+        for seed in 0..5 {
+            assert!(legal.contains(&choose(npc, seed, &start)), "{}", npc.name);
+            if strong.contains(&npc.name) {
+                let mv = choose(npc, seed, mate.state());
+                let mates: [Move; 2] = ["G*2b", "G*1b"].map(|mv| mv.parse().unwrap());
+                assert!(mates.contains(&mv), "{}", npc.name);
+                let mv = choose(npc, seed, bait.state());
+                assert_ne!(mv, "5h5d".parse().unwrap(), "{}", npc.name);
+            }
+        }
     }
 }

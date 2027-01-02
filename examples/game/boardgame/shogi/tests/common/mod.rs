@@ -1,12 +1,13 @@
 //! テストの共通部品: 不変条件(SPEC 11 章)・ランダムな操作・棋譜の読み取り。
 #![allow(dead_code)]
 
-use game_boardgame_shogi::bot::{best, Strategy};
+use game_boardgame_shogi::bot::{Style, ROSTER};
 use game_boardgame_shogi::shogi::rules::Command;
 use game_boardgame_shogi::shogi::{
     kifu, Event, Man, Move, Piece, Position, Sfen, Shogi, Side, Square, REPEATS,
 };
 use omochabox::Arg;
+use omochabox_bot::Npc;
 use omochabox_runtime::testing::{Op, Rng};
 
 /// 11 章のコマンド生成: 合法手 95%・でたらめな手 4%・宣言と投了が 1%。
@@ -36,18 +37,24 @@ pub fn random(rng: &mut Rng, s: &Shogi) -> Command {
             };
             Command::Move { mv }
         }
-        _ => pick(rng, s, Strategy::Random).unwrap_or(Command::Resign),
+        _ => any_legal(rng, s).unwrap_or(Command::Resign),
     }
 }
 
-/// 遊び手の手。同点はここで選ぶ。
-pub fn pick(rng: &mut Rng, s: &Shogi, strategy: Strategy) -> Option<Command> {
-    let moves = best(s, strategy);
-    if moves.is_empty() {
-        return None;
-    }
-    let mv = moves[rng.below(moves.len() as u64) as usize];
-    Some(Command::Move { mv })
+/// 合法手のどれか。決着の後は `None`。
+pub fn any_legal(rng: &mut Rng, s: &Shogi) -> Option<Command> {
+    let moves = s.legal_moves();
+    (!moves.is_empty()).then(|| Command::Move {
+        mv: rng.pick(&moves),
+    })
+}
+
+/// 一覧の対戦相手を名前で引く。
+pub fn npc(name: &str) -> Npc<Style> {
+    *ROSTER
+        .iter()
+        .find(|n| n.name == name)
+        .unwrap_or_else(|| panic!("{name} は一覧にない"))
 }
 
 /// 盤と持ち駒を合わせた枚数。

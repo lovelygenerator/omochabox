@@ -1,7 +1,7 @@
 //! 五目並べの画面(Macroquad)。ここはルールを書かない。やることは次の3つだけ:
 //!   1. 状態を描く(盤・石・禁じ手の交点)。勝った並びは出来事(`Event::Lined`)から描く
 //!   2. 入力をコマンドに変えて `Runtime::command` に渡す。禁じ手の交点はルールの `Gomoku::fouls` に聞く
-//!   3. 人の席でない側は遊び手(`bot::best`)が少し間をおいて指す(画面の側の相手役)
+//!   3. 人の席でない側は対戦相手(`bot::ROSTER`)が少し間をおいて指す(画面の側の相手役)
 //!
 //! 使い方:
 //!   cargo run -p game-boardgame-gomoku-view                                                        # 自分で遊ぶ
@@ -9,17 +9,20 @@
 //!   cargo run -p game-boardgame-gomoku-view -- [<台本>] --shot 20 out.png                          # 20 手目を画像に保存
 //!
 //! 操作: 交点をクリック = 置く / F = 黒の禁じ手の有無(最初から)/ S = 人の席(黒 → 白 → 2人とも → 遊び手どうし)/
-//!   B = 遊び手の強さ / G = 投了 / Space = 一時停止 / R = 最初から(右の欄のボタンでも同じ)
+//!   B = 対戦相手 / G = 投了 / Space = 一時停止 / R = 最初から(右の欄のボタンでも同じ)
 
-use game_boardgame_gomoku::bot::{best, Strategy};
+use game_boardgame_gomoku::bot::{Style, ROSTER};
 use game_boardgame_gomoku::gomoku::rules::{Command, Rules};
 use game_boardgame_gomoku::gomoku::{Board, Event, Gomoku, Point, Reason, Rule, Side, SIZE};
 use macroquad::prelude::*;
-use omochabox::{Arg, Rng};
+use omochabox::Rng;
+use omochabox_bot::{ask, Npc};
 use omochabox_runtime::scenario::{self, Action};
 use omochabox_runtime::{Runtime, ValueRuntime};
 
-/// 遊び手が指すまで(秒)。
+/// 始めの対戦相手(`ROSTER` の番号)。
+const BOT: usize = 1;
+/// 対戦相手が指すまで(秒)。
 const BOT_SECONDS: f32 = 0.7;
 /// 台本の1手の間隔(秒)。
 const SCRIPT_SECONDS: f32 = 0.5;
@@ -106,7 +109,7 @@ impl People {
 enum Press {
     Rule,
     People,
-    Strength,
+    Bot,
     Resign,
     Restart,
 }
@@ -194,7 +197,8 @@ struct App {
     script: Option<Vec<(usize, Command)>>,
     next: usize,
     people: People,
-    strategy: Strategy,
+    /// 対戦相手(`ROSTER` の番号)
+    bot: usize,
     rng: Rng,
     timer: f32,
     paused: bool,
@@ -214,7 +218,7 @@ impl App {
             script,
             next: 0,
             people,
-            strategy: Strategy::Guard,
+            bot: BOT,
             rng: Rng::new(seed),
             timer: 0.0,
             paused: false,
@@ -226,7 +230,7 @@ impl App {
         }
     }
 
-    /// 席と強さはそのままで、`rule` の始めの局面に戻す。
+    /// 席と相手はそのままで、`rule` の始めの局面に戻す。
     fn restart(&mut self, rule: Rule) {
         self.sim = ValueRuntime::from_state(Gomoku::default());
         self.next = 0;
@@ -281,12 +285,11 @@ impl App {
         if self.people.plays(game.turn) {
             return false;
         }
-        let moves = best(game, self.strategy);
-        if moves.is_empty() {
+        let mut npc: Npc<Style> = ROSTER[self.bot];
+        let Some(command) = ask::<Rules>(&mut npc, &mut self.rng, game, &game.turn) else {
             return false;
-        }
-        let at = self.rng.pick(&moves);
-        self.command(Command::Place { at });
+        };
+        self.command(command);
         true
     }
 
@@ -296,7 +299,7 @@ impl App {
             let fouls = fouls_label(self.sim.state().rule);
             list.push((format!("fouls: {fouls} (F)"), Press::Rule));
             list.push((format!("{} (S)", self.people.label()), Press::People));
-            list.push((format!("bot: {} (B)", self.strategy), Press::Strength));
+            list.push((format!("bot: {} (B)", ROSTER[self.bot].name), Press::Bot));
             if self.my_turn() {
                 list.push(("resign (G)".into(), Press::Resign));
             }
@@ -321,14 +324,10 @@ impl App {
                 Rule::Renju => Rule::Free,
             }),
             Press::People if self.script.is_none() => self.people = self.people.next(),
-            Press::Strength if self.script.is_none() => {
-                let all = Strategy::ALL;
-                let i = all.iter().position(|s| *s == self.strategy).unwrap_or(0);
-                self.strategy = all[(i + 1) % all.len()];
-            }
+            Press::Bot if self.script.is_none() => self.bot = (self.bot + 1) % ROSTER.len(),
             Press::Resign if self.my_turn() => self.command(Command::Resign),
             Press::Restart => self.restart(rule),
-            Press::Rule | Press::People | Press::Strength | Press::Resign => {}
+            Press::Rule | Press::People | Press::Bot | Press::Resign => {}
         }
     }
 
@@ -336,7 +335,7 @@ impl App {
         for (key, press) in [
             (KeyCode::F, Press::Rule),
             (KeyCode::S, Press::People),
-            (KeyCode::B, Press::Strength),
+            (KeyCode::B, Press::Bot),
             (KeyCode::G, Press::Resign),
             (KeyCode::R, Press::Restart),
         ] {

@@ -154,6 +154,7 @@ name = "game-boardgame-gomoku"
 version = "0.1.0"
 dependencies = [
  "omochabox",
+ "omochabox-bot",
  "omochabox-kit",
  "omochabox-runtime",
 ]
@@ -165,6 +166,7 @@ dependencies = [
  "game-boardgame-gomoku",
  "macroquad",
  "omochabox",
+ "omochabox-bot",
  "omochabox-runtime",
 ]
 
@@ -194,6 +196,7 @@ name = "game-boardgame-shogi"
 version = "0.1.0"
 dependencies = [
  "omochabox",
+ "omochabox-bot",
  "omochabox-kit",
  "omochabox-runtime",
 ]
@@ -205,6 +208,7 @@ dependencies = [
  "game-boardgame-shogi",
  "macroquad",
  "omochabox",
+ "omochabox-bot",
  "omochabox-runtime",
 ]
 

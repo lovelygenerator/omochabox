@@ -1,11 +1,12 @@
 //! ルールを1つずつ確かめる(ID は SPEC.md)。
 
-use game_boardgame_gomoku::bot::{best, Strategy};
+use game_boardgame_gomoku::bot::{Style, ROSTER};
 use game_boardgame_gomoku::gomoku::rules::{Command, Rules};
 use game_boardgame_gomoku::gomoku::{
     Board, End, Event, Foul, Gomoku, Ignore, Layout, Point, Reason, Rule, Side,
 };
-use omochabox::Arg;
+use omochabox::{Arg, Rng};
+use omochabox_bot::{ask, Npc};
 use omochabox_runtime::testing::{assert_round_trip, Driver};
 
 fn pt(s: &str) -> Point {
@@ -243,33 +244,56 @@ fn 交点と並びは書いて読み戻せる() {
     });
 }
 
-/// 仕様: 10 章(遊び手)
+/// 仕様: 10 章(対戦相手)
 #[test]
-fn 遊び手は置ける交点だけを返し_五を作り_五を止める() {
+fn 対戦相手は置ける交点だけを返し_間違えない段は五を作り_五を止める() {
+    let choose = |npc: &Npc<Style>, seed, state: &Gomoku| match ask(
+        &mut { *npc },
+        &mut Rng::new(seed),
+        state,
+        &state.turn,
+    ) {
+        Some(Command::Place { at }) => at,
+        other => panic!("{}: {other:?}", npc.name),
+    };
     for rule in Rule::ALL {
         // 黒の四は h8 だけで五になる
         let b = board("d8 e8 f8 g8 h3", "c8 d3 k10 l12");
-        for s in Strategy::ALL {
-            let d = driver(b.clone(), *rule, Side::Black);
-            let (moves, legal) = (best(d.state(), *s), d.state().legal_moves());
-            assert!(!moves.is_empty() && moves.iter().all(|m| legal.contains(m)));
-            if *s != Strategy::Random {
-                assert_eq!(moves, list("h8"), "{s} は五を作る");
+        for side in [Side::Black, Side::White] {
+            let d = driver(b.clone(), *rule, side);
+            let legal = d.state().legal_moves();
+            for npc in ROSTER {
+                for seed in 0..10 {
+                    let at = choose(npc, seed, d.state());
+                    assert!(legal.contains(&at), "{}: {at}", npc.name);
+                    if ["expert", "builder", "blocker"].contains(&npc.name) {
+                        assert_eq!(at, pt("h8"), "{} の {side}", npc.name);
+                    }
+                }
             }
-        }
-        let d = driver(b, *rule, Side::White);
-        for s in [Strategy::Guard, Strategy::Reader] {
-            assert_eq!(best(d.state(), s), list("h8"), "{s} は五を止める");
         }
     }
 }
 
 /// 仕様: 10 章(先読み)
 #[test]
-fn 先読みの遊び手は_両端の空いた四を作って勝つ() {
+fn 先読みの深い相手は_両端の空いた四を作って勝つ() {
     let b = board("f8 g8 h8", "a1 c3");
     let d = driver(b, Rule::Renju, Side::Black);
-    for at in best(d.state(), Strategy::Reader) {
+    for at in chosen(d.state()) {
         assert!(list("e8 i8").contains(&at), "{at}");
     }
+}
+
+/// `expert` がシードごとに選ぶ手。
+fn chosen(s: &Gomoku) -> Vec<Point> {
+    (0..10)
+        .filter_map(|seed| {
+            let mut bot = *ROSTER.iter().find(|n| n.name == "expert")?;
+            match ask(&mut bot, &mut Rng::new(seed), s, &s.turn)? {
+                Command::Place { at } => Some(at),
+                _ => None,
+            }
+        })
+        .collect()
 }

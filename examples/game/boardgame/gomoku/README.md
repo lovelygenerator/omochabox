@@ -11,7 +11,7 @@
 | 設定で変わるルール(勝ちの条件と置けない所)を、盤の純粋関数に設定を渡すだけで書く | `Rule`・`Board::winning`・`Board::is_legal` |
 | 三三の「達四にする1手が禁じ手なら数えない」を、同じ関数の入れ子で書く | `Board::foul`・`Board::is_three` |
 | 速い判定を、規則の文をそのまま総当たりにした遅い判定と比べて確かめる | `tests/fouls.rs` |
-| 読む手を絞り、応手が決まっている局面だけ先まで読む遊び手 | `src/bot.rs`、`tests/measure.rs` |
+| 読む手を絞り、応手が決まっている局面だけ先まで読む。強さと性格の違う対戦相手を表に並べる | `src/bot.rs`、`tests/measure.rs` |
 | 勝った並びの印を、ルールを変えずに出来事 `Event::Lined` から描く | `view/src/main.rs` |
 
 ## 読む順
@@ -33,6 +33,6 @@ cargo run -p game-boardgame-gomoku-view                                         
 cargo run -p game-boardgame-gomoku-view -- examples/game/boardgame/gomoku/scenarios/match.scn          # 台本を画面で再生
 ```
 
-画面の操作: 交点をクリックで置く(赤い × は黒の禁じ手)。F で禁じ手の有無(最初からになる)、S で人の席(黒・白・2人とも・眺める)、B で遊び手の強さ、G で投了、R で最初から。
+画面の操作: 交点をクリックで置く(赤い × は黒の禁じ手)。F で禁じ手の有無(最初からになる)、S で人の席(黒・白・2人とも・眺める)、B で対戦相手(強さと性格)、G で投了、R で最初から。
 
-![遊び手どうしの1局で、黒が5つ並べた gomoku の画面](../../../../docs/img/gomoku-play.png)
+![遊び手どうしの1局で、白が5つ並べた gomoku の画面](../../../../docs/img/gomoku-play.png)

@@ -1,10 +1,11 @@
 //! テストの共通部品: 不変条件(SPEC 11 章)とランダムな操作。
 #![allow(dead_code)]
 
-use game_boardgame_gomoku::bot::{best, Strategy};
+use game_boardgame_gomoku::bot::{Style, ROSTER};
 use game_boardgame_gomoku::gomoku::rules::Command;
 use game_boardgame_gomoku::gomoku::{Board, Event, Gomoku, Point, Reason, Rule, Side};
 use omochabox::Arg;
+use omochabox_bot::{ask, Npc};
 use omochabox_kit::Coord;
 use omochabox_runtime::testing::{Op, Rng};
 
@@ -24,14 +25,24 @@ pub fn random(rng: &mut Rng, s: &Gomoku) -> Command {
         20..=39 if !s.fouls().is_empty() => Command::Place {
             at: any(rng, &s.fouls()),
         },
-        40..=44 => pick(rng, s, Strategy::Builder).unwrap_or(Command::Resign),
+        40..=44 => {
+            // 並びを伸ばす手も混ぜる(決着まで進む局が増える)
+            let mut bot = npc("builder");
+            ask(
+                &mut bot,
+                &mut omochabox::Rng::new(rng.below(1000)),
+                s,
+                &s.turn,
+            )
+            .unwrap_or(Command::Resign)
+        }
         45..=189 => {
             let near = near(s);
             Command::Place {
                 at: any(rng, &near),
             }
         }
-        _ => pick(rng, s, Strategy::Random).unwrap_or(Command::Resign),
+        _ => any_legal(rng, s).unwrap_or(Command::Resign),
     }
 }
 
@@ -61,14 +72,20 @@ fn near(s: &Gomoku) -> Vec<Point> {
     }
 }
 
-/// 遊び手の手。同点はここで選ぶ。
-pub fn pick(rng: &mut Rng, s: &Gomoku, strategy: Strategy) -> Option<Command> {
-    let moves = best(s, strategy);
-    if moves.is_empty() {
-        return None;
-    }
-    let at = moves[rng.below(moves.len() as u64) as usize];
-    Some(Command::Place { at })
+/// 合法手のどれか。決着の後は `None`。
+pub fn any_legal(rng: &mut Rng, s: &Gomoku) -> Option<Command> {
+    let moves = s.legal_moves();
+    (!moves.is_empty()).then(|| Command::Place {
+        at: rng.pick(&moves),
+    })
+}
+
+/// 一覧の対戦相手を名前で引く。
+pub fn npc(name: &str) -> Npc<Style> {
+    *ROSTER
+        .iter()
+        .find(|n| n.name == name)
+        .unwrap_or_else(|| panic!("{name} は一覧にない"))
 }
 
 /// I-01〜I-06。

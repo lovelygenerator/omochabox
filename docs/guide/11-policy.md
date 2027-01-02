@@ -70,7 +70,7 @@ Fuzz::<Rules>::new().policy(Seats::new().bot(Side::Black, ROSTER[0]).bot(Side::W
 - 性格は、点数の重みで変えます。性格を変えると強さも変わるので、足したら総当たり表で測ります
 - 先読みが合わないゲームでは、`Bot` の `choose` に自分の考え方を書きます
 - 受理の検査(置けるか・買えるか)はルールと同じ公開関数を呼びます([14 章](14-design.md))
-- 見本: `examples/game/boardgame/reversi`・`boardgame/chess` の `src/bot.rs`。約束は[対戦相手のリファレンス](../reference/bot.md)
+- 見本: `examples/game/boardgame/reversi`・`boardgame/chess`・`boardgame/shogi`・`boardgame/gomoku` の `src/bot.rs`。約束は[対戦相手のリファレンス](../reference/bot.md)
 
 ## 11.2 先読みする遊び手と乱数の未来
 
