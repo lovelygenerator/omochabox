@@ -1,5 +1,6 @@
-//! ログのレコードを、整形ログ(text / brief)と jsonl にする。
+//! Turns log records into text logs (text / brief) and jsonl.
 
+use omochabox::__tr as tr;
 use std::fmt::Write as _;
 
 use omochabox::{AttrValue, Status};
@@ -7,12 +8,12 @@ use omochabox::{AttrValue, Status};
 use super::narrate::Narrate;
 use super::record::{Block, Record};
 
-/// 人が読む整形ログ。`repeat` で同じ行から続けて同じ中身が出た区間は、1回目だけ出して残りを
-/// 「… 同じ行が K 回」の1行に折りたたむ(2回以上続くとき)。
-/// 中身の数だけが回ごとに一定の幅で変わる区間(`e1` `e2` … の連番など)は、1回目と最後の回を出し、
-/// 間を「… 数だけが一定の幅で変わる行が K 回」の1行に折りたたむ(間が2回以上のとき)。
-/// 複数行の `repeat … end` は、1回分の行の組を単位にして同じように折りたたむ。
-/// どれも、折りたたんだ行は1回目(と最後の回)から復元できる。jsonl は折りたたまない。
+/// A formatted log for people. Where `repeat` produces the same output from the same line several times in a row, only
+/// the first is printed and the rest (two or more) are folded into one line, "… same line, K times".
+/// Where only the numbers change, by a constant amount each time (`e1`, `e2` and so on), the first and the last are
+/// printed and the ones between (two or more) are folded into "… line with steadily changing numbers, K times".
+/// A `repeat … end` block folds the same way, one round of its lines at a time.
+/// Either way, the folded lines can be restored from the first (and last) ones. jsonl is never folded.
 pub(super) fn text<N: Narrate>(records: &[Record], blocks: &[Block]) -> String {
     let log = Rounds { records, blocks };
     let mut out = String::new();
@@ -44,12 +45,12 @@ pub(super) fn text<N: Narrate>(records: &[Record], blocks: &[Block]) -> String {
             lines: log.lines_of(start, p),
         };
         if same && rounds >= 2 {
-            fold.write_note::<N>(&mut out, &log, "同じ", rounds);
+            fold.write_note::<N>(&mut out, &log, true, rounds);
             i += rounds * p;
         } else if !same && rounds >= 3 {
             // 最後の回は出して、どこまで変わったかを読めるようにする
             let hidden = rounds - 1;
-            fold.write_note::<N>(&mut out, &log, "数だけが一定の幅で変わる", hidden);
+            fold.write_note::<N>(&mut out, &log, false, hidden);
             log.write::<N>(&mut out, i + hidden * p, p);
             i += rounds * p;
         }
@@ -57,14 +58,14 @@ pub(super) fn text<N: Narrate>(records: &[Record], blocks: &[Block]) -> String {
     out
 }
 
-/// 整形ログの行の組(`Block`)と、その中身のレコード。
+/// Groups of lines (`Block`) of a text log, and the records in them.
 struct Rounds<'r> {
     records: &'r [Record],
     blocks: &'r [Block],
 }
 
 impl Rounds<'_> {
-    /// 組(blocks[from..from + p])の中身
+    /// The contents of a group (blocks[from..from + p])
     fn signature(&self, from: usize, p: usize) -> Vec<String> {
         self.blocks[from..from + p]
             .iter()
@@ -72,19 +73,19 @@ impl Rounds<'_> {
             .collect()
     }
 
-    /// 組の行番号
+    /// The line numbers of a group
     fn lines_of(&self, from: usize, p: usize) -> Vec<usize> {
         self.blocks[from..from + p].iter().map(|b| b.line).collect()
     }
 
-    /// 組を整形ログに書く
+    /// Writes a group to the text log
     fn write<N: Narrate>(&self, out: &mut String, from: usize, p: usize) {
         for b in &self.blocks[from..from + p] {
             write_records::<N>(out, &self.records[b.range.clone()]);
         }
     }
 
-    /// 組の最初のステップ数
+    /// The first step count of a group
     fn tick_of(&self, from: usize, p: usize) -> Option<u64> {
         self.blocks[from..from + p]
             .iter()
@@ -92,8 +93,9 @@ impl Rounds<'_> {
             .find_map(Record::tick)
     }
 
-    /// `start` の組(a 回目)の後に、同じ行の組が何回続けて畳めるかと、中身がどれも同じか。
-    /// 数だけが回ごとに一定の幅で変わる区間も畳める(増え方は2回目で決まる)。
+    /// After the group at `start` (the a-th iteration), how many following groups of the same lines can be folded, and
+    /// whether their contents are all the same. Groups where only the numbers change by a constant amount can also be
+    /// folded (the second iteration decides the amount).
     fn repeated(&self, start: usize, p: usize, a: u64, total: u64) -> (usize, bool) {
         let lines = self.lines_of(start, p);
         let (mask, base) = split_numbers(&self.signature(start, p));
@@ -135,48 +137,61 @@ impl Rounds<'_> {
     }
 }
 
-/// 畳む区間(1回目の組の次の組 `from` から)。
+/// A range to fold (from `from`, the group after the first one).
 struct Fold {
     from: usize,
-    /// 1回分の組の行数
+    /// The number of lines in one group
     p: usize,
-    /// 1回目が何回目か
+    /// Which iteration the first one is
     first: u64,
     total: u64,
-    /// 組の行番号
+    /// The line numbers of a group
     lines: Vec<usize>,
 }
 
 impl Fold {
-    /// 「… {kind}行が K 回(行L a〜b/total、ステップ t1〜t2)」の1行を書く。
-    fn write_note<N: Narrate>(&self, out: &mut String, log: &Rounds<'_>, kind: &str, count: usize) {
+    /// Writes one line: "… same line, K times (line L, a-b of total, t t1-t2)". `same` is false if the numbers change.
+    fn write_note<N: Narrate>(&self, out: &mut String, log: &Rounds<'_>, same: bool, count: usize) {
         let (p, lines) = (self.p, &self.lines);
-        // 行の表記: 1行なら「行L」、組なら「行L1〜L2」
-        let (place, unit) = if p == 1 {
-            (format!("行{}", lines[0]), "行".to_string())
+        // 行の表記: 1行なら「line L」、組なら「lines L1-L2」
+        let place = if p == 1 {
+            tr!("line {}", "行{}", lines[0])
         } else {
-            (
-                format!("行{}〜{}", lines[0], lines[p - 1]),
-                format!("{p}行の組"),
-            )
+            tr!("lines {}-{}", "行{}〜{}", lines[0], lines[p - 1])
+        };
+        let what = match (same, p) {
+            (true, 1) => tr!("same line", "同じ行"),
+            (true, _) => tr!("same {p} lines", "同じ{p}行の組"),
+            (false, 1) => tr!(
+                "line with steadily changing numbers",
+                "数だけが一定の幅で変わる行"
+            ),
+            (false, _) => tr!(
+                "{p} lines with steadily changing numbers",
+                "数だけが一定の幅で変わる{p}行の組"
+            ),
         };
         let last = self.from + (count - 1) * p;
         let ticks = match (log.tick_of(self.from, p), log.tick_of(last, p)) {
-            (Some(t1), Some(t2)) if t1 != t2 => format!("、{} {t1}〜{t2}", N::STEP),
+            (Some(t1), Some(t2)) if t1 != t2 => tr!(", {} {t1}-{t2}", "、{} {t1}〜{t2}", N::STEP),
             _ => String::new(),
         };
         let _ = writeln!(
             out,
-            "         … {kind}{unit}が {count} 回({place} {}〜{}/{}{ticks})",
-            self.first + 1,
-            self.first + count as u64,
-            self.total,
+            "         … {}",
+            tr!(
+                "{what}, {count} times ({place}, {}-{} of {}{ticks})",
+                "{what}が {count} 回({place} {}〜{}/{}{ticks})",
+                self.first + 1,
+                self.first + count as u64,
+                self.total,
+            )
         );
     }
 }
 
-/// 中身の文字列の並びを、数字の並び(10進の数)を `#` に置き換えた形と、その数の列に分ける。
-/// 大きすぎて読めない数は文字のまま残す。
+/// Splits lines of text into their shape, with runs of digits (decimal numbers) replaced by `#`, and the list of
+/// those numbers. Numbers too large to read stay as text.
 fn split_numbers(lines: &[String]) -> (Vec<String>, Vec<i128>) {
     let mut numbers = Vec::new();
     let masks = lines
@@ -222,8 +237,8 @@ fn write_records<N: Narrate>(out: &mut String, records: &[Record]) {
                 iteration,
             } => {
                 let place = match iteration {
-                    Some((i, n)) => format!("行{line} {i}/{n}"),
-                    None => format!("行{line}"),
+                    Some((i, n)) => tr!("line {line}, {i}/{n}", "行{line} {i}/{n}"),
+                    None => tr!("line {line}", "行{line}"),
                 };
                 writeln!(out, "[{}{:>4}] > {text}  ({place})", N::STEP, at.shown())
             }
@@ -233,11 +248,12 @@ fn write_records<N: Narrate>(out: &mut String, records: &[Record]) {
             Record::Finished { status, .. } => {
                 let detail = finished_detail(status);
                 let result = status.result().unwrap_or("");
-                if detail.is_empty() {
-                    writeln!(out, "         ■ 終了: {result}")
+                let text = if detail.is_empty() {
+                    tr!("finished: {result}", "終了: {result}")
                 } else {
-                    writeln!(out, "         ■ 終了: {result}({detail})")
-                }
+                    tr!("finished: {result} ({detail})", "終了: {result}({detail})")
+                };
+                writeln!(out, "         ■ {text}")
             }
         };
     }
@@ -335,7 +351,8 @@ pub(super) fn jsonl(records: &[Record]) -> String {
     out
 }
 
-/// 決着の属性と順位を1行の補足にする(`turns=97 by=goblin 順位 p1>p4>p2=p3`)。どちらもなければ空。
+/// Puts the attributes and ranking of an ending on one line (`turns=97 by=goblin rank p1>p4>p2=p3`). Empty if there
+/// are none.
 pub(super) fn finished_detail(status: &Status) -> String {
     let mut parts: Vec<String> = status
         .attributes()
@@ -344,7 +361,7 @@ pub(super) fn finished_detail(status: &Status) -> String {
         .collect();
     if !status.ranking().is_empty() {
         let ranks: Vec<String> = status.ranking().iter().map(|g| g.join("=")).collect();
-        parts.push(format!("順位 {}", ranks.join(">")));
+        parts.push(tr!("rank {}", "順位 {}", ranks.join(">")));
     }
     parts.join(" ")
 }

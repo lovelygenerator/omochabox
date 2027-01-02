@@ -1,0 +1,33 @@
+[手   0] > move e2e4  (line 2)
+         ・1. e4  白のポーン e2→e4
+[手   1] > move a7a6  (line 3)
+         ・1... a6  黒のポーン a7→a6
+[手   2] > move e4e5  (line 4)
+         ・2. e5  白のポーン e4→e5
+[手   3] > move d7d5  (line 5)
+         ・2... d5  黒のポーン d7→d5
+[手   4] > move e5d6  (line 6)
+         ・3. exd6  白のポーン e5→d6
+         ・d5 の黒のポーンを取った(アンパッサン)
+[手   5] > show  (line 7)
+         → 3 手目・黒の番・合法手 28
+         →   a b c d e f g h
+         → 8 r n b q k b n r
+         → 7 . p p . p p p p
+         → 6 p . . P . . . .
+         → 5 . . . . . . . .
+         → 4 . . . . . . . .
+         → 3 . . . . . . . .
+         → 2 P P P P . P P P
+         → 1 R N B Q K B N R
+         → FEN rnbqkbnr/1pp1pppp/p2P4/8/8/8/PPPP1PPP/RNBQKBNR b KQkq - 0 3
+[手   5] > setup "4k3/3p4/8/4P3/8/8/8/4K3 b - - 0 1"  (line 9)
+         ・局面を仕込んだ(黒の番)
+[手   1] > move d7d5  (line 10)
+         ・1... d5  黒のポーン d7→d5
+[手   2] > move e1e2  (line 11)
+         ・2. Ke2  白のキング e1→e2
+[手   3] > move e8e7  (line 12)
+         ・2... Ke7  黒のキング e8→e7
+[手   4] > move e5d6  (line 13)
+         ・(無視: その駒はそこへ動けない)

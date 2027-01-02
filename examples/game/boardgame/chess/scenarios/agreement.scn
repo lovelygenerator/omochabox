@@ -1,0 +1,9 @@
+# 引き分けの提案(SPEC R-030・R-031)
+move e2e4
+offer_draw
+offer_draw      # もう出ている
+move e7e5
+move g1f3       # 応じずに指した
+offer_draw
+move b8c6
+accept_draw

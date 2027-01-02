@@ -19,9 +19,13 @@ fn edit(rules: &str, from: &str, to: &str) -> String {
 #[test]
 fn ひな形は付いている台本で決着する() {
     for (rules, source, last) in [
-        (EMPTY, include_str!("../../new/empty.scn"), "■ 終了: clear"),
-        (BOMB, include_str!("../../new/bomb.scn"), "■ 終了: boom"),
-        (DICE, include_str!("../../new/dice.scn"), "■ 終了: win"),
+        (
+            EMPTY,
+            include_str!("../../new/empty.scn"),
+            "■ finished: clear",
+        ),
+        (BOMB, include_str!("../../new/bomb.scn"), "■ finished: boom"),
+        (DICE, include_str!("../../new/dice.scn"), "■ finished: win"),
     ] {
         let log = log(rules, source).unwrap();
         assert!(log.contains(last), "{log}");
@@ -92,10 +96,10 @@ fn 宣言は_state_だけでもよく_値は複数の行に書ける() {
 #[test]
 fn 台本の誤りは行と理由が返る() {
     for (source, reason) in [
-        ("play", "play の引数は1個ですが、0個渡されました"),
+        ("play", "`play` takes 1 argument(s), but 0 given"),
         ("play jump", "roll・hold のどれかを書いてください"),
         ("start x", "整数を書いてください"),
-        ("fly", "コマンド「fly」は不明です"),
+        ("fly", "unknown command `fly`"),
         ("#!as p1", "役割"),
         ("step until finished max 3", "3"),
     ] {
@@ -204,4 +208,51 @@ fn 実行時の誤りは理由と行が返る() {
         );
         assert!(e.contains(reason), "{e}");
     }
+}
+
+/// 英語のページでは、誤りの文とひな形が英語になる(見本の文言は変わらない)。
+#[test]
+fn 英語のページでは誤りもひな形も英語になる() {
+    playground_rules::set_english(1);
+    let japanese = |s: &str| s.chars().any(|c| ('ぁ'..='龠').contains(&c) && c != '・');
+    for (rules, source) in [
+        (
+            include_str!("../../new/empty.en.rule.yomi"),
+            include_str!("../../new/empty.en.scn"),
+        ),
+        (
+            include_str!("../../new/bomb.en.rule.yomi"),
+            include_str!("../../new/bomb.en.scn"),
+        ),
+        (
+            include_str!("../../new/dice.en.rule.yomi"),
+            include_str!("../../new/dice.en.scn"),
+        ),
+    ] {
+        let log = log(rules, source).unwrap();
+        assert!(log.contains("■ finished: ") && !japanese(&log), "{log}");
+    }
+    for (from, to, expected) in [
+        (
+            "emit Lit(fuse)",
+            "if true { emit Lit(fuse) }",
+            "Rules:19:15: error: write emit at the start of a line",
+        ),
+        (
+            "step burn",
+            "step",
+            "Rules:22:1: error: write it as `step name {`",
+        ),
+        ("emit Lit(fuse)", "emit Litt(fuse)", "Rules:19:15: error: "),
+        (
+            "emit Lit(fuse)",
+            "emit Lit(fuse / 0)",
+            "the rules stopped in command light (after 0 steps): ",
+        ),
+    ] {
+        let e = log(&edit(BOMB, from, to), "light 1").unwrap_err();
+        assert!(e.starts_with(expected) && !japanese(&e), "{to}: {e}");
+    }
+    let e = log(DICE, "play jump").unwrap_err();
+    assert!(e.contains("write one of roll, hold"), "{e}");
 }

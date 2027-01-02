@@ -1,21 +1,21 @@
-[t   0] > start 1  (行3)
+[t   0] > start 1  (line 3)
          ・開始: シード 1
-[t   0] > steer p1 up  (行4)
-[t   0] > steer p2 down  (行5)
-[t  12] > steer p1 right  (行7)
-[t  12] > steer p2 left  (行8)
-[t  12] > dash p1  (行9)
+[t   0] > steer p1 up  (line 4)
+[t   0] > steer p2 down  (line 5)
+[t  12] > steer p1 right  (line 7)
+[t  12] > steer p2 left  (line 8)
+[t  12] > dash p1  (line 9)
          ・p1 がダッシュ
-[t  12] > dash p2  (行10)
+[t  12] > dash p2  (line 10)
          ・p2 がダッシュ
-[t  30] > steer p1 down  (行12)
-[t  30] > steer p2 up  (行13)
-[t  45] > steer p1 right  (行15)
-[t  45] > steer p2 left  (行16)
+[t  30] > steer p1 down  (line 12)
+[t  30] > steer p2 up  (line 13)
+[t  45] > steer p1 right  (line 15)
+[t  45] > steer p2 left  (line 16)
 [t 600]
          ・時間切れ: p1 21 マス / p2 21 マス
-         ■ 終了: draw(p1=21 p2=21 順位 p1=p2)
-[t 600] > show  (行18)
+         ■ finished: draw (p1=21 p2=21 rank p1=p2)
+[t 600] > show  (line 18)
          → 決着 t600 / p1 21 マス・p2 21 マス / p1 (15,4)右 / p2 (0,7)左
          →   11|................|
          →   10|...............#|

@@ -1,0 +1,5 @@
+# 残り1手の仕込みの盤から、同じ数で終わる(SPEC R-012・R-090)
+setup .WWWWWWB/BBBBBBBB/BBBBBBBB/BBBBBBBB/WWWWWWWW/WWWWWWWW/WWWWWWWW/WWWWWWWW black
+show
+place a1
+show

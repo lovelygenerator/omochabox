@@ -1,0 +1,59 @@
+// Dice. Rolling adds the number to your hand, and holding turns the hand into score.
+// Rolling a 1 empties the hand. 20 points win.
+use std::rand
+
+enum Move { Roll, Hold }
+
+const GOAL: int = 20
+
+state {
+    hand: int = 0
+    score: int = 0
+    turns: int = 0
+    rng: rand::Rng = rand::Rng::new(1)
+}
+
+event {
+    Rolled(eye: int, hand: int) "rolled ${eye} (hand ${hand})"
+    Lost                        "rolled 1, and the hand is empty again"
+    Held(score: int)            "held (score ${score})"
+    NothingToHold               "the hand is empty"
+}
+
+command start(seed: int) {
+    s.rng = rand::Rng::new(seed)
+}
+
+command play(how: Move) {
+    s.turns += 1
+    match how {
+        Move::Roll => {
+            let eye = s.rng.between(1, 6)
+            if eye == 1 {
+                s.hand = 0
+                emit Lost
+            } else {
+                s.hand += eye
+                emit Rolled(eye, s.hand)
+            }
+        }
+        Move::Hold => {
+            require s.hand > 0 else NothingToHold
+            s.score += s.hand
+            s.hand = 0
+            emit Held(s.score)
+        }
+    }
+}
+
+finish "win" if s.score >= GOAL
+
+show {
+    "turn ${s.turns}  hand ${s.hand}"
+    line "score [${bar(s.score)}] ${s.score} / ${GOAL}"
+}
+
+fn bar(score: int) -> str {
+    let n = score.min(GOAL)
+    "${"#".repeat(n)}${".".repeat(GOAL - n)}"
+}

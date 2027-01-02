@@ -111,6 +111,27 @@ dependencies = [
 ]
 
 [[package]]
+name = "game-boardgame-chess"
+version = "0.1.0"
+dependencies = [
+ "omochabox",
+ "omochabox-bot",
+ "omochabox-kit",
+ "omochabox-runtime",
+]
+
+[[package]]
+name = "game-boardgame-chess-view"
+version = "0.1.0"
+dependencies = [
+ "game-boardgame-chess",
+ "macroquad",
+ "omochabox",
+ "omochabox-bot",
+ "omochabox-runtime",
+]
+
+[[package]]
 name = "game-boardgame-frontier"
 version = "0.1.0"
 dependencies = [
@@ -123,6 +144,65 @@ name = "game-boardgame-frontier-view"
 version = "0.1.0"
 dependencies = [
  "game-boardgame-frontier",
+ "macroquad",
+ "omochabox",
+ "omochabox-runtime",
+]
+
+[[package]]
+name = "game-boardgame-gomoku"
+version = "0.1.0"
+dependencies = [
+ "omochabox",
+ "omochabox-kit",
+ "omochabox-runtime",
+]
+
+[[package]]
+name = "game-boardgame-gomoku-view"
+version = "0.1.0"
+dependencies = [
+ "game-boardgame-gomoku",
+ "macroquad",
+ "omochabox",
+ "omochabox-runtime",
+]
+
+[[package]]
+name = "game-boardgame-reversi"
+version = "0.1.0"
+dependencies = [
+ "omochabox",
+ "omochabox-bot",
+ "omochabox-kit",
+ "omochabox-runtime",
+]
+
+[[package]]
+name = "game-boardgame-reversi-view"
+version = "0.1.0"
+dependencies = [
+ "game-boardgame-reversi",
+ "macroquad",
+ "omochabox",
+ "omochabox-bot",
+ "omochabox-runtime",
+]
+
+[[package]]
+name = "game-boardgame-shogi"
+version = "0.1.0"
+dependencies = [
+ "omochabox",
+ "omochabox-kit",
+ "omochabox-runtime",
+]
+
+[[package]]
+name = "game-boardgame-shogi-view"
+version = "0.1.0"
+dependencies = [
+ "game-boardgame-shogi",
  "macroquad",
  "omochabox",
  "omochabox-runtime",
@@ -313,6 +393,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "omochabox-bot"
+version = "0.1.0"
+dependencies = [
+ "omochabox",
+]
+
+[[package]]
 name = "omochabox-cli"
 version = "0.1.0"
 
@@ -337,6 +424,7 @@ name = "omochabox-runtime"
 version = "0.1.0"
 dependencies = [
  "omochabox",
+ "omochabox-bot",
 ]
 
 [[package]]

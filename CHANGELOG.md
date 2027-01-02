@@ -4,6 +4,19 @@
 バージョンは [セマンティックバージョニング](https://semver.org/lang/ja/) に従う。
 0.x の間は、破壊的変更(最低サポートの Rust の引き上げを含む)で minor を上げる。
 
+## [未リリース]
+
+### 追加
+- 対戦相手のクレート `omochabox-bot`: 画面とテストの両方から呼べる共通の形 `Bot` / `Sight` / `ask`、2人・完全情報のゲームの先読み `search`(`Position` / `Look`)、強さ `Skill`(読む深さ・間違える割合・選ぶ幅)、対戦相手 `Npc`(名前・強さ・性格)
+- `testing::Seats::bot`: 対戦相手をテスト・計測の席に着ける
+
+### 変更
+- rustdoc・コンパイルエラーを英語にした。実行時のエラー・CLI の使い方・テスト補助の文は既定を英語にし、環境変数 `OMOCHABOX_LANG=ja` でこれまでの日本語にできる(プログラムからは `omochabox::Lang`)。ゲームの文言(`Narrate`)は、これまでどおり書いた言葉で出る
+- **text と brief のログの枠の既定を英語にした**(`(行3)` → `(line 3)`、`■ 終了: clear(stars=2)` → `■ finished: clear (stars=2)`、`順位` → `rank`、折りたたみの行など)。`OMOCHABOX_LANG=ja` なら日本語の枠で出る。`testing::assert_snapshots` は環境変数によらず英語の枠で比べるので、期待ログを使っているときは、差が枠だけなのを確かめてから `BLESS=1` で作り直す。JSON Lines の形は変わらない
+- `omochabox_cli::Kind::label` が、既定では英語(`scaffold` / `part` / `feature`)を返す。カタログの中身(ルールの文・用語)と生成するファイルは日本語のまま
+- README を英語にし、日本語版を `README.ja.md` に分けた(リポジトリと5クレート)
+- playground を日本語と英語で切り替えられるようにした
+
 ## [0.1.0] - 2027-01-01
 
 初めての公開。5つのクレート(`omochabox` / `omochabox-macros` / `omochabox-runtime` / `omochabox-kit` / `omochabox-cli`)を同じ版で出す。

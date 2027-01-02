@@ -1,10 +1,11 @@
-//! 状態・差分などの値を、1行の文字列(台本・通信と同じ書式)に書き出して読み戻す仕組み。
+//! Writes values such as states and diffs as one line of text (the format scripts and networking use) and reads
+//! them back.
 //!
-//! 外部の直列化ライブラリ(serde など)に依存せず、`quote_arg` / `split_line` と同じ
-//! 「空白区切りの語。空白などを含む語は `"…"` で囲む」書式を使う。
-//! 書式は版をまたいでも変えない(通信・保存で交換するため)。
+//! It does not depend on an external serialization library such as serde. The format is the one of
+//! `quote_arg` / `split_line`: words separated by spaces, where a word that contains spaces and the like is
+//! wrapped in `"…"`. The format does not change between versions, because it is exchanged over networks and saves.
 //!
-//! 利用者は状態の型に [`Wire`] を実装する(`encode` と `decode` を、同じ順に語を書く/読むだけ)。
+//! Implement [`Wire`] for your state type: `encode` and `decode` just write and read words in the same order.
 //!
 //! ```
 //! use omochabox::wire::{Reader, Wire, WireError, Writer};
@@ -28,24 +29,25 @@
 //! ```
 
 use crate::rule::{push_quoted, SplitLineError, Words};
+use crate::{__pick as pick, __tr as tr};
 use std::collections::{BTreeMap, BTreeSet};
 use std::fmt::{self, Write as _};
 
-/// 書き出し・読み戻しに失敗した。
+/// Writing or reading back failed.
 #[derive(Clone, PartialEq, Eq, Debug)]
 #[non_exhaustive]
 pub enum WireError {
-    /// 行を語に区切れなかった(引用符の誤りなど)
+    /// The line could not be split into words (for example, a quoting mistake)
     BadLine(SplitLineError),
-    /// 語が足りない(途中で終わった)
+    /// There are too few words (the line ended early)
     UnexpectedEnd,
-    /// 読み終わったのに語が余っている
+    /// Words are left over after reading
     TrailingWords(usize),
-    /// 語を値として読めなかった
+    /// A word could not be read as a value
     BadWord {
-        /// 読もうとした型の説明
+        /// What was being read
         what: &'static str,
-        /// 読めなかった語
+        /// The word that could not be read
         word: String,
     },
 }
@@ -53,59 +55,88 @@ pub enum WireError {
 impl fmt::Display for WireError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
-            WireError::BadLine(e) => write!(f, "行を読めません: {e}"),
-            WireError::UnexpectedEnd => write!(f, "語が足りません"),
-            WireError::TrailingWords(n) => write!(f, "語が{n}個余っています"),
-            WireError::BadWord { what, word } => write!(f, "{what}として読めません: 「{word}」"),
+            WireError::BadLine(e) => write!(
+                f,
+                "{}",
+                tr!("cannot read the line: {e}", "行を読めません: {e}")
+            ),
+            WireError::UnexpectedEnd => write!(
+                f,
+                "{}",
+                tr!(
+                    "unexpected end of line: a word is missing",
+                    "語が足りません"
+                )
+            ),
+            WireError::TrailingWords(n) => write!(
+                f,
+                "{}",
+                tr!(
+                    "{n} extra word(s) at the end of the line",
+                    "語が{n}個余っています"
+                )
+            ),
+            WireError::BadWord { what, word } => write!(
+                f,
+                "{}",
+                tr!(
+                    "cannot read `{word}` as {what}",
+                    "{what}として読めません: 「{word}」"
+                )
+            ),
         }
     }
 }
 
 impl std::error::Error for WireError {}
 
-/// 語を並べて1行にする書き手。
+/// A writer that joins words into one line.
 #[derive(Default, Debug)]
 pub struct Writer {
     line: String,
 }
 
 impl Writer {
-    /// 空の書き手を作る
+    /// Creates an empty writer
     pub fn new() -> Self {
         Self::default()
     }
 
-    /// 空白を含まない語をそのまま足す(数値・列挙子の名前など)
+    /// Adds a word without spaces as is (numbers, variant names and so on)
     pub fn word(&mut self, word: impl fmt::Display) {
         self.separate();
         let start = self.line.len();
-        write!(self.line, "{word}").expect("String への書き込みは失敗しない");
+        write!(self.line, "{word}").expect("writing to a String does not fail");
         debug_assert!(
             self.line.len() > start && !self.line[start..].contains(char::is_whitespace),
-            "word は空白を含まない語だけ。文字列は text を使う"
+            "{}",
+            tr!(
+                "word only takes words without spaces; use text for strings",
+                "word は空白を含まない語だけ。文字列は text を使う"
+            )
         );
     }
 
-    /// 任意の文字列を足す(必要なら引用符で囲む)
+    /// Adds any string, quoting it when needed
     pub fn text(&mut self, text: &str) {
         self.separate();
         push_quoted(&mut self.line, text);
     }
 
-    /// 2つ目からの語の前に空白を置く
+    /// Puts a space before the second and later words
     fn separate(&mut self) {
         if !self.line.is_empty() {
             self.line.push(' ');
         }
     }
 
-    /// 1行にまとめる
+    /// Returns the finished line
     pub fn finish(self) -> String {
         self.line
     }
 }
 
-/// 1行を語に区切って、先頭から順に読む読み手。
+/// A reader that splits one line into words and reads them from the start.
 #[derive(Debug)]
 pub struct Reader {
     words: Words,
@@ -113,11 +144,11 @@ pub struct Reader {
 }
 
 impl Reader {
-    /// 1行から作る
+    /// Creates a reader from one line
     ///
     /// # Errors
     ///
-    /// 行を語に区切れないとき(`BadLine`)。
+    /// If the line cannot be split into words (`BadLine`).
     pub fn new(line: &str) -> Result<Self, WireError> {
         Ok(Self {
             words: Words::split(line).map_err(WireError::BadLine)?,
@@ -125,22 +156,22 @@ impl Reader {
         })
     }
 
-    /// 次の語を取る
+    /// Takes the next word
     ///
     /// # Errors
     ///
-    /// 語が残っていないとき(`UnexpectedEnd`)。
+    /// If no word is left (`UnexpectedEnd`).
     pub fn word(&mut self) -> Result<&str, WireError> {
         let word = self.words.get(self.pos).ok_or(WireError::UnexpectedEnd)?;
         self.pos += 1;
         Ok(word)
     }
 
-    /// 次の語を `FromStr` で読む
+    /// Reads the next word with `FromStr`
     ///
     /// # Errors
     ///
-    /// 語が残っていない(`UnexpectedEnd`)か、`T` として読めない(`BadWord`)とき。
+    /// If no word is left (`UnexpectedEnd`), or the word cannot be read as `T` (`BadWord`).
     pub fn parse<T: std::str::FromStr>(&mut self, what: &'static str) -> Result<T, WireError> {
         let word = self.word()?;
         word.parse().map_err(|_| WireError::BadWord {
@@ -149,20 +180,20 @@ impl Reader {
         })
     }
 
-    /// 次の語を文字列として取る(`Writer::text` の逆)
+    /// Takes the next word as a string (the inverse of `Writer::text`)
     ///
     /// # Errors
     ///
-    /// 語が残っていないとき(`UnexpectedEnd`)。
+    /// If no word is left (`UnexpectedEnd`).
     pub fn text(&mut self) -> Result<String, WireError> {
         self.word().map(str::to_string)
     }
 
-    /// 語が余っていないことを確かめる
+    /// Checks that no words are left
     ///
     /// # Errors
     ///
-    /// 語が余っているとき(`TrailingWords`)。
+    /// If words are left over (`TrailingWords`).
     pub fn end(&self) -> Result<(), WireError> {
         match self.words.len() - self.pos {
             0 => Ok(()),
@@ -171,32 +202,32 @@ impl Reader {
     }
 }
 
-/// 1行の文字列に書き出して、読み戻せる値。
+/// A value that can be written as one line of text and read back.
 ///
-/// 約束: `decode` は `encode` が書いた語を同じ順に読み、`decode(encode(x)) == x` になること。
-/// 書式は版をまたいで変えない(通信・保存で交換する)。
+/// The contract: `decode` reads the words `encode` wrote, in the same order, and `decode(encode(x)) == x`.
+/// The format must not change between versions, because it is exchanged over networks and saves.
 pub trait Wire: Sized {
-    /// 語を書く
+    /// Writes the words
     fn encode(&self, w: &mut Writer);
-    /// 語を読む
+    /// Reads the words
     ///
     /// # Errors
     ///
-    /// 語が足りない・読めないときは [`Reader`] のエラーを返す。
+    /// Returns the error of [`Reader`] when a word is missing or cannot be read.
     fn decode(r: &mut Reader) -> Result<Self, WireError>;
 
-    /// 1行の文字列にする
+    /// Converts the value to one line of text
     fn to_line(&self) -> String {
         let mut w = Writer::new();
         self.encode(&mut w);
         w.finish()
     }
 
-    /// 1行の文字列から読み戻す(余った語はエラー)
+    /// Reads the value back from one line of text. Leftover words are an error
     ///
     /// # Errors
     ///
-    /// 行を語に区切れない・語が足りない・読めない・余っているとき(`WireError` の各場合)。
+    /// If the line cannot be split, or a word is missing, unreadable or left over (see the cases of `WireError`).
     fn from_line(line: &str) -> Result<Self, WireError> {
         let mut r = Reader::new(line)?;
         let value = Self::decode(&mut r)?;
@@ -267,7 +298,7 @@ impl<T: Wire> Wire for Vec<T> {
         }
     }
     fn decode(r: &mut Reader) -> Result<Self, WireError> {
-        let len: usize = r.parse("要素数")?;
+        let len: usize = r.parse(pick!("an element count", "要素数"))?;
         // 壊れた入力で巨大な確保をしないよう、容量は先取りしない
         let mut out = Vec::new();
         for _ in 0..len {
@@ -278,7 +309,7 @@ impl<T: Wire> Wire for Vec<T> {
 }
 
 impl<K: Wire + Ord, V: Wire> Wire for BTreeMap<K, V> {
-    /// 要素数のあと、キーの昇順に `キー 値` を並べる
+    /// Writes the number of entries, then `key value` in ascending key order
     fn encode(&self, w: &mut Writer) {
         w.word(self.len());
         for (k, v) in self {
@@ -287,7 +318,7 @@ impl<K: Wire + Ord, V: Wire> Wire for BTreeMap<K, V> {
         }
     }
     fn decode(r: &mut Reader) -> Result<Self, WireError> {
-        let len: usize = r.parse("要素数")?;
+        let len: usize = r.parse(pick!("an element count", "要素数"))?;
         let mut out = BTreeMap::new();
         for _ in 0..len {
             let k = K::decode(r)?;
@@ -299,7 +330,7 @@ impl<K: Wire + Ord, V: Wire> Wire for BTreeMap<K, V> {
 }
 
 impl<T: Wire + Ord> Wire for BTreeSet<T> {
-    /// 要素数のあと、昇順に要素を並べる
+    /// Writes the number of elements, then the elements in ascending order
     fn encode(&self, w: &mut Writer) {
         w.word(self.len());
         for v in self {
@@ -307,7 +338,7 @@ impl<T: Wire + Ord> Wire for BTreeSet<T> {
         }
     }
     fn decode(r: &mut Reader) -> Result<Self, WireError> {
-        let len: usize = r.parse("要素数")?;
+        let len: usize = r.parse(pick!("an element count", "要素数"))?;
         let mut out = BTreeSet::new();
         for _ in 0..len {
             out.insert(T::decode(r)?);
@@ -317,7 +348,7 @@ impl<T: Wire + Ord> Wire for BTreeSet<T> {
 }
 
 impl<T: Wire, const N: usize> Wire for [T; N] {
-    /// 長さは型で決まるので書かず、要素だけを並べる
+    /// The length is fixed by the type, so only the elements are written
     fn encode(&self, w: &mut Writer) {
         for v in self {
             v.encode(w);
@@ -346,15 +377,16 @@ impl<A: Wire, B: Wire> Wire for (A, B) {
     }
 }
 
-/// 古い状態と新しい状態の差分を求め、古い状態に当てて新しい状態にできる型。
+/// A type that can compute the difference between an old and a new state, and apply it to the old one to get
+/// the new one.
 ///
-/// 約束: `old.apply(&Diff::diff(&old, &new))` のあと `old == new` になること。
-/// 差分が空(変わっていない)なら `diff` は `None` を返す。
+/// The contract: after `old.apply(&Diff::diff(&old, &new))`, `old == new`.
+/// When nothing changed, `diff` returns `None`.
 pub trait Diff: Sized {
-    /// 差分の型
+    /// The type of a difference
     type Delta: Clone + fmt::Debug;
-    /// `old` から `new` への差分。変わっていなければ `None`
+    /// The difference from `old` to `new`, or `None` if nothing changed
     fn diff(old: &Self, new: &Self) -> Option<Self::Delta>;
-    /// 差分を当てて状態を進める
+    /// Advances the state by applying a difference
     fn apply(&mut self, delta: &Self::Delta);
 }

@@ -1,17 +1,22 @@
 # omochabox-kit
 
-[`omochabox`](https://crates.io/crates/omochabox) のルールで使い回す部品のクレートです。状態を持たない関数と小さな値型だけで、イベントは出しません。依存はコアだけです。
+English | [日本語](https://github.com/lovelygenerator/omochabox/blob/main/omochabox-kit/README.ja.md)
 
-- `Grid<T, W, H>` / `DynGrid<T>`: 盤の格子(大きさを型で決める/値で持つ)。升の位置はゲームの型に `Coord` を実装して使い、隣り方は `Four` / `Eight` などの型で選ぶ。並びは読む順
-- `streams::split::<N>(seed)`: 用途ごとに重ならない乱数の流れを N 本
-- `Agenda<T, K>`: 何手目に何が起きるかの予定表(`(due, kind)` の昇順)
+Parts to reuse in rules written with [`omochabox`](https://crates.io/crates/omochabox): only stateless functions and small
+value types that emit no events. It depends only on the core.
 
-説明は[部品のリファレンス](https://github.com/lovelygenerator/omochabox/blob/main/docs/reference/kit.md)を見てください。
+- `Grid<T, W, H>` / `DynGrid<T>`: a board whose size is fixed by its type, or held as a value. Implement `Coord` for the
+  position type of your game, and choose what counts as adjacent with a type such as `Four` or `Eight`. Cells are in
+  reading order
+- `streams::split::<N>(seed)`: N streams of random numbers that do not overlap, one per purpose
+- `Agenda<T, K>`: a schedule of what happens at which move (in ascending order of `(due, kind)`)
 
-## ライセンス
+For details, see the [reference](https://github.com/lovelygenerator/omochabox/blob/main/docs/reference/kit.md) (Japanese).
 
-MIT OR Apache-2.0 のどちらかを選んで利用できます。
+## License
 
-## リポジトリ
+Licensed under either of MIT or Apache-2.0, at your option.
+
+## Repository
 
 https://github.com/lovelygenerator/omochabox

@@ -91,19 +91,20 @@ fn 表示は起きた直後の状態から文脈を読める() {
 
 #[test]
 fn 簡潔な整形ログはイベントを出さなかった操作の行を省く() {
+    omochabox::Lang::En.set();
     let entry = Entry::new::<Text>("stage");
     let brief = entry.render(SCRIPT, Format::Brief).unwrap();
     assert_eq!(
         brief,
-        "[f   0] > talk 0  (行1)\n         ・1面のはじめ\n\
-         [f   0] > talk 1  (行4)\n         ・1面のおわり\n\
-         [f   0] > clear  (行5)\n         ・2面へ\n\
-         [f   0] > talk 0  (行7)\n         ・2面のはじめ\n\
-         [f   0] > show  (行8)\n         → x = 1\n"
+        "[f   0] > talk 0  (line 1)\n         ・1面のはじめ\n\
+         [f   0] > talk 1  (line 4)\n         ・1面のおわり\n\
+         [f   0] > clear  (line 5)\n         ・2面へ\n\
+         [f   0] > talk 0  (line 7)\n         ・2面のはじめ\n\
+         [f   0] > show  (line 8)\n         → x = 1\n"
     );
     // 省いても状態は変わらない(省くのは表示だけ)。通常の整形ログには操作の行が全部出る
     let text = entry.render(SCRIPT, Format::Text).unwrap();
-    assert!(text.contains("> input 1  (行2)"), "{text}");
+    assert!(text.contains("> input 1  (line 2)"), "{text}");
     assert_eq!(text.lines().count(), brief.lines().count() + 3);
 }
 

@@ -1,21 +1,24 @@
-//! カタログの表: メカニクスごとに、ルールを言葉にした説明と、そこで使う用語を持つ。
+//! The catalog table: for each mechanic, its rules in words and the terms they use.
 //!
-//! 狙いは、人と生成AIとコードが同じ言葉でゲームのルールを話せるようにすること(ゲームのユビキタス言語)。
-//! 用語は名前・別名・コードの識別子・意味を持ち、[`crate::Glossary`] が文書に説明のリンクを付けるのに使う。
+//! The aim is for people, generative AI and code to talk about the rules of a game in the same words (the ubiquitous
+//! language of the game). A term has a name, aliases, an identifier in code and a meaning, and [`crate::Glossary`] uses
+//! it to link the words of a document to their descriptions. The contents of the catalog are in Japanese.
 
-/// 項目の種類。
+use crate::lang::pick;
+
+/// The kind of an entry.
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub enum Kind {
-    /// 足場: 状態名・コマンド名を題材に合わせて生成する(`pattern apply` で生成できる。引数は [`Mechanic::params`])
+    /// A scaffold: generated with state and command names that fit your game (`pattern apply`; see [`Mechanic::params`])
     Pattern,
-    /// 部品: `omochabox-kit` の関数と値型をそのまま使う
+    /// A part: use the functions and value types of `omochabox-kit` as they are
     Part,
-    /// 機能: フレームワークの機能の使い方と考え方
+    /// A feature: how to use a feature of the framework, and the idea behind it
     Feature,
 }
 
 impl Kind {
-    /// 表示の名前(`pattern` / `part` / `feature`)
+    /// The name of the kind (`pattern` / `part` / `feature`)
     pub fn name(self) -> &'static str {
         match self {
             Kind::Pattern => "pattern",
@@ -24,75 +27,75 @@ impl Kind {
         }
     }
 
-    /// 日本語の名前
+    /// The name shown in text output
     pub fn label(self) -> &'static str {
         match self {
-            Kind::Pattern => "足場",
-            Kind::Part => "部品",
-            Kind::Feature => "機能",
+            Kind::Pattern => pick!("scaffold", "足場"),
+            Kind::Part => pick!("part", "部品"),
+            Kind::Feature => pick!("feature", "機能"),
         }
     }
 }
 
-/// 用語: ルールを話すときの言葉と、コードの識別子の対応。
+/// A term: a word used to talk about the rules, and the identifier it has in code.
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub struct Term {
-    /// 名前(文書の中で見つける言葉)
+    /// The name (the word to find in documents)
     pub name: &'static str,
-    /// 別名(同じ意味で使う言葉。文書の中で同じように見つける)
+    /// Aliases (words with the same meaning, found in documents in the same way)
     pub aliases: &'static [&'static str],
-    /// コードの識別子(足場が生成する名前や、使う型・関数)
+    /// The identifier in code (a name the scaffold generates, or a type or function to use)
     pub ident: &'static str,
-    /// 意味(1〜2文)
+    /// The meaning, in one or two sentences
     pub meaning: &'static str,
 }
 
-/// 足場の引数。
+/// A parameter of a scaffold.
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub struct Param {
-    /// 名前(`--param 名前=値`)
+    /// The name (`--param name=value`)
     pub name: &'static str,
-    /// 意味と書き方
+    /// What it means and how to write it
     pub meaning: &'static str,
-    /// 既定の値
+    /// The default value
     pub default: &'static str,
 }
 
-/// カタログの1項目(メカニクス)。
+/// One entry of the catalog (a mechanic).
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub struct Mechanic {
-    /// 識別子(`pattern show <id>`)
+    /// The identifier (`pattern show <id>`)
     pub id: &'static str,
-    /// 名前
+    /// The name
     pub name: &'static str,
-    /// 別名(検索に使う)
+    /// Aliases (used for searching)
     pub aliases: &'static [&'static str],
-    /// 種類
+    /// The kind
     pub kind: Kind,
-    /// 一言の説明
+    /// A one-line description
     pub summary: &'static str,
-    /// ルールを言葉にしたもの(箇条書き)。仕様の文としてそのまま使える形で書く
+    /// The rules in words, as a list, written so that they can go into a specification as they are
     pub rules: &'static [&'static str],
-    /// このメカニクスで使う用語
+    /// The terms this mechanic uses
     pub terms: &'static [Term],
-    /// 使うフレームワークの機能・部品
+    /// The features and parts of the framework it uses
     pub uses: &'static [&'static str],
-    /// 目的のタグ(検索に使う)
+    /// Tags for the purpose (used for searching)
     pub tags: &'static [&'static str],
-    /// 見本のありか(リポジトリの中のパス)
+    /// Where the samples are (paths in the repository)
     pub see: &'static [&'static str],
-    /// 足場の引数(足場のときだけ)
+    /// The parameters of the scaffold (only for scaffolds)
     pub params: &'static [Param],
 }
 
 impl Mechanic {
-    /// 足場を生成できるか
+    /// Whether a scaffold can be generated
     pub fn has_template(&self) -> bool {
         self.kind == Kind::Pattern
     }
 }
 
-/// カタログ。並びは表示の順。
+/// The catalog, in display order. Its contents are in Japanese.
 pub const CATALOG: &[Mechanic] = &[
     Mechanic {
         id: "state-machine",
@@ -417,7 +420,7 @@ pub const CATALOG: &[Mechanic] = &[
     },
 ];
 
-/// 識別子で項目を引く。
+/// Looks up an entry by its identifier.
 pub fn find(id: &str) -> Option<&'static Mechanic> {
     CATALOG.iter().find(|m| m.id == id)
 }

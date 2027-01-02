@@ -38,30 +38,39 @@ impl Policy<Rules> for Pair {
 
 ### 画面とテストで同じ遊び手を使う
 
-画面の相手役(ほかの席を動かす・自動で進める)にも、同じ遊び手を使えます。遊び手をルールのクレートの `src/bot.rs` に純粋な関数として置き、テストではそれを `Policy` で包みます。`testing::Policy` はテスト補助なので、画面やルールのクレートからは使いません。
+画面の対戦相手は `omochabox-bot` の `Bot` で書きます。`testing::Policy` はテスト補助なので、画面からは使いません。`Bot` はどちらからも呼べます。
+
+2人が交互に指し、隠れた情報のないゲームなら、先読みは部品になっています。ゲーム側が書くのは、合法手・手を当てた局面・局面の点数だけです。強さと性格はデータなので、相手を増やすときは一覧に1行足します。
 
 ```rust
-// src/bot.rs(ルールのクレート。omochabox だけを使う)
-pub struct Builder;
-impl Builder {
-    /// 自分の見え方だけを読んで、次の手を返す(出す手がなければ None)
-    pub fn decide(v: &View, me: Seat) -> Option<Command> { /* … */ }
-}
+// src/bot.rs(ルールのクレート。omochabox-bot を使う)
+pub const ROSTER: &[Npc<Style>] = &[
+    Npc::new("novice", Skill::new(1).slip(50).margin(20), BALANCED), // 半分は何も考えずに置く
+    Npc::new("expert", Skill::new(3), BALANCED),                     // 3手先まで読む
+    Npc::new("greedy", Skill::new(3), GREEDY),                       // 読む深さは同じで、石の数だけを見る
+];
 
-// tests/common/mod.rs(テスト。Policy で包む)
-impl Policy<Rules> for Builders {
-    fn choose(&mut self, _: &mut Rng, s: &Game) -> Option<Command> {
-        waiting_for(s).into_iter().find_map(|me| Builder::decide(&view(s, Some(Role::Seat(me))), me))
+impl Bot<Rules> for Npc<Style> {
+    fn choose(&mut self, rng: &mut Rng, sight: &Sight<'_, Rules>) -> Option<Command> {
+        let node = Node::new(sight.view(), &self.style)?; // 先読み用の軽い局面(Position を実装する)
+        let at = self.skill.choose(rng, &node)??;
+        Some(Command::Place { at })
     }
 }
 
 // view/src/main.rs(画面。人でない席に当てる)
-let c = Builder::decide(&view(game, Some(Role::Seat(s))), s);
+let command = ask::<Rules>(&mut npc, &mut rng, game, &game.turn);
+
+// tests/(計測。席に着けて対戦させる)
+Fuzz::<Rules>::new().policy(Seats::new().bot(Side::Black, ROSTER[0]).bot(Side::White, ROSTER[1]));
 ```
 
-- 遊び手の中で乱数が要るときは、「いつ考えるか」などを呼ぶ側に決めてもらう(引数で受ける)。テストは渡された `Rng` から、画面は時間から決めます
+- 受け取るのは自分の見え方だけです。ルール集合に `Observe` を実装します([6.6](06-visibility.md#66-遊び手は自分の見え方だけを読む))
+- 弱い相手は、別の考え方を書かずに `Skill` を弱めて作ります。読む深さ・考えずに指す割合・最善からどこまで外れてよいかの3つです
+- 性格は、点数の重みで変えます。性格を変えると強さも変わるので、足したら総当たり表で測ります
+- 先読みが合わないゲームでは、`Bot` の `choose` に自分の考え方を書きます
 - 受理の検査(置けるか・買えるか)はルールと同じ公開関数を呼びます([14 章](14-design.md))
-- 見本: `examples/game/rts/skirmish`・`boardgame/frontier`・`roguelike/delve` の `src/bot.rs`
+- 見本: `examples/game/boardgame/reversi`・`boardgame/chess` の `src/bot.rs`。約束は[対戦相手のリファレンス](../reference/bot.md)
 
 ## 11.2 先読みする遊び手と乱数の未来
 

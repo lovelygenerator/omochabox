@@ -1,0 +1,29 @@
+[手   0] > setup .WWWWWWB/BBBBBBBB/BBBBBBBB/BBBBBBBB/WWWWWWWW/WWWWWWWW/WWWWWWWW/WWWWWWWW black  (line 2)
+         ・盤を仕込んだ(黒の番)
+[手   0] > show  (line 3)
+         → 0 手・黒 25 / 白 38・黒の番・置ける升 a1
+         →   a b c d e f g h
+         → 1 * W W W W W W B
+         → 2 B B B B B B B B
+         → 3 B B B B B B B B
+         → 4 B B B B B B B B
+         → 5 W W W W W W W W
+         → 6 W W W W W W W W
+         → 7 W W W W W W W W
+         → 8 W W W W W W W W
+[手   0] > place a1  (line 4)
+         ・黒が a1 に置いた
+         ・6 個が黒になった(b1 c1 d1 e1 f1 g1)
+         ・引き分け(黒 32 / 白 32)
+         ■ finished: draw (black=32 white=32 reason=no_moves rank black=white)
+[手   1] > show  (line 5)
+         → 1 手・黒 32 / 白 32・引き分け
+         →   a b c d e f g h
+         → 1 B B B B B B B B
+         → 2 B B B B B B B B
+         → 3 B B B B B B B B
+         → 4 B B B B B B B B
+         → 5 W W W W W W W W
+         → 6 W W W W W W W W
+         → 7 W W W W W W W W
+         → 8 W W W W W W W W

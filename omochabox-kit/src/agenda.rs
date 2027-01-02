@@ -1,18 +1,19 @@
-//! 予定表: 「何手目(何ティック目)に何が起きるか」を時刻の順に持つ。
+//! An agenda: what happens at which turn or tick, kept in order of time.
 //!
-//! 明かりの燃え尽き・傷の回復・遅れて届く出来事などを、毎手すべての予定を数え下げる代わりに
-//! 起きる時刻で持つ。同じ時刻の予定は種類 `K` の順(`Ord`)に並ぶので、処理の順は決定的になる。
+//! Keep things like a torch burning out, a wound healing or a delayed event by the time they happen, instead of
+//! counting every one of them down each turn. Entries at the same time are ordered by their kind `K` (`Ord`), so
+//! the processing order is deterministic.
 
-/// 予定1つ。並びは `(due, kind)` の昇順。
+/// One entry. Entries are ordered by `(due, kind)`, ascending.
 #[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Debug)]
 pub struct Entry<T, K> {
-    /// 起きる時刻
+    /// When it happens
     pub due: T,
-    /// 種類
+    /// What happens
     pub kind: K,
 }
 
-/// 予定表。予定を `(due, kind)` の昇順で持つ(同じ予定は何度でも入れられる)。
+/// An agenda. It keeps entries in ascending order of `(due, kind)`; the same entry can be added more than once.
 ///
 /// ```
 /// use omochabox_kit::Agenda;
@@ -21,7 +22,7 @@ pub struct Entry<T, K> {
 /// a.schedule(5, "burn_out");
 /// a.schedule(3, "warn");
 /// a.schedule(3, "heal");
-/// // 時刻 3 までに起きる予定を、時刻と種類の順に取り出す
+/// // Take the entries due by time 3, in order of time and kind
 /// let now: Vec<_> = a.take_due(3).map(|e| e.kind).collect();
 /// assert_eq!(now, ["heal", "warn"]);
 /// assert_eq!(a.next_due(), Some(5));
@@ -40,66 +41,67 @@ impl<T, K> Default for Agenda<T, K> {
 }
 
 impl<T: Ord + Copy, K: Ord> Agenda<T, K> {
-    /// 空の予定表。
+    /// An empty agenda.
     pub fn new() -> Self {
         Self::default()
     }
 
-    /// 予定を並びの位置に入れる。
+    /// Inserts an entry at its place in the order.
     pub fn schedule(&mut self, due: T, kind: K) {
         let e = Entry { due, kind };
         let at = self.entries.partition_point(|x| *x <= e);
         self.entries.insert(at, e);
     }
 
-    /// 条件に当たる予定を取り除く(明かりを消したらその明かりの予定を消す、など)。
+    /// Removes the entries that match a condition (for example, when a light is put out, the entries for that light).
     pub fn cancel(&mut self, mut f: impl FnMut(&K) -> bool) {
         self.entries.retain(|e| !f(&e.kind));
     }
 
-    /// 時刻 `now` までに起きる予定を、並びの順に取り除いて返す。
+    /// Removes and returns the entries due by `now`, in order.
     pub fn take_due(&mut self, now: T) -> std::vec::Drain<'_, Entry<T, K>> {
         let n = self.entries.partition_point(|e| e.due <= now);
         self.entries.drain(..n)
     }
 
-    /// 次に起きる予定の時刻(空なら None)。
+    /// The time of the next entry (None if empty).
     pub fn next_due(&self) -> Option<T> {
         self.entries.first().map(|e| e.due)
     }
 
-    /// 予定(並びの順)。
+    /// The entries, in order.
     pub fn iter(&self) -> std::slice::Iter<'_, Entry<T, K>> {
         self.entries.iter()
     }
 
-    /// 予定(並びの順)を1列で。
+    /// The entries, in order, as a slice.
     pub fn as_slice(&self) -> &[Entry<T, K>] {
         &self.entries
     }
 
-    /// 予定の数。
+    /// The number of entries.
     pub fn len(&self) -> usize {
         self.entries.len()
     }
 
-    /// 予定がないか。
+    /// Whether there are no entries.
     pub fn is_empty(&self) -> bool {
         self.entries.is_empty()
     }
 
-    /// すべての予定を取り除く。
+    /// Removes every entry.
     pub fn clear(&mut self) {
         self.entries.clear();
     }
 
-    /// 並びが `(due, kind)` の昇順か(不変条件の確認用。この型の操作だけなら常に真)。
+    /// Whether the entries are in ascending order of `(due, kind)` (for checking invariants; always true if you only
+    /// use the operations of this type).
     pub fn is_sorted(&self) -> bool {
         self.entries.windows(2).all(|w| w[0] <= w[1])
     }
 
-    /// すべての時刻を `f` で写す(並びは保つ)。時刻を相対に直して状態を比べるときなど。
-    /// `f` は順を保つ(単調増加の)関数にすること。
+    /// Maps every time with `f`, keeping the order (for example, to compare states with times made relative).
+    /// `f` must preserve order, that is, be monotonically increasing.
     pub fn map_due(&mut self, mut f: impl FnMut(T) -> T) {
         for e in &mut self.entries {
             e.due = f(e.due);

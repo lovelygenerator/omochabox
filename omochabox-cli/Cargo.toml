@@ -1,6 +1,6 @@
 [package]
 name = "omochabox-cli"
-description = "Catalog of game mechanics for omochabox: search, a shared glossary, term links in documents, and one-time scaffolding (cargo omochabox). omochabox のメカニクスのカタログ(検索・用語集・文書への用語リンク・足場の生成)"
+description = "Catalog of game mechanics for omochabox: search, a shared glossary, term links in documents, and one-time scaffolding (cargo omochabox)"
 version.workspace = true
 edition.workspace = true
 license.workspace = true

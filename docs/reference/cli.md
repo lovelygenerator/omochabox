@@ -22,6 +22,8 @@ sim <ルール集合> --commands [--format jsonl]
 | `--expand` | `repeat` / `def` / `call` / `@+N` を展開した平らな台本を出す |
 | `--commands` | ルール集合の説明を出す |
 
+使い方・誤り・ログの枠は英語で出す。環境変数 `OMOCHABOX_LANG=ja` を付けると日本語になる([枠の言葉](log.md#枠の言葉))。
+
 ## 組み立て
 
 ```rust

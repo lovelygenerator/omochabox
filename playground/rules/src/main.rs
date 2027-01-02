@@ -18,6 +18,9 @@ fn stop(reason: &str) -> ! {
 
 #[macroquad::main(window_conf)]
 async fn main() {
+    // 誤りの文の言葉。手元で動かすときはファイルがないので、日本語になる
+    let lang = load_string("lang").await.unwrap_or_default();
+    playground_rules::set_english(u32::from(lang == "en"));
     let rules = load_string("rules.yomi")
         .await
         .unwrap_or_else(|e| stop(&format!("rules.yomi を読めません: {e}")));

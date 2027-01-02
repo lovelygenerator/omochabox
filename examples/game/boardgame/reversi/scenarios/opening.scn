@@ -1,0 +1,8 @@
+# 始めの数手と、置けない升(SPEC R-010・4 章)
+show
+place d3
+place c5
+place d4       # もう石がある
+place a1       # 1個も挟めない
+place d6
+show

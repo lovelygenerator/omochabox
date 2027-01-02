@@ -4,6 +4,7 @@
 mod bomb;
 mod io;
 
+use io::tr;
 use omochabox_runtime::cli::{find, Entry};
 use omochabox_runtime::scenario;
 
@@ -18,6 +19,10 @@ fn entries() -> Vec<Entry> {
         tutorial_paint::ENTRIES,
         game_rts_skirmish::ENTRIES,
         game_boardgame_frontier::ENTRIES,
+        game_boardgame_reversi::ENTRIES,
+        game_boardgame_chess::ENTRIES,
+        game_boardgame_shogi::ENTRIES,
+        game_boardgame_gomoku::ENTRIES,
         game_roguelike_delve::ENTRIES,
     ]
     .concat()
@@ -48,7 +53,12 @@ pub fn run_script(name: &str, role: &str, format: &str, source: &str) -> Result<
 }
 
 fn entry<'a>(entries: &'a [Entry], name: &str) -> Result<&'a Entry, String> {
-    find(entries, name).ok_or_else(|| format!("ルール集合「{name}」はありません"))
+    find(entries, name).ok_or_else(|| {
+        tr!(
+            "ルール集合「{name}」はありません",
+            "there is no rule set `{name}`"
+        )
+    })
 }
 
 /// 台本を実行する。入力は `ルール集合 \0 役割 \0 形式 \0 台本`。
@@ -56,7 +66,11 @@ fn entry<'a>(entries: &'a [Entry], name: &str) -> Result<&'a Entry, String> {
 pub extern "C" fn run() -> u32 {
     io::answer(|input| {
         let mut parts = input.splitn(4, '\0');
-        let mut next = || parts.next().ok_or("入力の項目が足りません");
+        let mut next = || {
+            parts
+                .next()
+                .ok_or_else(|| tr!("入力の項目が足りません", "the input has too few items"))
+        };
         run_script(next()?, next()?, next()?, next()?)
     })
 }
@@ -85,7 +99,7 @@ mod tests {
     fn 台本の誤りは行番号つきで返す() {
         let e = run_script("frog", "", "", "start 1\njump\n").unwrap_err();
         assert!(e.contains('2'), "{e}");
-        assert!(run_script("chess", "", "", "").is_err());
+        assert!(run_script("nothing", "", "", "").is_err());
         assert!(run_script("frog", "p1", "", "start 1\n").is_err());
     }
 }

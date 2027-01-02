@@ -1,4 +1,5 @@
-//! `#[rules]` の展開。属性の読み取り(`attr`)・シグネチャの検証(`analyze`)・コードの生成(`generate`)に分ける。
+//! Expansion of `#[rules]`, split into reading attributes (`attr`), checking signatures (`analyze`) and generating
+//! code (`generate`).
 
 mod analyze;
 mod attr;
@@ -16,24 +17,24 @@ use generate::generate;
 enum Kind {
     Command,
     OnStep(u32),
-    /// 進行の状態(`#[rule(status)] fn(&State) -> Status`)
+    /// The progress of the game (`#[rule(status)] fn(&State) -> Status`)
     Status,
-    /// ゲームの中の時刻(`#[rule(clock)] fn(&State) -> Option<u64>`)
+    /// The in-game time (`#[rule(clock)] fn(&State) -> Option<u64>`)
     Clock,
-    /// `on_step` を動かす条件(`#[rule(step_when)] fn(&State) -> bool`)
+    /// The condition for `on_step` to run (`#[rule(step_when)] fn(&State) -> bool`)
     StepWhen,
-    /// 全部のコマンドの前の門番(`#[rule(guard)] fn(&State, &Command) -> Option<Event>`)
+    /// The guard before every command (`#[rule(guard)] fn(&State, &Command) -> Option<Event>`)
     Guard,
 }
 
-/// `#[rule(status)]` / `#[rule(clock)]` の関数(状態を参照で受け取り、値を返す)。
+/// A `#[rule(status)]` / `#[rule(clock)]` function, which takes the state by reference and returns a value.
 struct Hook {
     name: Ident,
-    /// 参照の先の状態の型
+    /// The state type behind the reference
     state_ty: Type,
 }
 
-/// `#[rule(status)]` / `#[rule(clock)]` / `#[rule(step_when)]` の宣言(どれも任意)。
+/// The declarations of `#[rule(status)]` / `#[rule(clock)]` / `#[rule(step_when)]`, all optional.
 #[derive(Default)]
 struct Hooks {
     status: Option<Hook>,
@@ -54,16 +55,17 @@ impl Hooks {
 
 struct Rule {
     kind: Kind,
-    /// 関数名(`r#move` のように raw 識別子のこともある)。
+    /// The function name, which may be a raw identifier such as `r#move`.
     name: Ident,
-    /// 台本・`COMMANDS`・`parse_command` で使う名前。既定は関数名(`r#` なし)、`name = "…"` で変えられる。
+    /// The name used in scripts, `COMMANDS` and `parse_command`. It is the function name (without `r#`) unless changed
+    /// with `name = "…"`.
     script_name: String,
     params: Vec<(Ident, Type)>,
-    /// 仕込みのコマンド(`#[rule(command, staging)]`)。
+    /// A staging command (`#[rule(command, staging)]`).
     staging: bool,
-    /// `step_when` によらず動く `on_step`(`#[rule(on_step, order = N, always)]`)。
+    /// An `on_step` that runs regardless of `step_when` (`#[rule(on_step, order = N, always)]`).
     always: bool,
-    /// 診断値つきの結果 `Traced` を返すコマンドか。
+    /// Whether this command returns `Traced`, a result with a diagnostic value.
     traced: bool,
     state_ty: Type,
     ret_ty: Type,
@@ -75,13 +77,13 @@ impl Rule {
     }
 }
 
-/// `#[rules]` を付けたモジュールに、`Command` と `Rules` を足して返す。
+/// Returns the module marked with `#[rules]` with `Command` and `Rules` added.
 pub(crate) fn expand(mut module: ItemMod, krate: &syn::Path) -> Result<TokenStream2> {
     let module_span = module.span();
     let Some((brace, items)) = module.content.take() else {
         return Err(Error::new(
             module_span,
-            "#[rules] は mod name { ... } のインラインモジュールに付けてください",
+            "#[rules] goes on an inline module, mod name { ... }",
         ));
     };
 
@@ -89,7 +91,7 @@ pub(crate) fn expand(mut module: ItemMod, krate: &syn::Path) -> Result<TokenStre
     if rules.is_empty() {
         return Err(Error::new(
             module_span,
-            "#[rule(...)] を付けた関数がありません",
+            "no function is marked with #[rule(...)]",
         ));
     }
     check_rule_types(&rules)?;
@@ -102,7 +104,7 @@ pub(crate) fn expand(mut module: ItemMod, krate: &syn::Path) -> Result<TokenStre
     let outcome_ty: Type = match rules.iter().find(|r| !r.traced) {
         Some(r) => r.ret_ty.clone(),
         None => {
-            let t = traced_ty.as_ref().expect("全部が Traced");
+            let t = traced_ty.as_ref().expect("every command is Traced");
             syn::parse_quote!(#krate::rule::Outcome<
                 <#t as #krate::rule::TracedParts>::State,
                 <#t as #krate::rule::TracedParts>::Event,
@@ -126,7 +128,8 @@ pub(crate) fn expand(mut module: ItemMod, krate: &syn::Path) -> Result<TokenStre
     Ok(module.into_token_stream())
 }
 
-/// モジュールの項目から `#[rule(...)]` を取り除き、ルールと任意の宣言(status / clock / step_when / guard)を集める。
+/// Removes `#[rule(...)]` from the items of the module and collects the rules and the optional declarations
+/// (status / clock / step_when / guard).
 fn collect(items: Vec<Item>) -> Result<(Vec<Item>, Vec<Rule>, Hooks)> {
     let mut out_items = Vec::with_capacity(items.len());
     let mut rules = Vec::new();
@@ -151,7 +154,10 @@ fn collect(items: Vec<Item>) -> Result<(Vec<Item>, Vec<Rule>, Hooks)> {
             if let Some(first) = slot {
                 return Err(Error::new(
                     func.sig.ident.span(),
-                    format!("#[rule({word})] は1つだけです(`{}` と重複)", first.name),
+                    format!(
+                        "only one #[rule({word})] is allowed (already on `{}`)",
+                        first.name
+                    ),
                 ));
             }
             *slot = Some(if word == "guard" {
@@ -165,14 +171,15 @@ fn collect(items: Vec<Item>) -> Result<(Vec<Item>, Vec<Rule>, Hooks)> {
     Ok((out_items, rules, hooks))
 }
 
-/// 全ルールで状態の型が一致し、戻り値の型が `Outcome` どうし・`Traced` どうしで一致すること。
+/// Checks that all rules use the same state type, and that the `Outcome` return types match each other, as do the
+/// `Traced` ones.
 fn check_rule_types(rules: &[Rule]) -> Result<()> {
     let state_text = rules[0].state_ty.to_token_stream().to_string();
     for rule in rules {
         if rule.state_ty.to_token_stream().to_string() != state_text {
             return Err(Error::new(
                 rule.state_ty.span(),
-                format!("状態の型が他のルールと異なります(他のルールは `{state_text}`)"),
+                format!("the state type differs from the other rules (they use `{state_text}`)"),
             ));
         }
         let Some(first) = rules.iter().find(|r| r.traced == rule.traced) else {
@@ -182,28 +189,28 @@ fn check_rule_types(rules: &[Rule]) -> Result<()> {
         if rule.ret_ty.to_token_stream().to_string() != ret_text {
             return Err(Error::new(
                 rule.ret_ty.span(),
-                format!("戻り値の型が他のルールと異なります(他のルールは `{ret_text}`)"),
+                format!("the return type differs from the other rules (they return `{ret_text}`)"),
             ));
         }
     }
     Ok(())
 }
 
-/// status / clock / step_when / guard の状態の型が、ルールの状態の型と同じこと。
+/// Checks that status / clock / step_when / guard use the same state type as the rules.
 fn check_hook_types(hooks: &Hooks, state_ty: &Type) -> Result<()> {
     let state_text = state_ty.to_token_stream().to_string();
     for hook in hooks.iter() {
         if hook.state_ty.to_token_stream().to_string() != state_text {
             return Err(Error::new(
                 hook.state_ty.span(),
-                format!("状態の型が他のルールと異なります(他のルールは `{state_text}`)"),
+                format!("the state type differs from the other rules (they use `{state_text}`)"),
             ));
         }
     }
     Ok(())
 }
 
-/// コマンド名(台本での名前)が台本の組み込みの語でなく、互いに重複しないこと。
+/// Checks that command names (as used in scripts) are not built-in script words and do not repeat.
 fn check_command_names(rules: &[Rule]) -> Result<()> {
     // 台本の組み込みの語と同じ名前のコマンドは、台本で呼べなくなる。
     for rule in rules.iter().filter(|r| r.is_command()) {
@@ -211,8 +218,8 @@ fn check_command_names(rules: &[Rule]) -> Result<()> {
             return Err(Error::new(
                 rule.name.span(),
                 format!(
-                    "`{}` は台本の組み込みの語なので、コマンド名にできません\
-                     (関数名はそのままで #[rule(command, name = \"…\")] で台本上の名前を変えてください)",
+                    "`{}` is a built-in script word and cannot be a command name \
+                     (keep the function name and change the name used in scripts with #[rule(command, name = \"…\")])",
                     rule.script_name
                 ),
             ));
@@ -225,7 +232,7 @@ fn check_command_names(rules: &[Rule]) -> Result<()> {
             return Err(Error::new(
                 rule.name.span(),
                 format!(
-                    "コマンド名 `{}` が `{}` と重複しています",
+                    "the command name `{}` is already used by `{}`",
                     rule.script_name, first
                 ),
             ));
@@ -235,7 +242,7 @@ fn check_command_names(rules: &[Rule]) -> Result<()> {
     Ok(())
 }
 
-/// on_step を order 順に並べる。order の重複は実行順が曖昧になるのでエラー。
+/// Sorts the on_step rules by order. A repeated order is an error, because the execution order would be ambiguous.
 fn sorted_on_step(rules: &[Rule]) -> Result<Vec<(u32, &Rule)>> {
     let mut on_step: Vec<(u32, &Rule)> = rules
         .iter()
@@ -250,7 +257,7 @@ fn sorted_on_step(rules: &[Rule]) -> Result<Vec<(u32, &Rule)>> {
             return Err(Error::new(
                 pair[1].1.name.span(),
                 format!(
-                    "order = {} が `{}` と重複しています(実行順が決まりません)",
+                    "order = {} is already used by `{}` (the execution order would be ambiguous)",
                     pair[1].0, pair[0].1.name
                 ),
             ));

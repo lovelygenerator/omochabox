@@ -1,0 +1,14 @@
+[手   0] > setup "4k3/8/8/8/8/8/8/R3K3 w - - 149 90"  (line 2)
+         ・局面を仕込んだ(白の番)
+[手 178] > move a1a2  (line 3)
+         ・90. Ra2  白のルーク a1→a2
+         ・引き分け(ポーンの動きも取りもない手が 75 手ずつ)
+         ■ finished: draw (reason=seventy_five_moves plies=179 rank white=black)
+[手 179] > setup "4k3/8/8/8/8/8/8/R3K3 w - - 99 60"  (line 4)
+         ・局面を仕込んだ(白の番)
+[手 118] > claim_draw  (line 5)
+         ・(無視: 引き分けを請求できる条件を満たしていない)
+[手 118] > move a1a2  (line 6)
+         ・60. Ra2  白のルーク a1→a2
+[手 119] > claim_draw  (line 7)
+         ・引き分け(ポーンの動きも取りもない手が 50 手ずつ(請求))

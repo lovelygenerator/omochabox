@@ -1,12 +1,12 @@
-[t   0] > light 3  (行2)
+[t   0] > light 3  (line 2)
          ・3本に火をつけた
-[t   0] > blow  (行3)
+[t   0] > blow  (line 3)
          ・1本吹き消した(残り2本)
-[t   2] > blow  (行5)
+[t   2] > blow  (line 5)
          ・1本吹き消した(残り1本)
-[t   3] > blow  (行7)
+[t   3] > blow  (line 7)
          ・1本吹き消した(残り0本)
          ・全部吹き消した
-         ■ 終了: clear(ticks=3 blown=3)
-[t   3] > show  (行8)
+         ■ finished: clear (ticks=3 blown=3)
+[t   3] > show  (line 8)
          → Clear 燃えている0本 吹き消した3本 t3

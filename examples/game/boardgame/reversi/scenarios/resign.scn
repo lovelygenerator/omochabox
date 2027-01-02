@@ -1,0 +1,7 @@
+# 投了と、決着の後の操作(SPEC R-020・4 章)
+place f5
+place d6
+resign
+place c3       # もう決着した
+resign
+show

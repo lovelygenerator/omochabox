@@ -201,13 +201,14 @@ fn 先頭の指定は読み取れ_展開しても残る() {
 
 #[test]
 fn 先頭の指定の誤りは行番号つきのエラー() {
+    omochabox::Lang::En.set();
     let cases = [
-        ("#!sa p1\n", 1, "`#!sa` という指定はありません"),
-        ("draw p1 1\n#!as p1\n", 2, "最初の操作より前"),
-        ("#!as p1\n#!as p2\n", 2, "1回だけ"),
-        ("#!format html\n", 1, "形式「html」はありません"),
-        ("#!quiet please\n", 1, "引数を取りません"),
-        ("#!as\n", 1, "書式は `#!as 役割`"),
+        ("#!sa p1\n", 1, "there is no option `#!sa`"),
+        ("draw p1 1\n#!as p1\n", 2, "before the first operation"),
+        ("#!as p1\n#!as p2\n", 2, "only be written once"),
+        ("#!format html\n", 1, "there is no format `html`"),
+        ("#!quiet please\n", 1, "takes no arguments"),
+        ("#!as\n", 1, "the form is `#!as role`"),
     ];
     for (script, line, message) in cases {
         let e = header(script).unwrap_err();
@@ -218,10 +219,15 @@ fn 先頭の指定の誤りは行番号つきのエラー() {
 
 #[test]
 fn 役割を読めないか役割のない登録の_as_は_run_のエラー() {
+    omochabox::Lang::En.set();
     let e = ENTRY.run("\n#!as p9\ndraw p1 3\n").unwrap_err();
     assert_eq!(e.line, 2);
     assert!(e.message.contains("p9"), "{}", e.message);
     let plain = Entry::new::<Text>("plain");
     let e = plain.run("#!as p1\n").unwrap_err();
-    assert!(e.message.contains("役割を選べません"), "{}", e.message);
+    assert!(
+        e.message.contains("has no roles to choose from"),
+        "{}",
+        e.message
+    );
 }

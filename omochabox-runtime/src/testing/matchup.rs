@@ -1,26 +1,27 @@
-//! 戦略の総当たり表([`Matchup`]): 2つの陣営の遊び手を総当たりで戦わせた勝率の行列と、
-//! 先手の偏り・支配される戦略・三すくみを数える。
+//! A strategy matchup table ([`Matchup`]): the win rates of bots on two sides played against each other in every
+//! combination, with the advantage of a side, dominated strategies and rock-paper-scissors cycles.
 
+use omochabox::{__pick as pick, __tr as tr};
 use std::fmt;
 
 use omochabox::{RuleSet, Status};
 
 use super::FuzzRun;
 
-/// 1回の対戦の勝ち負け(行の戦略 = 先の陣営から見て)。
+/// Who won a game, from the point of view of the row strategy (the first side).
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Side {
-    /// 先の陣営(行の戦略)の勝ち
+    /// The first side (the row strategy) won
     First,
-    /// 後の陣営(列の戦略)の勝ち
+    /// The second side (the column strategy) won
     Second,
-    /// 引き分け(決着しなかった実行も含める)
+    /// A draw (including games that did not end)
     Draw,
 }
 
 impl Side {
-    /// 決着の順位([`Status::ranked`])から決める。`first` / `second` は陣営の役割の名前(`"red"` / `"blue"`)。
-    /// 単独で1位の陣営の勝ち、同順位や決着していなければ引き分け。
+    /// Decides by the ranking of the ending ([`Status::ranked`]). `first` / `second` are the role names of the sides
+    /// (`"red"` / `"blue"`). The side alone in first place wins; a tie or an unfinished game is a draw.
     pub fn from_ranking(status: Option<&Status>, first: &str, second: &str) -> Side {
         let top = status
             .and_then(|s| match s {
@@ -36,31 +37,31 @@ impl Side {
         }
     }
 
-    /// [`Side::from_ranking`] を実行の最後の進行の状態に当てる。
+    /// Applies [`Side::from_ranking`] to the final progress of a run.
     pub fn of<R: RuleSet>(run: &FuzzRun<R>, first: &str, second: &str) -> Side {
         Side::from_ranking(run.status.as_ref(), first, second)
     }
 }
 
-/// 1つの組み合わせの戦績(行の戦略から見て)。
+/// The record of one combination, from the point of view of the row strategy.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 #[non_exhaustive]
 pub struct Record {
-    /// 勝ち
+    /// Wins
     pub wins: usize,
-    /// 負け
+    /// Losses
     pub losses: usize,
-    /// 引き分け
+    /// Draws
     pub draws: usize,
 }
 
 impl Record {
-    /// 対戦の数。
+    /// The number of games.
     pub fn total(&self) -> usize {
         self.wins + self.losses + self.draws
     }
 
-    /// 勝率の千分率(引き分けは半分の勝ちとして数える。切り捨て)。対戦がなければ `None`。
+    /// The win rate in thousandths (a draw counts as half a win; rounded down). `None` if there were no games.
     pub fn rate(&self) -> Option<i64> {
         let total = self.total();
         (total > 0).then(|| ((2 * self.wins + self.draws) * 1000 / (2 * total)) as i64)
@@ -75,10 +76,11 @@ impl Record {
     }
 }
 
-/// 戦略の総当たり表。行が先の陣営(赤・先手など)、列が後の陣営の戦略で、各ますは行から見た戦績。
+/// A strategy matchup table. Rows are the strategies of the first side (red, the first player and so on), columns those
+/// of the second side, and each cell is the record from the point of view of the row.
 ///
-/// 数えるのは事実だけで、どの値を良しとするかは決めない(支配される戦略があってもよいゲームもある)。
-/// 2つの陣営の対戦を扱う(3人以上は対象外)。
+/// It only counts facts and does not decide which values are good (some games are fine with dominated strategies).
+/// It covers games between two sides, not three or more.
 ///
 /// ```ignore
 /// let names = Strategy::ALL.map(Strategy::name);
@@ -99,7 +101,7 @@ pub struct Matchup {
 }
 
 impl Matchup {
-    /// 空の表(戦略の名前の並び)。
+    /// An empty table (from the names of the strategies).
     pub fn new<S: AsRef<str>>(names: &[S]) -> Self {
         let n = names.len();
         Matchup {
@@ -108,8 +110,8 @@ impl Matchup {
         }
     }
 
-    /// すべての組み合わせ(同じ戦略どうしを含む)を `play(行, 列)` で戦わせて表を作る。
-    /// `play` は行の番号・列の番号を受け取り、対戦ごとの勝ち負けを返す。
+    /// Plays every combination, including a strategy against itself, with `play(row, column)` and makes the table.
+    /// `play` receives the row and column numbers and returns who won each game.
     pub fn play<S, I>(names: &[S], mut play: impl FnMut(usize, usize) -> I) -> Self
     where
         S: AsRef<str>,
@@ -126,29 +128,30 @@ impl Matchup {
         table
     }
 
-    /// 1回の対戦を足す。
+    /// Adds one game.
     pub fn add(&mut self, row: usize, col: usize, side: Side) -> &mut Self {
         self.cells[row][col].add(side);
         self
     }
 
-    /// 戦略の名前。
+    /// The names of the strategies.
     pub fn names(&self) -> &[String] {
         &self.names
     }
 
-    /// 行 `row` 対 列 `col` の戦績。
+    /// The record of row `row` against column `col`.
     pub fn record(&self, row: usize, col: usize) -> Record {
         self.cells[row][col]
     }
 
-    /// 行 `row` 対 列 `col` の勝率(千分率)。対戦がなければ `None`。
+    /// The win rate of row `row` against column `col`, in thousandths. `None` if there were no games.
     pub fn rate(&self, row: usize, col: usize) -> Option<i64> {
         self.cells[row][col].rate()
     }
 
-    /// 戦略 `i` が先でも後でも戦ったときの、相手ごとの勝率(千分率)。
-    /// 先のとき(行 `i`)と後のとき(列 `i`。行から見た勝率を反転)の対戦を合わせる。
+    /// The win rate of strategy `i` against an opponent, playing on either side, in thousandths.
+    /// It combines the games on the first side (row `i`) and on the second side (column `i`, with the rate of the row
+    /// reversed).
     pub fn rate_vs(&self, i: usize, opponent: usize) -> Option<i64> {
         let first = self.cells[i][opponent];
         let second = self.cells[opponent][i];
@@ -160,7 +163,8 @@ impl Matchup {
         combined.rate()
     }
 
-    /// 戦略 `i` の全体の勝率(千分率。相手ごとの勝率 [`Matchup::rate_vs`] の平均。切り捨て)。
+    /// The overall win rate of strategy `i`, in thousandths (the mean of its win rates against each opponent,
+    /// [`Matchup::rate_vs`]; rounded down).
     pub fn overall(&self, i: usize) -> Option<i64> {
         let rates: Vec<i64> = (0..self.names.len())
             .filter_map(|j| self.rate_vs(i, j))
@@ -168,19 +172,22 @@ impl Matchup {
         (!rates.is_empty()).then(|| rates.iter().sum::<i64>() / rates.len() as i64)
     }
 
-    /// 先の陣営の勝率(千分率。全対戦の合計。同じ戦略どうしに限らない)。500 から離れるほど陣営の偏り。
+    /// The win rate of the first side, in thousandths (over all games, not only between the same strategy). The further from
+    /// 500, the more a side is favored.
     pub fn first_side_rate(&self) -> Option<i64> {
         self.sum(|_, _| true).rate()
     }
 
-    /// 同じ戦略どうしの対戦だけの、先の陣営の勝率(千分率)。戦略の差を除いた陣営の偏り。
+    /// The win rate of the first side in games between the same strategy, in thousandths: the advantage of a side without the
+    /// differences between strategies.
     pub fn mirror_rate(&self) -> Option<i64> {
         self.sum(|r, c| r == c).rate()
     }
 
-    /// 支配される戦略の組 `(支配される, 支配する)`。どの相手に対しても `a` の勝率([`Matchup::rate_vs`])が
-    /// `b` の勝率 + `tolerance`(千分率)以下で、少なくとも1つの相手で `tolerance` を超えて下回るとき、
-    /// `a` は `b` に支配される(`b` を選べば `a` を選ぶ理由がない)。比べられない相手は飛ばす。
+    /// Pairs of a dominated strategy, `(dominated, dominating)`. `a` is dominated by `b` when, against every opponent, its win
+    /// rate ([`Matchup::rate_vs`]) is at most that of `b` + `tolerance` (thousandths), and against at least one opponent it is
+    /// lower by more than `tolerance`: if you can choose `b`, there is no reason to choose `a`. Opponents that cannot be
+    /// compared are skipped.
     pub fn dominated(&self, tolerance: i64) -> Vec<(usize, usize)> {
         let n = self.names.len();
         let mut found = Vec::new();
@@ -199,8 +206,8 @@ impl Matchup {
         found
     }
 
-    /// 三すくみ `(a, b, c)`: a が b に、b が c に、c が a に勝ち越す(勝率が 500 + `margin` を超える)。
-    /// 同じ巡回は番号の最も小さい戦略から始まる1組だけを返す。
+    /// Rock-paper-scissors cycles `(a, b, c)`: a beats b, b beats c and c beats a (a win rate above 500 + `margin`).
+    /// The same cycle is returned only once, starting from the strategy with the smallest number.
     pub fn cycles(&self, margin: i64) -> Vec<(usize, usize, usize)> {
         let n = self.names.len();
         let beats = |x: usize, y: usize| self.rate_vs(x, y).is_some_and(|r| r > 500 + margin);
@@ -230,13 +237,14 @@ impl Matchup {
     }
 }
 
-/// 千分率を `12.3%` の形にする(対戦がなければ `-`)。
+/// Writes thousandths as `12.3%` (`-` if there were no games).
 fn percent(rate: Option<i64>) -> String {
     rate.map_or_else(|| "-".to_string(), |r| format!("{}.{}%", r / 10, r % 10))
 }
 
 impl fmt::Display for Matchup {
-    /// 行(先)から見た勝率の表、戦略ごとの全体の勝率、陣営の偏り、支配と三すくみ(誤差の目安 5%)。
+    /// The table of win rates from the point of view of the row (first side), the overall win rate of each strategy, the
+    /// advantage of a side, and dominated strategies and cycles (with a tolerance of 5%).
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         let width = self
             .names
@@ -249,7 +257,7 @@ impl fmt::Display for Matchup {
         for name in &self.names {
             write!(f, " {name:>width$}")?;
         }
-        writeln!(f, " {:>width$}", "全体")?;
+        writeln!(f, " {:>width$}", pick!("overall", "全体"))?;
         for (r, name) in self.names.iter().enumerate() {
             write!(f, "{name:width$}")?;
             for c in 0..self.names.len() {
@@ -259,9 +267,13 @@ impl fmt::Display for Matchup {
         }
         write!(
             f,
-            "先の陣営の勝率: {}(同じ戦略どうし {})",
-            percent(self.first_side_rate()),
-            percent(self.mirror_rate())
+            "{}",
+            tr!(
+                "win rate of the first side: {} (same strategy on both sides: {})",
+                "先の陣営の勝率: {}(同じ戦略どうし {})",
+                percent(self.first_side_rate()),
+                percent(self.mirror_rate())
+            )
         )?;
         let name = |i: usize| self.names[i].as_str();
         let dominated: Vec<String> = self
@@ -270,7 +282,15 @@ impl fmt::Display for Matchup {
             .map(|(a, b)| format!("{} < {}", name(a), name(b)))
             .collect();
         if !dominated.is_empty() {
-            write!(f, "\n支配される戦略: {}", dominated.join(" / "))?;
+            write!(
+                f,
+                "{}",
+                tr!(
+                    "\ndominated strategies: {}",
+                    "\n支配される戦略: {}",
+                    dominated.join(" / ")
+                )
+            )?;
         }
         let cycles: Vec<String> = self
             .cycles(50)
@@ -278,7 +298,15 @@ impl fmt::Display for Matchup {
             .map(|(a, b, c)| format!("{} > {} > {} > {}", name(a), name(b), name(c), name(a)))
             .collect();
         if !cycles.is_empty() {
-            write!(f, "\n三すくみ: {}", cycles.join(" / "))?;
+            write!(
+                f,
+                "{}",
+                tr!(
+                    "\nrock-paper-scissors: {}",
+                    "\n三すくみ: {}",
+                    cycles.join(" / ")
+                )
+            )?;
         }
         Ok(())
     }
@@ -385,11 +413,12 @@ mod tests {
 
     #[test]
     fn 表は勝率と全体と三すくみを出す() {
+        omochabox::Lang::En.set();
         let text = janken().to_string();
         assert!(text.contains("rock"), "{text}");
         assert!(text.contains("100.0%"), "{text}");
         assert!(
-            text.contains("三すくみ: rock > scissors > paper > rock"),
+            text.contains("rock-paper-scissors: rock > scissors > paper > rock"),
             "{text}"
         );
     }

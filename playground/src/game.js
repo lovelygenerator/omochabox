@@ -3,7 +3,8 @@
 "use strict";
 {
   const frame = window.frameElement;
-  const files = { "scenario.scn": frame?.scenario ?? null, "rules.yomi": frame?.rules ?? null };
+  const files = { "scenario.scn": frame?.scenario ?? null, "rules.yomi": frame?.rules ?? null, lang: frame?.lang ?? null };
+  const t = (ja, en) => (frame?.lang === "en" ? en : ja);
   let reason = "";
   const game = new URLSearchParams(location.search).get("game");
   const tell = (type, text) => parent.postMessage({ type, text }, location.origin);
@@ -41,8 +42,8 @@
   });
   // 読み込みの失敗(wasm が取れないなど)は、Macroquad の側で console.error になるだけなので、ここで先に確かめる
   const url = `wasm/${game}.wasm`;
-  if (!/^[a-z]+(-rules)?$/.test(game ?? "")) tell("crashed", "ゲームの名前が違います");
-  else if (!document.createElement("canvas").getContext("webgl")) tell("crashed", "このブラウザでは WebGL が使えません");
+  if (!/^[a-z]+(-rules)?$/.test(game ?? "")) tell("crashed", t("ゲームの名前が違います", "there is no such game"));
+  else if (!document.createElement("canvas").getContext("webgl")) tell("crashed", t("このブラウザでは WebGL が使えません", "WebGL is not available in this browser"));
   else load(url);
 
   const canvas = document.getElementById("glcanvas");

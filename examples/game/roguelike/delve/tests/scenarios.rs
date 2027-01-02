@@ -91,6 +91,7 @@ fn プレイヤー視点のログに隠れた情報が出ない() {
 /// 完成の定義: 全コマンド(仕込みを含む)が台本で1回以上使われ、`start` から クリアと死亡の両方に届く。
 #[test]
 fn 台本で全コマンドとクリアと死亡が出る() {
+    omochabox::Lang::En.set();
     let mut used = BTreeSet::new();
     let mut logs = String::new();
     for path in scenario_paths() {
@@ -104,8 +105,8 @@ fn 台本で全コマンドとクリアと死亡が出る() {
     for c in Rules::COMMANDS {
         assert!(used.contains(c.name), "{} を使う台本がない", c.name);
     }
-    assert!(logs.contains("終了: clear("));
-    assert!(logs.contains("終了: dead("));
+    assert!(logs.contains("finished: clear ("));
+    assert!(logs.contains("finished: dead ("));
     for reason in [
         "開始前",
         "もう始まっている",

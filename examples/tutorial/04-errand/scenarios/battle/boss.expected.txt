@@ -1,41 +1,41 @@
-[t   0] > begin boss 30 3 true 2  (行2)
+[t   0] > begin boss 30 3 true 2  (line 2)
          ・森のヌシがあらわれた
-[t   0] > attack  (行3)
+[t   0] > attack  (line 3)
          ・勇者の攻撃: 9 のダメージ
          ・敵の攻撃: 勇者に 8 のダメージ
-[t   0] > attack  (行4)
+[t   0] > attack  (line 4)
          ・勇者の攻撃: 8 のダメージ
          ・敵の攻撃: 勇者に 7 のダメージ
-[t   0] > attack  (行6)
+[t   0] > attack  (line 6)
          ・勇者の攻撃: 8 のダメージ
          ・敵は怒った
          ・敵は力をためている
-[t   0] > show  (行7)
+[t   0] > show  (line 7)
          → 森のヌシ HP 15/40 敵の行動 3 回 力をためている 怒っている / 勇者 HP 15/30 お金 10G 薬 3 剣
-[t   0] > defend  (行9)
+[t   0] > defend  (line 9)
          ・勇者は身を守っている
          ・敵の攻撃: 勇者に 12 のダメージ
-[t   0] > potion  (行10)
+[t   0] > potion  (line 10)
          ・薬を飲んだ(HP 18)
          ・敵の攻撃: 勇者に 11 のダメージ
-[t   0] > potion  (行11)
+[t   0] > potion  (line 11)
          ・薬を飲んだ(HP 22)
          ・敵は力をためている
-[t   0] > defend  (行13)
+[t   0] > defend  (line 13)
          ・勇者は身を守っている
          ・敵の攻撃: 勇者に 12 のダメージ
-[t   0] > potion  (行14)
+[t   0] > potion  (line 14)
          ・薬を飲んだ(HP 25)
          ・敵の攻撃: 勇者に 11 のダメージ
-[t   0] > attack  (行15)
+[t   0] > attack  (line 15)
          ・勇者の攻撃: 9 のダメージ
          ・敵は力をためている
-[t   0] > defend  (行16)
+[t   0] > defend  (line 16)
          ・勇者は身を守っている
          ・敵の攻撃: 勇者に 11 のダメージ
-[t   0] > attack  (行17)
+[t   0] > attack  (line 17)
          ・勇者の攻撃: 9 のダメージ
          ・戦闘の決着: 勝った(+0G)
-         ■ 終了: won(turns=10 hp=3)
-[t   0] > show  (行18)
+         ■ finished: won (turns=10 hp=3)
+[t   0] > show  (line 18)
          → 森のヌシ HP 0/40 敵の行動 10 回 怒っている / 勇者 HP 3/30 お金 10G 薬 0 剣

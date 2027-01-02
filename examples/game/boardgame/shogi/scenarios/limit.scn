@@ -1,0 +1,10 @@
+# 500 手で持将棋(SPEC K-09)
+setup "4k4/9/9/9/9/9/9/9/4K3R b - 500"
+move 1i1h
+# 500 手目が王手なら、王手が途切れるまで続く
+setup "4k4/9/9/9/9/9/9/9/4K3R b - 500"
+move 1i1a+
+move 5a5b
+move 1a1b
+move 5b5c
+move 1b2b

@@ -1,27 +1,31 @@
-//! 最小のロックステップ通信。
+//! Minimal lockstep networking.
 //!
-//! 全員が同じコマンド列を同じ順に適用すれば、決定論のルールは全員で同じ状態になる。
-//! そのために必要な最小限の手順を、通信路(`Transport`)に依存しない形で持つ。
+//! If everyone applies the same commands in the same order, deterministic rules give everyone the same state. This
+//! module holds the minimal procedure for that, independent of the connection (`Transport`).
 //!
-//! # 手順(1ティックぶん)
-//! 1. 各プレイヤーが、現在のティックに対するコマンドを `Lockstep::command` で出す(自分にも全員にも届く)
-//! 2. 出し終えたら `Lockstep::end_turn`(「このティックのコマンドは N 個で全部」と伝える)
-//! 3. `Lockstep::poll` で届いたものを取り込み、`Lockstep::try_advance` で
-//!    **全員の `end_turn` と、その数だけのコマンドが揃っていれば** 並び順規則どおりに適用して1ステップ進める
-//! 4. 進めたあとの状態ハッシュを全員に送り、互いのハッシュが食い違えば [`Lockstep::desync`] が最初のティックを返す
+//! # Procedure (one tick)
+//! 1. Each player issues commands for the current tick with `Lockstep::command` (they reach the player and everyone
+//!    else)
+//! 2. When done, each calls `Lockstep::end_turn`, which announces "my commands for this tick are these N"
+//! 3. `Lockstep::poll` takes in what has arrived. **If everyone's `end_turn` and that many commands are there**,
+//!    `Lockstep::try_advance` applies them in the defined order and advances one step
+//! 4. Each player then sends the state hash to everyone. If the hashes differ, [`Lockstep::desync`] returns the first
+//!    tick where they did
 //!
-//! 途中参加は、既存のプレイヤーが [`Message::snapshot`] を送り、参加者が [`Message::into_snapshot`] で受け取って
-//! `ValueRuntime::from_snapshot` から始める。参加するティックと参加者の追加(`add_player`)は、
-//! 全員が同じティックで行う約束(誰がいつ入れるかはゲーム側で決める)。
+//! To join late, an existing player sends [`Message::snapshot`], and the newcomer reads it with
+//! [`Message::into_snapshot`] and starts from `ValueRuntime::from_snapshot`. Everyone must add the newcomer
+//! (`add_player`) at the same tick; who may join and when is up to the game.
 //!
-//! # 通信路
-//! [`Transport`] は「1行の文字列を全員に送る」「届いた1行を取る」だけ。ソケット・WebSocket・Steam などは
-//! 利用者が実装する。テストと見本には、同じプロセス内でつなぐ [`Loopback`] がある。
-//! 通信路は順序を保証しなくてよい(遅れや入れ替わりは、ティックとコマンド数で吸収する)。
-//! 欠落(再送)と認証は扱わない。
+//! # Connections
+//! [`Transport`] only sends one line of text to everyone and takes one line that has arrived. You implement it for
+//! sockets, WebSocket, Steam and so on. For tests and samples there is [`Loopback`], which connects players within one
+//! process. A connection does not have to keep the order: delays and reordering are absorbed by the ticks and the
+//! command counts. Loss (resending) and authentication are not handled.
 //!
-//! 隠れ情報を相手のプログラムから隠すには、正本をホストだけが持ち役割ごとの見え方を送る
-//! [`Host`] / [`Client`] を使う(ルール集合が `omochabox::Observe` を実装しているとき)。
+//! To hide information from an opponent's program, use [`Host`] / [`Client`], where only the host has the full state
+//! and sends each role its view (for rule sets that implement `omochabox::Observe`).
+
+use omochabox::{__pick as pick, __tr as tr};
 
 mod host;
 
@@ -37,55 +41,55 @@ use std::fmt;
 use std::marker::PhantomData;
 use std::rc::Rc;
 
-/// 通信で交換する1通。1行の文字列(`Wire`)になる。
+/// One message exchanged between players. It becomes one line of text (`Wire`).
 #[derive(Clone, PartialEq, Eq, Debug)]
 #[non_exhaustive]
 pub enum Message {
-    /// コマンド: `format_command` の1行をそのまま運ぶ
+    /// A command, carried as the line of `format_command`
     Command {
-        /// 対象のティック
+        /// The tick it is for
         tick: u64,
-        /// 送信したプレイヤー
+        /// The player who sent it
         player: PlayerId,
-        /// プレイヤーごとの送信順
+        /// The sending order within the player
         seq: u32,
-        /// `RuleSet::format_command` の1行
+        /// The line of `RuleSet::format_command`
         line: String,
     },
-    /// 「このティックの自分のコマンドは `count` 個で全部」
+    /// "My commands for this tick are these `count`"
     Done {
-        /// 対象のティック
+        /// The tick it is for
         tick: u64,
-        /// 送信したプレイヤー
+        /// The player who sent it
         player: PlayerId,
-        /// そのティックに出したコマンドの数
+        /// The number of commands issued for that tick
         count: u32,
     },
-    /// 1ステップ進めた後(`tick` ステップ目)の状態ハッシュ
+    /// The state hash after advancing one step (at step `tick`)
     Hash {
-        /// 進めた後のティック
+        /// The tick after advancing
         tick: u64,
-        /// 送信したプレイヤー
+        /// The player who sent it
         player: PlayerId,
-        /// `state_hash` の値
+        /// The value of `state_hash`
         hash: u64,
     },
-    /// 途中参加用の状態の写し(`Snapshot::to_line` の1行)
+    /// A snapshot of the state for joining late (the line of `Snapshot::to_line`)
     Snapshot {
-        /// 写しの1行
+        /// The snapshot as one line
         line: String,
     },
 }
 
 impl Message {
-    /// 状態の写しを送る1通にする。
+    /// Makes a message that sends a snapshot.
     pub fn snapshot<S: Wire>(snapshot: &Snapshot<S>) -> Message {
         Message::Snapshot {
             line: snapshot.to_line(),
         }
     }
 
-    /// 写しの1通から状態の写しを取り出す。写しでなければ `None`。
+    /// Takes the snapshot out of a message. `None` if the message is not a snapshot.
     pub fn into_snapshot<S: Wire>(self) -> Option<Result<Snapshot<S>, WireError>> {
         match self {
             Message::Snapshot { line } => Some(Snapshot::from_line(&line)),
@@ -153,7 +157,7 @@ impl Wire for Message {
             }),
             "snap" => Ok(Message::Snapshot { line: r.text()? }),
             _ => Err(WireError::BadWord {
-                what: "メッセージの種類",
+                what: pick!("a message kind", "メッセージの種類"),
                 word: kind,
             }),
         }
@@ -170,15 +174,16 @@ impl<S: Wire> Wire for Snapshot<S> {
     }
 }
 
-/// 通信路。1行の文字列を送り、届いた1行を取るだけ。順序・到達は保証しなくてよい(欠落は扱わない)。
+/// A connection. It only sends one line of text and takes one that has arrived. It does not have to guarantee order
+/// or delivery (loss is not handled).
 pub trait Transport {
-    /// 他の全員へ1行を送る(自分には送らない)
+    /// Sends a line to everyone else (not to the sender)
     fn broadcast(&mut self, line: &str);
-    /// 届いている1行を取る(なければ `None`。待たない)
+    /// Takes one line that has arrived (`None` if there is none; it does not wait)
     fn recv(&mut self) -> Option<String>;
 }
 
-/// 同じプロセス内で `n` 人をつなぐ通信路(テスト・見本用)。
+/// A connection between `n` players within one process, for tests and samples.
 #[derive(Debug)]
 pub struct Loopback {
     me: usize,
@@ -186,7 +191,7 @@ pub struct Loopback {
 }
 
 impl Loopback {
-    /// `n` 人ぶんの端点を作る(0 番から)。
+    /// Creates the endpoints of `n` players, starting from number 0.
     pub fn group(n: usize) -> Vec<Loopback> {
         let inboxes = Rc::new(RefCell::new(vec![VecDeque::new(); n]));
         (0..n)
@@ -197,14 +202,14 @@ impl Loopback {
             .collect()
     }
 
-    /// 届いている分の並びを逆にする(到着順が入れ替わる状況を作る)。
+    /// Reverses what has arrived, to simulate messages arriving out of order.
     pub fn reverse_inbox(&mut self) {
         let mut inboxes = self.inboxes.borrow_mut();
         let reversed: VecDeque<String> = inboxes[self.me].drain(..).rev().collect();
         inboxes[self.me] = reversed;
     }
 
-    /// 後から参加する端点を足す。
+    /// Adds an endpoint for a player who joins later.
     pub fn join(&mut self) -> Loopback {
         let mut inboxes = self.inboxes.borrow_mut();
         inboxes.push(VecDeque::new());
@@ -229,57 +234,77 @@ impl Transport for Loopback {
     }
 }
 
-/// 受け取った1通を取り込めなかった理由(通信は続ける。呼び出し側がログに出すなど判断する)。
+/// Why a received message could not be used. Communication continues; the caller decides what to do, such as logging.
 #[derive(Clone, PartialEq, Eq, Debug)]
 #[non_exhaustive]
 pub enum NetIssue {
-    /// 1通を読めなかった(壊れた行)
+    /// The message could not be read (a broken line)
     BadMessage(String),
-    /// コマンドを読めなかった(未知のコマンド・引数の誤り)
+    /// The command could not be read (an unknown command or a bad argument)
     BadCommand(String),
-    /// コマンドを受け付けなかった(遅れ・重複)
+    /// The command was not accepted (late or duplicate)
     Rejected(RejectReason),
-    /// 参加者でないプレイヤーからの1通
+    /// A message from a player who is not in the game
     UnknownPlayer(PlayerId),
 }
 
 impl fmt::Display for NetIssue {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
-            NetIssue::BadMessage(why) => write!(f, "読めない1通: {why}"),
-            NetIssue::BadCommand(why) => write!(f, "読めないコマンド: {why}"),
-            NetIssue::Rejected(why) => write!(f, "受け付けなかったコマンド: {why}"),
-            NetIssue::UnknownPlayer(p) => write!(f, "参加者でないプレイヤー{}", p.0),
+            NetIssue::BadMessage(why) => write!(
+                f,
+                "{}",
+                tr!("unreadable message: {why}", "読めない1通: {why}")
+            ),
+            NetIssue::BadCommand(why) => write!(
+                f,
+                "{}",
+                tr!("unreadable command: {why}", "読めないコマンド: {why}")
+            ),
+            NetIssue::Rejected(why) => write!(
+                f,
+                "{}",
+                tr!("rejected command: {why}", "受け付けなかったコマンド: {why}")
+            ),
+            NetIssue::UnknownPlayer(p) => write!(
+                f,
+                "{}",
+                tr!(
+                    "player {} is not in the game",
+                    "参加者でないプレイヤー{}",
+                    p.0
+                )
+            ),
         }
     }
 }
 
-/// 自分のハッシュと、まだ比べていない相手。
+/// A player's own hash, and the peers it has not been compared with yet.
 struct Awaiting {
     hash: u64,
     players: BTreeSet<PlayerId>,
 }
 
-/// ロックステップで進める1人ぶんの参加者。
+/// One player advancing in lockstep.
 pub struct Lockstep<R: RuleSet, B, T> {
     runtime: B,
     transport: T,
     me: PlayerId,
     players: BTreeSet<PlayerId>,
     queue: CommandQueue<R>,
-    /// 次に出すコマンドの送信順
+    /// The sending order of the next command
     seq: u32,
-    /// 現在のティックに自分が出したコマンドの数
+    /// The number of commands this player issued for the current tick
     sent_this_tick: u32,
-    /// 自分が `end_turn` 済みのティック(`end_turn` の二重送信を避ける)
+    /// The tick for which this player already called `end_turn` (to avoid sending it twice)
     ended: Option<u64>,
-    /// (tick, player) → コマンド数
+    /// (tick, player) → number of commands
     done: BTreeMap<(u64, PlayerId), u32>,
-    /// 自分の、進めた後のティックごとのハッシュ。全員の分と比べ終わったら捨てる
+    /// This player's hash for each tick after advancing. Dropped once compared with everyone
     own_hashes: BTreeMap<u64, Awaiting>,
-    /// 自分がまだ進んでいないティックの、先に届いた他のプレイヤーのハッシュ
+    /// Hashes of other players that arrived early, for ticks this player has not reached
     early_hashes: BTreeMap<(u64, PlayerId), u64>,
-    /// ハッシュが食い違った最初のティック
+    /// The first tick where the hashes differed
     desync: Option<u64>,
     _rules: PhantomData<R>,
 }
@@ -288,7 +313,7 @@ impl<R: RuleSet, B: Runtime<R>, T: Transport> Lockstep<R, B, T>
 where
     R::State: fmt::Debug,
 {
-    /// `runtime` から始める参加者を作る。`players` は自分を含む全員。
+    /// Creates a player starting from `runtime`. `players` is everyone, including this player.
     pub fn new(runtime: B, transport: T, me: PlayerId, players: &[PlayerId]) -> Self {
         let mut set: BTreeSet<PlayerId> = players.iter().copied().collect();
         set.insert(me);
@@ -309,32 +334,32 @@ where
         }
     }
 
-    /// ランタイム(状態・ティックの参照用)
+    /// The runtime (to read the state and tick)
     pub fn runtime(&self) -> &B {
         &self.runtime
     }
 
-    /// ランタイムを書き換えられる形で借りる。`delta::Tracked` で包んだランタイムから
-    /// 差分を取り出す(`drain_deltas`)ときなど、状態を変えない操作のために使う。
+    /// Borrows the runtime mutably, for operations that do not change the state, such as taking the differences out of a
+    /// runtime wrapped in `delta::Tracked` (`drain_deltas`).
     ///
-    /// ここからコマンドを当てたりステップを進めたりしないこと。ほかの参加者と状態が食い違い、
-    /// 次のティックのハッシュで「ずれ」として検出される(進めるのは [`Lockstep::try_advance`] だけ)。
+    /// Do not apply commands or advance steps through it. The state would differ from the other players' and be detected
+    /// as a desync at the next tick's hash. Only [`Lockstep::try_advance`] advances the game.
     pub fn runtime_mut(&mut self) -> &mut B {
         &mut self.runtime
     }
 
-    /// 通信路(テストで到着順を入れ替えるときなど)
+    /// The connection (for example, to reorder arrivals in tests)
     pub fn transport_mut(&mut self) -> &mut T {
         &mut self.transport
     }
 
-    /// 参加者を足す。全員が同じティックで行うこと。
+    /// Adds a player. Everyone must do this at the same tick.
     pub fn add_player(&mut self, player: PlayerId) {
         self.players.insert(player);
     }
 
-    /// 現在のティックに対するコマンドを出す(自分の待ち行列に入れ、全員へ送る)。
-    /// すでに `end_turn` したティックには出せない(`false` を返す)。
+    /// Issues a command for the current tick: puts it in this player's queue and sends it to everyone.
+    /// Returns `false` if this player already called `end_turn` for the tick, because no more can be issued.
     pub fn command(&mut self, command: R::Command) -> bool {
         let tick = self.runtime.tick();
         if self.ended == Some(tick) {
@@ -356,7 +381,7 @@ where
         true
     }
 
-    /// 「このティックのコマンドは全部出した」と伝える。
+    /// Announces that all commands for this tick have been issued.
     pub fn end_turn(&mut self) {
         let tick = self.runtime.tick();
         if self.ended == Some(tick) {
@@ -372,7 +397,7 @@ where
         });
     }
 
-    /// 届いている分をすべて取り込む。取り込めなかったものを返す。
+    /// Takes in everything that has arrived. Returns what could not be used.
     pub fn poll(&mut self) -> Vec<NetIssue> {
         let mut issues = Vec::new();
         while let Some(line) = self.transport.recv() {
@@ -429,8 +454,8 @@ where
         }
     }
 
-    /// 全員の `end_turn` と、その数ぶんのコマンドが揃っていれば、1ステップ進めてイベントを返す。
-    /// 揃っていなければ `None`(何も変えない)。進めたら新しいティックのハッシュを全員に送る。
+    /// If everyone's `end_turn` and that many commands are there, advances one step and returns the events.
+    /// Otherwise returns `None` and changes nothing. After advancing, sends the hash of the new tick to everyone.
     pub fn try_advance(&mut self) -> Option<Vec<R::Event>> {
         let tick = self.runtime.tick();
         let ready = self.players.iter().all(|&p| {
@@ -456,13 +481,13 @@ where
         Some(events)
     }
 
-    /// 他のプレイヤーのハッシュと食い違った最初のティック(ずれがなければ `None`)。
-    /// 届いているハッシュだけで判定する(まだ届いていないティックは比べない)。
+    /// The first tick where the hash differed from another player's (`None` if there is no desync).
+    /// It only judges by the hashes that have arrived; ticks without one are not compared.
     pub fn desync(&self) -> Option<u64> {
         self.desync
     }
 
-    /// 進めたティックの自分のハッシュを、比べる相手と一緒に覚え、先に届いていた分と比べる。
+    /// Remembers this player's hash of a tick with the peers to compare it with, and compares the ones that came early.
     fn keep_hash(&mut self, tick: u64, hash: u64) {
         let me = self.me;
         let players: BTreeSet<PlayerId> =
@@ -481,7 +506,7 @@ where
         }
     }
 
-    /// 他のプレイヤーのハッシュを自分のものと比べる。自分が持っていないティック(参加する前)は比べない。
+    /// Compares another player's hash with this player's. Ticks this player does not have (before joining) are skipped.
     fn compare_hash(&mut self, tick: u64, player: PlayerId, theirs: u64) {
         let Some(own) = self.own_hashes.get_mut(&tick) else {
             return;

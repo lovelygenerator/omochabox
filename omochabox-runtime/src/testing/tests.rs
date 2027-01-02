@@ -83,8 +83,9 @@ pub mod skewed {
 }
 
 #[test]
-#[should_panic(expected = "1行の書式で往復できません")]
+#[should_panic(expected = "does not round-trip through the one-line format")]
 fn fuzz_は生成したコマンドが往復できないことを検出する() {
+    omochabox::Lang::En.set();
     Fuzz::<skewed::Rules>::new()
         .seeds(1..=1)
         .command(|rng, _| skewed::Command::Put {
@@ -118,8 +119,9 @@ fn even(_: &Count, after: &Count, _: &[u64]) -> Result<(), String> {
 }
 
 #[test]
-#[should_panic(expected = "不変条件が崩れました")]
+#[should_panic(expected = "the invariant is broken")]
 fn 既定ではルール1つごとに確かめるので_途中の状態の崩れを検出する() {
+    omochabox::Lang::En.set();
     Fuzz::<split::Rules>::new()
         .seeds(1..=3)
         .command_chance(0, 1)
@@ -154,8 +156,9 @@ fn 純粋なルールは2回実行しても同じ結果になる() {
 }
 
 #[test]
-#[should_panic(expected = "決定論が崩れました")]
+#[should_panic(expected = "determinism is broken")]
 fn ルールの外の状態に依存すると決定論の確認で失敗する() {
+    omochabox::Lang::En.set();
     Fuzz::<impure::Rules>::new()
         .seeds(1..=1)
         .command(|rng, _| impure::Command::Add { n: rng.below(10) })
@@ -297,8 +300,9 @@ pub mod two {
 }
 
 #[test]
-#[should_panic(expected = "一度も生成されなかったコマンド")]
+#[should_panic(expected = "commands that were never generated")]
 fn command_は全コマンドの生成漏れを検出する() {
+    omochabox::Lang::En.set();
     Fuzz::<two::Rules>::new()
         .seeds([1])
         .steps(20)
@@ -327,8 +331,9 @@ fn uncovered_で外したコマンドは生成漏れの検査に入らない() {
 }
 
 #[test]
-#[should_panic(expected = "というコマンドはありません")]
+#[should_panic(expected = "uncovered: there is no command")]
 fn uncovered_にない名前を書くと失敗する() {
+    omochabox::Lang::En.set();
     let _ = Fuzz::<two::Rules>::new().uncovered(["rest"]);
 }
 
@@ -424,8 +429,9 @@ fn 網羅の集計は複数の実行を足し合わせ_仕込みを除いて確�
 }
 
 #[test]
-#[should_panic(expected = "一度も出なかったラベル")]
+#[should_panic(expected = "labels that never appeared")]
 fn ラベルの集計は出なかったものを教える() {
+    omochabox::Lang::En.set();
     let runs = Fuzz::<pure::Rules>::new()
         .seeds(1..=3)
         .command(|rng, _| pure::Command::Add { n: rng.below(3) })
@@ -488,8 +494,9 @@ fn 網羅の集計はラベルの関数なしでイベントの種類を数え�
 }
 
 #[test]
-#[should_panic(expected = "一度も出なかったイベントの種類があります: [\"Reset\"]")]
+#[should_panic(expected = "kinds of events that never appeared: [\"Reset\"]")]
 fn イベントの種類の集計は出なかったものを教える() {
+    omochabox::Lang::En.set();
     let mut cover = Coverage::<kinds::Rules>::new();
     cover.add_events(&[Kind::Added { n: 1 }]);
     cover.assert_events(&["Added", "Reset"]);
@@ -687,8 +694,9 @@ fn driver_はコマンドとステップのイベントを返し_状態を持つ
 }
 
 #[test]
-#[should_panic(expected = "不変条件が崩れました: 奇数です")]
+#[should_panic(expected = "the invariant is broken: 奇数です")]
 fn driver_は操作のたびに不変条件を確かめる() {
+    omochabox::Lang::En.set();
     let mut d = super::Driver::<pure::Rules>::new(Count(0))
         .check(|_, _, after: &Count, _| even(&Count(0), after, &[]));
     d.command(pure::Command::Add { n: 2 });
@@ -711,6 +719,7 @@ fn driver_の検査は操作の種類を受け取る() {
 
 #[test]
 fn tally_は結果と属性の分布を数える() {
+    omochabox::Lang::En.set();
     let mut t = super::Tally::new();
     t.count("clear").count("clear").count("defeat");
     for v in [5, 1, 9, 3] {
@@ -724,12 +733,13 @@ fn tally_は結果と属性の分布を数える() {
     assert!(t.stats("turns").is_none());
     assert_eq!(
         t.to_string(),
-        "clear 2 / defeat 1(計 3)\n  score: 最小 1 / 中央 5 / 最大 9 / 平均 4.50(4 件)"
+        "clear 2 / defeat 1 (total 3)\n  score: min 1 / median 5 / max 9 / mean 4.50 (4 values)"
     );
 }
 
 #[test]
 fn tally_record_は進行の状態を数え_merge_で足し合わせる() {
+    omochabox::Lang::En.set();
     use omochabox::Status;
     let mut a = super::Tally::new();
     a.record(
@@ -751,7 +761,7 @@ fn tally_record_は進行の状態を数え_merge_で足し合わせる() {
     assert_eq!(a.stats("score").unwrap().sum, 13);
     assert_eq!(
         a.stats("score").unwrap().to_string(),
-        "最小 3 / 中央 10 / 最大 10 / 平均 6.50(2 件)"
+        "min 3 / median 10 / max 10 / mean 6.50 (2 values)"
     );
 }
 
@@ -786,8 +796,9 @@ fn driver_line_は台本の1行を当てる() {
 }
 
 #[test]
-#[should_panic(expected = "「fly 1」を読めません")]
+#[should_panic(expected = "cannot read `fly 1`")]
 fn driver_line_は読めない行で止まる() {
+    omochabox::Lang::En.set();
     super::Driver::<pure::Rules>::new(Count(0)).line("fly 1");
 }
 
@@ -831,7 +842,7 @@ fn at_most_ten(_: &Count, after: &Count, _: &[u64]) -> Result<(), String> {
 fn shrunk_lines(message: &str) -> Vec<String> {
     message
         .lines()
-        .skip_while(|l| !l.starts_with("最小化した再現手順"))
+        .skip_while(|l| !l.starts_with("shrunk reproduction"))
         .skip(1)
         .take_while(|l| l.starts_with("  "))
         .map(|l| l.trim().to_string())
@@ -840,6 +851,7 @@ fn shrunk_lines(message: &str) -> Vec<String> {
 
 #[test]
 fn 不変条件が崩れたら操作列を最小化した再現手順を添える() {
+    omochabox::Lang::En.set();
     let message = panic_message(|| {
         Fuzz::<pure::Rules>::new()
             .seeds([7])
@@ -850,10 +862,10 @@ fn 不変条件が崩れたら操作列を最小化した再現手順を添え�
             .check(at_most_ten)
             .run();
     });
-    assert!(message.contains("不変条件が崩れました"), "{message}");
-    assert!(message.contains("最小化した再現手順"), "{message}");
+    assert!(message.contains("the invariant is broken"), "{message}");
+    assert!(message.contains("shrunk reproduction"), "{message}");
     assert!(
-        message.contains("最小化した手順での崩れ: 10 を超えました"),
+        message.contains("failure of the shrunk reproduction: 10 を超えました"),
         "{message}"
     );
     let lines = shrunk_lines(&message);
@@ -872,6 +884,7 @@ fn 不変条件が崩れたら操作列を最小化した再現手順を添え�
 
 #[test]
 fn 最小化した手順を流し直すと同じように崩れる() {
+    omochabox::Lang::En.set();
     let message = panic_message(|| {
         Fuzz::<pure::Rules>::new()
             .seeds([3])
@@ -900,6 +913,7 @@ fn 最小化した手順を流し直すと同じように崩れる() {
 
 #[test]
 fn ルールの間で崩れたときはステップのルール名を添える() {
+    omochabox::Lang::En.set();
     let message = panic_message(|| {
         Fuzz::<split::Rules>::new()
             .seeds([1])
@@ -909,13 +923,14 @@ fn ルールの間で崩れたときはステップのルール名を添える()
     });
     assert_eq!(shrunk_lines(&message), ["step 1"], "{message}");
     assert!(
-        message.contains("(操作: step(ルール add_one))"),
+        message.contains("(operation: step (rule add_one))"),
         "{message}"
     );
 }
 
 #[test]
 fn shrink_false_なら最小化しない() {
+    omochabox::Lang::En.set();
     let message = panic_message(|| {
         Fuzz::<pure::Rules>::new()
             .seeds([7])
@@ -927,8 +942,8 @@ fn shrink_false_なら最小化しない() {
             .shrink(false)
             .run();
     });
-    assert!(message.contains("不変条件が崩れました"), "{message}");
-    assert!(!message.contains("最小化"), "{message}");
+    assert!(message.contains("the invariant is broken"), "{message}");
+    assert!(!message.contains("shrunk"), "{message}");
 }
 
 #[test]
@@ -971,6 +986,7 @@ fn trace_を指定しなければ記録しない() {
 
 #[test]
 fn 選択の幅はコマンドの使用回数と無効操作と有効手の数を数える() {
+    omochabox::Lang::En.set();
     // add 0 は無効(イベント 0)、add 1 は有効。reset は使わない
     let runs = Fuzz::<two::Rules>::new()
         .seeds([1, 2])
@@ -994,9 +1010,9 @@ fn 選択の幅はコマンドの使用回数と無効操作と有効手の数�
     assert_eq!(c.options().unwrap().median, 3);
     assert_eq!(c.forced_rate(), Some(333));
     let text = c.to_string();
-    assert!(text.contains("無効 33.3%"), "{text}");
-    assert!(text.contains("使われなかったコマンド: reset"), "{text}");
-    assert!(text.contains("1手だけ 33.3%"), "{text}");
+    assert!(text.contains("rejected 33.3%"), "{text}");
+    assert!(text.contains("unused commands: reset"), "{text}");
+    assert!(text.contains("only one 33.3%"), "{text}");
 }
 
 #[test]
@@ -1016,6 +1032,7 @@ fn 選択の幅は記録を指定しなければ使用回数だけを出す() {
 
 #[test]
 fn 状態の到達数は実行ごとの異なる状態と全体の累計を数える() {
+    omochabox::Lang::En.set();
     // 状態は 0 → 1 → 1(add 0 は変えない)→ 2 で、1回の実行は3状態。同じ操作列の2回目は新しい状態がない
     let runs = Fuzz::<two::Rules>::new()
         .seeds([1, 2])
@@ -1037,9 +1054,9 @@ fn 状態の到達数は実行ごとの異なる状態と全体の累計を数�
     assert_eq!(r.new_rate(2), 500);
     assert_eq!(r.new_rate(10), 500);
     let text = r.to_string();
-    assert!(text.contains("到達した状態 3(2 回の実行)"), "{text}");
+    assert!(text.contains("reached 3 states (2 runs)"), "{text}");
     assert!(
-        text.contains("最後の 1 回で新しい状態を見つけた実行 0.0%"),
+        text.contains("of the last 1 runs, 0.0% found new states"),
         "{text}"
     );
 }
@@ -1140,8 +1157,9 @@ fn driver_step_until_は条件まで進めて進めた数を返す() {
 }
 
 #[test]
-#[should_panic(expected = "2 ステップ進めても条件を満たしません")]
+#[should_panic(expected = "the condition is still false after 2 steps")]
 fn driver_step_until_は上限を超えたら止まる() {
+    omochabox::Lang::En.set();
     super::Driver::<pure::Rules>::new(Count(1)).step_until(|s| s.0 > 100, 2);
 }
 
@@ -1164,8 +1182,9 @@ fn driver_script_は_at_つきの台本を流し_不変条件を確かめる() {
 }
 
 #[test]
-#[should_panic(expected = "台本を読めません")]
+#[should_panic(expected = "cannot read the script")]
 fn driver_script_は読めない台本で止まる() {
+    omochabox::Lang::En.set();
     super::Driver::<pure::Rules>::new(Count(0)).script("fly 1\n");
 }
 
@@ -1178,7 +1197,8 @@ fn assert_snapshots_は台本のないディレクトリでは何もせずに通
 }
 
 #[test]
-#[should_panic(expected = "がありません(台本のディレクトリのパスを確かめてください)")]
+#[should_panic(expected = "does not exist (check the path of the script directory)")]
 fn assert_snapshots_はディレクトリがなければ失敗する() {
+    omochabox::Lang::En.set();
     super::assert_snapshots("/nonexistent/omochabox/scenarios", |_, _| String::new());
 }

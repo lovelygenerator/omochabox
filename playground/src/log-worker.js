@@ -10,10 +10,11 @@ const load = (name) =>
 // 見本のログと、yomi で書き換えたルールのログ。大きいので、使うときに初めて読み込む
 const engines = {};
 
-onmessage = async ({ data: { id, call, args } }) => {
+onmessage = async ({ data: { id, call, args, lang } }) => {
   try {
     const name = call === "runRules" || call === "runNew" ? "rules" : "log";
     const ready = await (engines[name] ??= load(name));
+    ready.setLanguage(lang);
     postMessage({ id, started: true });
     postMessage({ id, ...ready[call](...args) });
   } catch (e) {

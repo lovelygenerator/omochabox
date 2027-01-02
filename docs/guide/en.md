@@ -221,7 +221,8 @@ Fuzz::<Rules>::new()
 ```
 
 - **Snapshots**: `testing::assert_snapshots` runs every `*.scn` in a directory and compares the log with
-  `*.expected.txt`. Update with `BLESS=1` **only after reading the new output**
+  `*.expected.txt`. Update with `BLESS=1` **only after reading the new output**. The frame of the log is always in
+  English here; elsewhere `OMOCHABOX_LANG=ja` makes it Japanese
 - **Coverage**: `testing::Coverage` adds up `Fuzz` runs, scripts and hand-written events, then checks that every
   command, every event kind (`assert_events`), chosen labels (such as each `Ignored` reason) and every result appeared.
   Keep it in one test file
@@ -288,7 +289,7 @@ definitions. See the [catalog reference](../reference/catalog.md) (Japanese).
 | Learn by building | [Tutorials](02-tutorial.md): frog crossing (1 player, ticks), hidden-number duel (2 players), sealed-bid auction (3–5 players), small RPG with scenes, real-time territory game with lockstep |
 | Find a recipe | [examples/tips](../../examples/tips/README.md): one small crate per task |
 | Look up formats and APIs | [Reference](../reference/README.md) and the rustdoc (the crate-level docs have an English summary) |
-| See complete games | `examples/game/`: an RTS (`rts/skirmish`), a board game (`boardgame/frontier`), a roguelike (`roguelike/delve`) |
+| See complete games | `examples/game/`: an RTS (`rts/skirmish`), board games (`boardgame/frontier`, `boardgame/reversi`, `boardgame/chess`, `boardgame/shogi`, `boardgame/gomoku`), a roguelike (`roguelike/delve`) |
 
 The chapters of the Japanese guide map to this page as follows: 1 → §1, 2 → tutorials, 3 and 14 → §2, 4 → §3, 5 → §4,
 6 → §5, 7 → §6, 8 and 9 → §7, 10 → §8, 11 → §9, 12 and 13 → §10, 15 → §7 (stable names) and §4 (labels), 16 → §11,

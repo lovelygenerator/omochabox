@@ -19,9 +19,9 @@ cargo run -p tutorial-duel -- duel examples/tutorial/02-duel/scenarios/round.scn
 ## 9.2 text の読み方
 
 ```
-[回   1] > play p1 3  (行5)
+[回   1] > play p1 3  (line 5)
          ・p1 が 3 を伏せて出した
-[回   1] > show  (行7)
+[回   1] > show  (line 7)
          → 1回目 賞品 8 / 残りの賞品 1 2 3 4 5 6 7
 [回   2]
          ・開く: p1 3 / p2 5
@@ -30,10 +30,10 @@ cargo run -p tutorial-duel -- duel examples/tutorial/02-duel/scenarios/round.scn
 ```
 
 - `[回 1]` は見出しです。`#[rule(clock)]` があればゲームの時刻、なければステップ数(`Narrate::STEP` の語)が出ます
-- `> 操作 (行N)` は台本の行と、その行番号です。`repeat` の中の行には何回目か(`2/5`)が付きます
+- `> 操作 (line N)` は台本の行と、その行番号です。`repeat` の中の行には何回目か(`2/5`)が付きます
 - `・` はイベント、`→` は `show` の文言です
 - 操作のない見出しだけの行は、ステップで起きた出来事です(上の `[回 2]` は2人そろって開いたステップ)
-- 決着すると `■ 終了: clear(score=1230 lives=2)` のように出ます。順位があれば `順位 p3>p1=p2` が付きます
+- 決着すると `■ finished: clear (score=1230 lives=2)` のように出ます。順位があれば `rank p3>p1=p2` が付きます
 
 ## 9.3 jsonl の項目
 
@@ -60,7 +60,7 @@ cargo run -p tutorial-duel -- duel examples/tutorial/02-duel/scenarios/round.scn
 
 - **細かい出来事を省く**: `Narrate::minor` が真を返すイベント(雑魚の移動・流された)は、台本に `#!quiet` を書くとログから省かれます
 - **何も起きなかった操作を省く**: `#!format brief`
-- **折りたたみ**: `repeat` で同じ行が続いた区間は「… 同じ行が K 回」にまとまります。数だけが一定の幅で変わる区間は、最初と最後の行が残ります。折りたたむのは、残した行から元が分かるときだけです
+- **折りたたみ**: `repeat` で同じ行が続いた区間は `… same line, K times (…)` にまとまります。数だけが一定の幅で変わる区間は、最初と最後の行が残ります。折りたたむのは、残した行から元が分かるときだけです
 - **毎ティック起きることはイベントにしない**: 状態は `show` で見ます
 
 期待ログを文字列で間引くことはしません。省くものはイベントの側(`minor`)で決めます。

@@ -1,6 +1,6 @@
 [package]
 name = "omochabox-runtime"
-description = "Runtime for omochabox: runs rules, scenario scripts, logs, a CLI and testing helpers (fuzzing, playtest metrics). omochabox のランタイム: 実行・台本・ログ・CLI・テスト補助"
+description = "Runtime for omochabox: runs rules, scenario scripts, logs, a CLI and testing helpers (fuzzing, playtest metrics)"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
@@ -13,3 +13,4 @@ documentation = "https://docs.rs/omochabox-runtime"
 
 [dependencies]
 omochabox.workspace = true
+omochabox-bot.workspace = true

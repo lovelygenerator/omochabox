@@ -65,16 +65,28 @@ test("書き換えたルールの誤りは理由が返り、その後も続け�
 
 test("「新しく作る」のひな形は決着まで動き、誤りは理由が返って、その後も続けて使える", async () => {
   const engine = await instantiate(rulesModule);
-  for (const { name, rules, script } of JSON.parse(readFileSync(join(dist, "new.json"), "utf8"))) {
+  const all = JSON.parse(readFileSync(join(dist, "new.json"), "utf8"));
+  assert.equal(all.ja.length, all.en.length);
+  for (const { name, rules, script } of [...all.ja, ...all.en]) {
     const good = engine.runNew("", rules, script);
     assert.ok(good.ok, `${name}: ${good.text}`);
-    assert.match(good.text, /■ 終了: /, name);
+    assert.match(good.text, /■ finished: /, name);
     assert.ok(good.info.commands.length > 0, name);
     assert.match(good.core, /^pub struct State \{$/m, name);
     const bad = engine.runNew("", rules.replace(/^finish /m, "finis "), script);
     assert.equal(bad.ok || bad.dead, false);
     assert.match(bad.text, /^ルール:\d+:1: エラー: ここに書けるのは/);
   }
+});
+
+test("英語にすると、誤りの文だけが英語になる", async () => {
+  const engine = await instantiate(rulesModule);
+  engine.setLanguage("en");
+  const source = rulesOf("frog");
+  const run = (from, to) => engine.runRules("frog", "", source.replace(from, to), "start 1\nstep 3\nshow\n").text;
+  assert.match(run("const LIVES: int = 3", "const LIVES int = 3"), /^Rules:10:\d+: error: /);
+  assert.match(run("n.time_left -= 1", "n.time_left = 1 / 0"), /^the rules stopped in fn clock .*\(in frog::clock, line \d+\)/);
+  assert.match(run("const LIVES: int = 3", "const LIVES: int = 7"), /残機7/);
 });
 
 test("共有リンクは元に戻り、壊れたものは無視する", async () => {

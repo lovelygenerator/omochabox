@@ -49,8 +49,9 @@ mod impure {
 }
 
 #[test]
-#[should_panic(expected = "決定論が崩れました")]
+#[should_panic(expected = "determinism is broken")]
 fn ルールの外の状態に頼ると二度流しの比較で見つかる() {
+    omochabox::Lang::En.set();
     Fuzz::<impure::rules::Rules>::new()
         .seeds(1..=3)
         .command(|_, _| impure::rules::Command::Bump)

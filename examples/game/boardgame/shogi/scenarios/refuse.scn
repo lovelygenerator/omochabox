@@ -1,0 +1,18 @@
+# 指せない手と、受け付けない操作(SPEC 4 章)
+move 5e5d       # 駒がない
+move 3c3d       # 相手の駒
+move 7g7e       # そこへは動けない
+move 7g7f+      # 敵陣ではないので成れない
+move P*5e       # 持ち駒にない
+declare         # 玉が敵陣にいない
+move 7g7f
+move 3c3d
+move 8h3c+
+move 8b4b
+move 3c4b
+move 5a4b
+move R*8b
+move 9c9d       # 王手を放っておけない
+move 4b3c
+resign
+move 9c9d       # もう決着した

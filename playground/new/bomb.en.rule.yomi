@@ -1,0 +1,39 @@
+// A bomb. Once lit, the fuse burns down by one every step, and the bomb explodes when it runs out.
+
+state {
+    fuse: Option<int> = None
+    exploded: bool = false
+}
+
+event {
+    Lit(left: int)     "the fuse is lit (${left} left)"
+    Burning(left: int) "fizz... ${left} left"
+    Exploded           "BOOM!"
+    Ignored            "nothing happens"
+}
+
+command light(fuse: int) {
+    // if the condition does not hold, emit Ignored and stop here
+    require !s.exploded && s.fuse == None && fuse > 0 else Ignored
+    s.fuse = Some(fuse)
+    emit Lit(fuse)
+}
+
+step burn {
+    if let Some(left) = s.fuse {
+        if left > 1 {
+            s.fuse = Some(left - 1)
+            emit Burning(left - 1)
+        } else {
+            s.fuse = None
+            s.exploded = true
+            emit Exploded
+        }
+    }
+}
+
+finish "boom" if s.exploded
+
+show {
+    line match s.fuse { Some(left) => "the fuse is burning (${left} left)", None => "the fuse is not lit" }
+}

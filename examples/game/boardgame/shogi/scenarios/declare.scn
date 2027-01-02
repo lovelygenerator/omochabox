@@ -1,0 +1,11 @@
+# 入玉宣言(SPEC R-030)。条件を1つずつ満たしていく
+setup "+P+P+P+P+P+P+P+P+P/4K4/9/9/9/9/9/9/4k4 b 2R2BG 1"
+declare         # 敵陣の駒が9枚
+setup "+P+P+P+P+P+P+P+P+P/4KG3/9/9/9/9/9/9/4k4 b RB2GS 1"
+declare         # 23 点
+setup "+P+P+P+P+P+P+P+P+P/4KG3/9/9/9/9/9/4r4/4k4 b R2BP 1"
+declare         # 王手がかかっている
+setup "+P+P+P+P+P+P+P+P+P/4KG3/9/9/9/9/9/9/4k4 b RB2G2S 1"
+declare         # 24 点で引き分け
+setup "+P+P+P+P+P+P+P+P+P/4KG3/9/9/9/9/9/9/4k4 b 2R2BP 1"
+declare         # 31 点で勝ち

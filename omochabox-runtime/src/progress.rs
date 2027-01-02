@@ -1,21 +1,22 @@
-//! 進行の状態(`RuleSet::status`。`#[rule(status)]` で宣言する)を使う外周の補助。
+//! Helpers that use the progress of a game (`RuleSet::status`, declared with `#[rule(status)]`).
 //!
-//! 入力待ちか決着まで `step` を進める `advance`。
-//! 台本の `advance`、多数のシードを流す集計の土台になる。
+//! `advance` runs `step` until the game waits for input or ends. It is the basis of `advance` in scripts and of
+//! tallies over many seeds.
 
+use omochabox::__tr as tr;
 use std::fmt;
 
 use omochabox::{RuleSet, Status};
 
 use crate::runtime::Runtime;
 
-/// `advance` の既定の上限ステップ数。決着も入力待ちも来ない(無限に進む)ルールを見つけるための安全網。
+/// The default step limit of `advance`: a safety net that catches rules that never end and never wait for input.
 pub const ADVANCE_LIMIT: u64 = 100_000;
 
-/// 上限まで進めても、入力待ちにも決着にもならなかった。
+/// The game neither waited for input nor ended within the limit.
 #[derive(Clone, PartialEq, Eq, Debug)]
 pub struct AdvanceLimit {
-    /// 進めたステップ数の上限
+    /// The maximum number of steps
     pub limit: u64,
 }
 
@@ -23,23 +24,23 @@ impl fmt::Display for AdvanceLimit {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         write!(
             f,
-            "{} ステップ進めても入力待ちにも決着にもなりません(ルールが進行を止めていない可能性があります)",
+            "{}", tr!("still neither awaiting input nor finished after {} steps (the rules may never stop the game)", "{} ステップ進めても入力待ちにも決着にもなりません(ルールが進行を止めていない可能性があります)",
             self.limit
-        )
+        ))
     }
 }
 
 impl std::error::Error for AdvanceLimit {}
 
-/// 入力待ち(`AwaitingInput`)か決着(`Finished`)になるまで `step` を進め、そのときの状態を返す。
+/// Runs `step` until the game waits for input (`AwaitingInput`) or ends (`Finished`), and returns that status.
 ///
-/// すでに `Running` でなければ、1ステップも進めずに返す。`on_step` は 1 ステップごとに、
-/// 進めた後のランタイムとそのステップのイベントを受け取る(ログ用)。
-/// `limit` ステップ進めても `Running` のままなら `AdvanceLimit` を返す。
+/// If the status is already something other than `Running`, it returns without advancing. After each step,
+/// `on_step` receives the runtime and the events of that step (for logging). If the status is still `Running` after
+/// `limit` steps, it returns `AdvanceLimit`.
 ///
 /// # Errors
 ///
-/// `limit` ステップ進めても `Running` のままのとき(`AdvanceLimit`)。
+/// If the status is still `Running` after `limit` steps (`AdvanceLimit`).
 pub fn advance<R, B>(
     runtime: &mut B,
     limit: u64,
@@ -52,7 +53,7 @@ where
     advance_by::<R, B>(runtime, R::status, limit, on_step)
 }
 
-/// `advance` の、状態から `Status` を求める関数を渡す版(外周の内部用)。
+/// `advance` with the function that gets the `Status` from a state passed in (internal).
 pub(crate) fn advance_by<R, B>(
     runtime: &mut B,
     status: fn(&R::State) -> Status,

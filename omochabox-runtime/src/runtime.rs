@@ -1,41 +1,41 @@
-//! ルールを実行する部分(ランタイム)。ここをアダプタとして差し替えられるようにする。
+//! The part that runs the rules (the runtime), kept behind an adapter so that it can be swapped.
 //!
-//! 外周(シナリオ実行・CLI・描画)は `Runtime` トレイトだけを使う。
-//! ルール(`RuleSet`)も外周も、状態がどこにどう保存されているかを知らない。
+//! Everything around it (running scripts, the CLI, rendering) uses only the `Runtime` trait.
+//! Neither the rules (`RuleSet`) nor the outside know where or how the state is stored.
 //!
-//! いまある実装:
-//!   - `ValueRuntime` : 状態を1つの値としてそのまま持つ(標準)
-//!   - `Recorded`     : 別のランタイムを包み、与えたコマンドをティックつきで記録する(リプレイ用)
+//! The implementations so far:
+//!   - `ValueRuntime`: holds the state as one value (the standard one)
+//!   - `Recorded`: wraps another runtime and records the commands with their ticks (for replay)
 //!
-//! 状態の正本は常にランタイムが値で持つ。ECS・エンジン(例: Bevy)へのブリッジは別クレートに置き、
-//! ランタイムを包んで、状態とイベントから ECS 側へ表示用の写し(射影)を作る。
-//! ECS 側から状態を直接書き換えない(変更の入口はコマンドだけ。決定論とリプレイのため)。
-//! そのため `state()` は参照を返せばよい。参照を返せないランタイムが現れたら、
-//! 戻り値を関連型(`Deref<Target = State>`)に変える。
+//! The runtime always owns the state as a value. A bridge to an ECS or an engine (such as Bevy) lives in its own
+//! crate, wraps a runtime, and builds a copy for display (a projection) on the ECS side from the state and events.
+//! The ECS never writes the state directly: commands are the only way in, for the sake of determinism and replay.
+//! That is why `state()` can simply return a reference. If a runtime that cannot return one appears, the return type
+//! will become an associated type (`Deref<Target = State>`).
 
 use crate::sync::Snapshot;
 use omochabox::RuleSet;
 
-/// ルールの実行と状態の保存を担うアダプタ。
+/// The adapter that runs rules and stores the state.
 pub trait Runtime<R: RuleSet> {
-    /// コマンドを適用する。
+    /// Applies a command.
     fn command(&mut self, command: R::Command) -> Vec<R::Event>;
-    /// 1ステップ(ターン制なら1ターン、リアルタイムなら1ティック)進める。
+    /// Advances one step (one turn or one tick).
     fn step(&mut self) -> Vec<R::Event>;
-    /// これまでに進めたステップ数。
+    /// The number of steps so far.
     fn tick(&self) -> u64;
-    /// 現在の状態(読み取り専用)。
+    /// The current state (read-only).
     fn state(&self) -> &R::State;
 }
 
-/// 状態を1つの値として持つランタイム。
+/// A runtime that holds the state as one value.
 pub struct ValueRuntime<R: RuleSet> {
     state: Option<R::State>,
     tick: u64,
 }
 
 impl<R: RuleSet> ValueRuntime<R> {
-    /// 状態から作る。ステップ数は 0 から始まる
+    /// Creates a runtime from a state. The step count starts at 0
     pub fn from_state(state: R::State) -> Self {
         Self {
             state: Some(state),
@@ -43,7 +43,7 @@ impl<R: RuleSet> ValueRuntime<R> {
         }
     }
 
-    /// 現在の状態とティックの写しを取る。
+    /// Takes a copy of the current state and tick.
     pub fn snapshot(&self) -> Snapshot<R::State>
     where
         R::State: Clone,
@@ -54,7 +54,7 @@ impl<R: RuleSet> ValueRuntime<R> {
         }
     }
 
-    /// 写しの時点から再開する(巻き戻し・途中参加)。
+    /// Resumes from a snapshot (rolling back, joining late).
     pub fn from_snapshot(snapshot: Snapshot<R::State>) -> Self {
         Self {
             state: Some(snapshot.state),
@@ -66,7 +66,7 @@ impl<R: RuleSet> ValueRuntime<R> {
         &mut self,
         rule: impl FnOnce(R::State) -> omochabox::Outcome<R::State, R::Event>,
     ) -> Vec<R::Event> {
-        let out = rule(self.state.take().expect("状態は常にある"));
+        let out = rule(self.state.take().expect("the state is always present"));
         self.state = Some(out.state);
         out.events
     }
@@ -97,19 +97,19 @@ impl<R: RuleSet> Runtime<R> for ValueRuntime<R> {
     }
 
     fn state(&self) -> &R::State {
-        self.state.as_ref().expect("状態は常にある")
+        self.state.as_ref().expect("the state is always present")
     }
 }
 
-/// 別のランタイムを包み、コマンドを「何ステップ目に与えたか」と一緒に記録する。
-/// ルールは決定論なので、この記録だけで同じ結果を再現できる(リプレイ・不具合の再現・同期対戦)。
+/// Wraps another runtime and records each command together with the step at which it was given.
+/// Rules are deterministic, so this record alone reproduces the result (replay, bug reports, lockstep play).
 pub struct Recorded<R: RuleSet, B> {
     inner: B,
     log: Vec<(u64, R::Command)>,
 }
 
 impl<R: RuleSet, B: Runtime<R>> Recorded<R, B> {
-    /// `inner` を包む。記録は空から始まる
+    /// Wraps `inner`. The record starts empty
     pub fn new(inner: B) -> Self {
         Self {
             inner,
@@ -117,7 +117,7 @@ impl<R: RuleSet, B: Runtime<R>> Recorded<R, B> {
         }
     }
 
-    /// これまでに与えたコマンドを、与えた時点のステップ数つきで返す
+    /// The commands given so far, each with the step count at that moment
     pub fn log(&self) -> &[(u64, R::Command)] {
         &self.log
     }
@@ -142,7 +142,7 @@ impl<R: RuleSet, B: Runtime<R>> Runtime<R> for Recorded<R, B> {
     }
 }
 
-/// 記録したコマンド列を、別のランタイムで `until` ステップ目まで再生する。
+/// Replays recorded commands on another runtime, up to step `until`.
 pub fn replay<R: RuleSet, B: Runtime<R>>(
     log: &[(u64, R::Command)],
     mut runtime: B,

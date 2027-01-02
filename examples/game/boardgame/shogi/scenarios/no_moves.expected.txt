@@ -1,0 +1,4 @@
+[手   0] > setup "+R+N+SGKG+S+N+R/+B+N+SG+LG+S+N+B/P+LPP+LPP+LP/1P2P2P1/9/9/9/9/4k4 b 9P 200"  (line 2)
+         ・局面を仕込んだ(先手の番)
+         ・後手の勝ち(指せる手がない)
+         ■ finished: gote_win (reason=no_moves plies=199 rank gote>sente)

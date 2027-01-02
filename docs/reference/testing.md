@@ -114,6 +114,7 @@ Fuzz::<Rules>::new()
 - `RolePolicy::choose(rng, role, view, seen)` は、役割から見た状態と、前に選んでから見えたイベントを受け取る。伏せた値は伏せたまま渡る。
 - `FnMut(&mut Rng, &Role, &View) -> Option<Command>` も、そのまま使える。
 - `Seats::new().seat(役割, 遊び手)…` で席に並べる。
+- 対戦相手([`omochabox-bot`](bot.md) の `Bot`)は `.bot(役割, 対戦相手)` で席に着ける。画面と同じ相手を計測に使える。
 - `Seats` が聞くのは、入力待ちで待っている役割(`awaiting_roles` の名前)だけである。名前がなければ全員に聞く。
 - 聞く順は、乱数で決めた席からの順である。最初に返った手を使う。
 - `Seats` は、仕込みのコマンドから出たイベントを席に渡さない。

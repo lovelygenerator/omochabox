@@ -1,0 +1,7 @@
+# 請求しなくても、5回目で自動で引き分けになる(SPEC R-020)
+repeat 4
+  move g1f3
+  move g8f6
+  move f3g1
+  move f6g8
+end

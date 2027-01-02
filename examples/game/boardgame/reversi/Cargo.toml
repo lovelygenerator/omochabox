@@ -1,0 +1,20 @@
+[package]
+name = "game-boardgame-reversi"
+description = "見本の題材: リバーシ(8×8 の盤で相手の石を挟んで返す、2人の完全情報のターン制。boardgame の検証用)"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+publish = false
+
+[[bin]]
+name = "reversi"
+path = "src/main.rs"
+
+# 方針: ルールのファイル(src/ の main.rs・narration.rs 以外)は omochabox・omochabox-kit・omochabox-bot だけを使う。
+# examples/misc/purity のテストがソースを検査する。
+[dependencies]
+omochabox.workspace = true
+omochabox-kit.workspace = true
+omochabox-bot.workspace = true
+omochabox-runtime.workspace = true

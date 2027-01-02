@@ -1,0 +1,11 @@
+# 同じ局面が3回現れたら請求できる(SPEC R-032)
+def round
+  move g1f3
+  move g8f6
+  move f3g1
+  move f6g8
+end
+call round
+claim_draw      # まだ2回
+call round
+claim_draw

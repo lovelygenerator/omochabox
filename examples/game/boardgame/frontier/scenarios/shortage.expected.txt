@@ -1,69 +1,69 @@
-[手番   0] > camp p1 v13  (行4)
+[手番   0] > camp p1 v13  (line 4)
          ・p1 が v13 に野営地
-[手番   0] > trail p1 e20  (行5)
+[手番   0] > trail p1 e20  (line 5)
          ・p1 が e20 に街道(費用なし)
-[手番   0] > camp p2 v10  (行6)
+[手番   0] > camp p2 v10  (line 6)
          ・p2 が v10 に野営地
-[手番   0] > trail p2 e16  (行7)
+[手番   0] > trail p2 e16  (line 7)
          ・p2 が e16 に街道(費用なし)
-[手番   0] > camp p3 v31  (行8)
+[手番   0] > camp p3 v31  (line 8)
          ・p3 が v31 に野営地
-[手番   0] > trail p3 e45  (行9)
+[手番   0] > trail p3 e45  (line 9)
          ・p3 が e45 に街道(費用なし)
-[手番   0] > camp p4 v42  (行10)
+[手番   0] > camp p4 v42  (line 10)
          ・p4 が v42 に野営地
-[手番   0] > trail p4 e60  (行11)
+[手番   0] > trail p4 e60  (line 11)
          ・p4 が e60 に街道(費用なし)
-[手番   0] > camp p4 v52  (行12)
+[手番   0] > camp p4 v52  (line 12)
          ・p4 が v52 に野営地
          ・p4 が最初の資源 spice=1
-[手番   0] > trail p4 e67  (行13)
+[手番   0] > trail p4 e67  (line 13)
          ・p4 が e67 に街道(費用なし)
-[手番   0] > camp p3 v33  (行14)
+[手番   0] > camp p3 v33  (line 14)
          ・p3 が v33 に野営地
          ・p3 が最初の資源 salt=1
-[手番   0] > trail p3 e49  (行15)
+[手番   0] > trail p3 e49  (line 15)
          ・p3 が e49 に街道(費用なし)
-[手番   0] > camp p2 v21  (行16)
+[手番   0] > camp p2 v21  (line 16)
          ・p2 が v21 に野営地
          ・p2 が最初の資源 salt=1,spice=1
-[手番   0] > trail p2 e32  (行17)
+[手番   0] > trail p2 e32  (line 17)
          ・p2 が e32 に街道(費用なし)
-[手番   0] > camp p1 v4  (行18)
+[手番   0] > camp p1 v4  (line 18)
          ・p1 が v4 に野営地
          ・p1 が最初の資源 copper=1
-[手番   0] > trail p1 e7  (行19)
+[手番   0] > trail p1 e7  (line 19)
          ・p1 が e7 に街道(費用なし)
          ・初期配置を終えた
          ・手番 1 p1
-[手番   1] > grant p3 water=19  (行23)
+[手番   1] > grant p3 water=19  (line 23)
          ・[仕込み] p3 に water=19
-[手番   1] > grant p1 copper=18  (行24)
+[手番   1] > grant p1 copper=18  (line 24)
          ・[仕込み] p1 に copper=18
-[手番   1] > rig 2 2  (行27)
+[手番   1] > rig 2 2  (line 27)
          ・[仕込み] 次の目 2+2
-[手番   1] > roll p1  (行28)
+[手番   1] > roll p1  (line 28)
          ・p1 のサイコロ 2+2=4
          ・p2 が生産 cloth=1
          ・銀行の water が足りず配らない(割り当て 2 枚)
-[手番   1] > pass p1  (行29)
+[手番   1] > pass p1  (line 29)
          ・p1 が手番 1 を終えた
          ・手番 2 p2
-[手番   2] > rig 5 5  (行31)
+[手番   2] > rig 5 5  (line 31)
          ・[仕込み] 次の目 5+5
-[手番   2] > roll p2  (行32)
+[手番   2] > roll p2  (line 32)
          ・p2 のサイコロ 5+5=10
          ・p1 が生産 copper=1
          ・p2 が生産 spice=1
-[手番   2] > pass p2  (行34)
+[手番   2] > pass p2  (line 34)
          ・p2 が手番 2 を終えた
          ・手番 3 p3
-[手番   3] > rig 5 5  (行35)
+[手番   3] > rig 5 5  (line 35)
          ・[仕込み] 次の目 5+5
-[手番   3] > roll p3  (行36)
+[手番   3] > roll p3  (line 36)
          ・p3 のサイコロ 5+5=10
          ・p2 が生産 spice=1
-[手番   3] > show  (行37)
+[手番   3] > show  (line 37)
          → 手番 3 p3(Main)  砂嵐 h10  銀行 salt=18,spice=16,cloth=19,water=1  山札 23
          → 盤:
          →          h1 銅10    h2 織 3    h3 塩 9 

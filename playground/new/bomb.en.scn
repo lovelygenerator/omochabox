@@ -1,0 +1,5 @@
+light 3
+show
+# it cannot be lit again while it burns
+light 5
+step until finished max 10

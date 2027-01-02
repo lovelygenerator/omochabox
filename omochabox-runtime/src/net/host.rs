@@ -1,19 +1,24 @@
-//! 正本を持つ側(ホスト)が、役割ごとの見え方だけを送る通信([`Host`] / [`Client`])。
+//! Networking where the side that owns the state (the host) sends each role only its view ([`Host`] / [`Client`]).
 //!
-//! ロックステップ([`Lockstep`](super::Lockstep))は全員が状態全体を持つので、隠れ情報を相手のプログラムから
-//! 隠せない。こちらは正本の状態をホストだけが持ち、参加者には**その役割から見た状態**
-//! ([`Observe::view`])と**その役割に見えたイベント**([`omochabox::Visibility::event_as`])だけを送る。
+//! In lockstep ([`Lockstep`](super::Lockstep)) everyone has the full state, so information cannot be hidden from an
+//! opponent's program. Here only the host has the real state, and sends participants only **the state as their role
+//! sees it** ([`Observe::view`]) and **the events that role saw** ([`omochabox::Visibility::event_as`]).
 //!
-//! # 手順
-//! 1. ホストが参加者を役割つきで迎える(`join`)。参加者は [`Client::new`] で同じ役割を名乗る
-//! 2. 参加者はコマンドを [`Client::command_line`] の1行にして送り、ホストは [`Host::receive`] で受け取る。
-//!    ホストは読めない行・知らない参加者・その役割が出してはいけないコマンド([`Observe::may_issue`])を拒む
-//! 3. ホストは受け取った順にコマンドを当て([`Host::apply`])、ティック制なら1ステップ進める([`Host::step`])
-//! 4. [`Host::flush`] が参加者ごとの [`Update`](ティック・見え方・見えたイベント)を作る。参加者は
-//!    [`Client::apply`] で受け取る。見え方とイベントが `Wire` を実装していれば、`Update` も1行の文字列になる
+//! # Procedure
+//! 1. The host lets a participant in with a role (`join`). The participant claims the same role in [`Client::new`]
+//! 2. The participant sends commands as the lines of [`Client::command_line`], and the host takes them with
+//!    [`Host::receive`]. The host refuses unreadable lines, unknown participants, and commands that the role may not
+//!    issue ([`Observe::may_issue`])
+//! 3. The host applies the commands in the order received ([`Host::apply`]), and in a tick-based game advances one step
+//!    ([`Host::step`])
+//! 4. [`Host::flush`] makes an [`Update`] for each participant (the tick, the view and the events seen), which the
+//!    participant takes with [`Client::apply`]. If the view and the events implement `Wire`, an `Update` is also one
+//!    line of text
 //!
-//! 通信路は扱わない(1対1で行を運べればよい)。認証(参加者が名乗った役割が本当か)は扱わない。
+//! The connection is not handled here (anything that carries lines one to one will do). Neither is authentication,
+//! that is, whether participants really have the role they claim.
 
+use omochabox::__tr as tr;
 use std::collections::BTreeMap;
 use std::fmt;
 
@@ -22,24 +27,25 @@ use omochabox::{Observe, ParseCommandError, RuleSet};
 
 use crate::runtime::{Runtime, ValueRuntime};
 
-/// ホストが振る参加者の番号(迎えた順に 1, 2, …)。
+/// The number the host gives a participant (1, 2, … in the order they joined).
 #[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Debug)]
 pub struct ClientId(pub u32);
 
-/// ホストが参加者に送る1通: ティック・その役割から見た状態・前の1通から見えたイベント。
+/// What the host sends a participant: the tick, the state as the role sees it, and the events it saw since the last
+/// one.
 #[derive(Clone, PartialEq, Debug)]
 #[non_exhaustive]
 pub struct Update<V, E> {
-    /// 送った時点のティック(進めたステップ数)
+    /// The tick when it was sent (the number of steps taken)
     pub tick: u64,
-    /// その役割から見た状態
+    /// The state as the role sees it
     pub view: V,
-    /// 前の1通の後に起きた、その役割に見えたイベント(古い順。伏せた値は伏せたまま)
+    /// The events after the last update that the role could see (oldest first; redacted values stay redacted)
     pub events: Vec<E>,
 }
 
 impl<V, E> Update<V, E> {
-    /// ティック・見え方・イベントから作る(受け取った側が組み立てるときに使う)。
+    /// Creates one from a tick, a view and events (for the receiving side to put it together).
     pub fn new(tick: u64, view: V, events: Vec<E>) -> Self {
         Self { tick, view, events }
     }
@@ -61,25 +67,25 @@ impl<V: Wire, E: Wire> Wire for Update<V, E> {
     }
 }
 
-/// 参加者と、その参加者への1通([`Host::flush`] の戻り値)。
+/// A participant and what to send it (the return value of [`Host::flush`]).
 pub type Outgoing<R> = (
     ClientId,
     Update<<R as Observe>::View, <R as RuleSet>::Event>,
 );
 
-/// ホストが届いた行を受け付けなかった理由。
+/// Why the host did not accept a line.
 #[derive(Clone, PartialEq, Debug)]
 #[non_exhaustive]
 pub enum HostError {
-    /// 迎えていない参加者
+    /// The participant never joined
     UnknownClient(ClientId),
-    /// コマンドとして読めない行
+    /// The line cannot be read as a command
     BadLine(ParseCommandError),
-    /// その役割が出してはいけないコマンド(`Observe::may_issue` が偽)
+    /// The role may not issue this command (`Observe::may_issue` is false)
     NotAllowed {
-        /// 出した参加者の役割(名前)
+        /// The role (name) of the participant
         role: String,
-        /// コマンドの1行
+        /// The command as one line
         command: String,
     },
 }
@@ -87,10 +93,32 @@ pub enum HostError {
 impl fmt::Display for HostError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
-            HostError::UnknownClient(id) => write!(f, "参加者 {} は迎えていません", id.0),
-            HostError::BadLine(e) => write!(f, "コマンドとして読めません: {e}"),
+            HostError::UnknownClient(id) => write!(
+                f,
+                "{}",
+                tr!(
+                    "participant {} has not joined",
+                    "参加者 {} は迎えていません",
+                    id.0
+                )
+            ),
+            HostError::BadLine(e) => write!(
+                f,
+                "{}",
+                tr!(
+                    "cannot read the line as a command: {e}",
+                    "コマンドとして読めません: {e}"
+                )
+            ),
             HostError::NotAllowed { role, command } => {
-                write!(f, "役割 {role} はコマンド「{command}」を出せません")
+                write!(
+                    f,
+                    "{}",
+                    tr!(
+                        "the role {role} may not issue `{command}`",
+                        "役割 {role} はコマンド「{command}」を出せません"
+                    )
+                )
             }
         }
     }
@@ -100,18 +128,18 @@ impl std::error::Error for HostError {}
 
 struct Guest<R: Observe> {
     role: R::Role,
-    /// 前の1通の後に見えたイベント
+    /// The events seen since the last update
     seen: Vec<R::Event>,
-    /// 前に送った見え方(変わらなければ、イベントがない限り送らない)
+    /// The last view sent (if it has not changed, nothing is sent unless there are events)
     sent: Option<R::View>,
 }
 
-/// 正本の状態を持ち、参加者ごとに見え方だけを送るホスト。
+/// A host that owns the real state and sends each participant only its view.
 pub struct Host<R: Observe> {
     runtime: ValueRuntime<R>,
     guests: BTreeMap<ClientId, Guest<R>>,
     next: u32,
-    /// 受け取った順のコマンド
+    /// Commands, in the order received
     pending: Vec<R::Command>,
 }
 
@@ -119,7 +147,7 @@ impl<R: Observe> Host<R>
 where
     R::Event: Clone,
 {
-    /// 正本の状態から始める。
+    /// Starts from the real state.
     pub fn new(state: R::State) -> Self {
         Self {
             runtime: ValueRuntime::from_state(state),
@@ -129,7 +157,7 @@ where
         }
     }
 
-    /// 役割 `role` の参加者を迎え、番号を返す。次の [`flush`](Self::flush) で今の見え方が届く。
+    /// Lets in a participant with `role` and returns its number. The next [`flush`](Self::flush) sends the current view.
     pub fn join(&mut self, role: R::Role) -> ClientId {
         let id = ClientId(self.next);
         self.next += 1;
@@ -144,22 +172,22 @@ where
         id
     }
 
-    /// 参加者を送り出す。
+    /// Lets a participant go.
     pub fn leave(&mut self, client: ClientId) {
         self.guests.remove(&client);
     }
 
-    /// 参加者の役割
+    /// The role of a participant
     pub fn role(&self, client: ClientId) -> Option<&R::Role> {
         self.guests.get(&client).map(|g| &g.role)
     }
 
-    /// 参加者から届いた1行(`format_command` の書式)を受け取り、当てる順に並べる。
+    /// Receives a line from a participant (in the format of `format_command`) and queues it to be applied.
     ///
     /// # Errors
     ///
-    /// 迎えていない参加者(`UnknownClient`)、読めない行(`BadLine`)、その役割が出してはいけない
-    /// コマンド(`NotAllowed`)のとき。どれも状態を変えない。
+    /// If the participant never joined (`UnknownClient`), the line cannot be read (`BadLine`), or the role may not issue
+    /// the command (`NotAllowed`). None of these change the state.
     pub fn receive(&mut self, client: ClientId, line: &str) -> Result<(), HostError> {
         let guest = self
             .guests
@@ -176,13 +204,13 @@ where
         Ok(())
     }
 
-    /// ホスト自身がコマンドを出す(開始・仕込みなど、どの役割にも出させないもの)。確かめずに当てる順に並べる。
+    /// The host itself issues a command (starting, staging and others that no role may issue). It is queued without checks.
     pub fn command(&mut self, command: R::Command) {
         self.pending.push(command);
     }
 
-    /// 並べたコマンドを受け取った順に当てる(ターン制。ステップは進めない)。
-    /// 仕込みのコマンド(`#[rule(command, staging)]`)から出たイベントは、参加者には見せない(審判だけ)。
+    /// Applies the queued commands in the order received (turn-based; no step is taken).
+    /// Events from staging commands (`#[rule(command, staging)]`) are not shown to participants, only to the referee.
     pub fn apply(&mut self) {
         for command in std::mem::take(&mut self.pending) {
             let staged = R::is_staging(&command);
@@ -193,7 +221,7 @@ where
         }
     }
 
-    /// 並べたコマンドを当ててから1ステップ進める(ティック制)。
+    /// Applies the queued commands, then advances one step (tick-based).
     pub fn step(&mut self) {
         self.apply();
         let events = self.runtime.step();
@@ -210,7 +238,8 @@ where
         }
     }
 
-    /// 参加者ごとの1通を作る。前の1通から見え方が変わらず、見えたイベントもない参加者には作らない。
+    /// Makes what to send to each participant. Participants whose view has not changed and who saw no events since the last
+    /// update get nothing.
     pub fn flush(&mut self) -> Vec<Outgoing<R>> {
         let tick = self.runtime.tick();
         let state = self.runtime.state();
@@ -229,13 +258,13 @@ where
         out
     }
 
-    /// 正本のランタイム(審判の視点。参加者には送らない)
+    /// The real runtime (the referee's view; it is never sent to participants)
     pub fn runtime(&self) -> &ValueRuntime<R> {
         &self.runtime
     }
 }
 
-/// ホストから見え方を受け取る参加者の側。状態全体は持たない。
+/// The participant's side, which receives views from the host. It does not have the full state.
 pub struct Client<R: Observe> {
     role: R::Role,
     tick: u64,
@@ -244,7 +273,7 @@ pub struct Client<R: Observe> {
 }
 
 impl<R: Observe> Client<R> {
-    /// 役割 `role` の参加者(ホストの `join` と同じ役割)。
+    /// A participant with `role` (the same role as in the host's `join`).
     pub fn new(role: R::Role) -> Self {
         Self {
             role,
@@ -254,34 +283,34 @@ impl<R: Observe> Client<R> {
         }
     }
 
-    /// 自分の役割
+    /// This participant's role
     pub fn role(&self) -> &R::Role {
         &self.role
     }
 
-    /// 送るコマンドの1行(`format_command`)
+    /// The line to send for a command (`format_command`)
     pub fn command_line(&self, command: &R::Command) -> String {
         R::format_command(command)
     }
 
-    /// ホストからの1通を受け取る。
+    /// Receives an update from the host.
     pub fn apply(&mut self, update: Update<R::View, R::Event>) {
         self.tick = update.tick;
         self.view = Some(update.view);
         self.events.extend(update.events);
     }
 
-    /// 最後に受け取ったティック
+    /// The tick last received
     pub fn tick(&self) -> u64 {
         self.tick
     }
 
-    /// 最後に受け取った見え方(まだ1通も受け取っていなければ `None`)
+    /// The view last received (`None` if nothing has been received yet)
     pub fn view(&self) -> Option<&R::View> {
         self.view.as_ref()
     }
 
-    /// 受け取ったイベントを取り出す(取り出した分は消える。画面・遊び手が使う)
+    /// Takes out the received events, leaving none (for a screen or a bot)
     pub fn take_events(&mut self) -> Vec<R::Event> {
         std::mem::take(&mut self.events)
     }

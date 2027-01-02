@@ -1,0 +1,19 @@
+[package]
+name = "game-boardgame-gomoku"
+description = "見本の題材: 五目並べ(15×15 の盤に石を交互に置き、先に5つ並べる。黒の禁じ手を設定で切り替えられる。boardgame の検証用)"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+publish = false
+
+[[bin]]
+name = "gomoku"
+path = "src/main.rs"
+
+# 方針: ルールのファイル(src/ の main.rs・narration.rs 以外)は omochabox と omochabox-kit だけを使う。
+# examples/misc/purity のテストがソースを検査する。
+[dependencies]
+omochabox.workspace = true
+omochabox-kit.workspace = true
+omochabox-runtime.workspace = true

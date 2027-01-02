@@ -77,11 +77,12 @@ const SCRIPT: &str = "advance\nack\nadvance\nack\nadvance\nstep 3\nshow\n";
 
 #[test]
 fn advanceは入力待ちか決着まで進み_決着はログに1度だけ出る() {
+    omochabox::Lang::En.set();
     let log = WITH.render(SCRIPT, Format::Text).unwrap();
     // n: 1 →(advance)→ 4 →(ack)→ 5 →(advance)→ 8 →(ack)→ 9 →(advance)→ 10 で決着
-    assert_eq!(log.matches("■ 終了: done").count(), 1, "{log}");
+    assert_eq!(log.matches("■ finished: done").count(), 1, "{log}");
     // 決着の後の step 3 は何もしない: ステップの行も出ない
-    let after = log.split("■ 終了: done").nth(1).unwrap();
+    let after = log.split("■ finished: done").nth(1).unwrap();
     let stepped = after
         .lines()
         .any(|l| l.starts_with("[step") && !l.contains(" > "));
@@ -120,7 +121,7 @@ fn 進行の状態を宣言しないルール集合では_決着を待つ行は�
 fn 進行の状態を宣言しなければ従来どおり_決着の後も進む() {
     let log = WITHOUT.render("step 12\n", Format::Text).unwrap();
     assert!(log.contains("[step  12]"));
-    assert!(!log.contains("終了"));
+    assert!(!log.contains("finished"));
 }
 
 #[test]

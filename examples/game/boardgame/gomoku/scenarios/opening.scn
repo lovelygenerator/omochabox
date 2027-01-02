@@ -1,0 +1,14 @@
+# 禁じ手なし(既定)で始めて、5つ並べるまで(SPEC R-010・4 章)
+show
+place h8
+place h9
+place h8       # もう石がある
+start renju    # もう始まっている
+place g8
+place g9
+place f8
+place f9
+place e8
+place i9
+place d8       # 横に5つ
+show

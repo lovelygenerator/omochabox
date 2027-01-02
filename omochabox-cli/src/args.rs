@@ -1,6 +1,8 @@
-//! コマンドラインの引数の読み取り。
+//! Reading command-line arguments.
 
-/// 引数の読み取り: 旗(`--json` など)と、値を取る旗(`--name x`)と、残りの語。
+use crate::lang::tr;
+
+/// Parsed arguments: flags (such as `--json`), flags that take a value (`--name x`), and the remaining words.
 pub struct Args {
     pub words: Vec<String>,
     flags: Vec<String>,
@@ -27,7 +29,7 @@ pub fn parse(args: &[String]) -> Result<Args, String> {
         if VALUED.contains(&a.as_str()) {
             let v = it
                 .next()
-                .ok_or_else(|| format!("{a} の後に値がありません"))?;
+                .ok_or_else(|| tr!("{a} needs a value", "{a} の後に値がありません"))?;
             out.values.push((a.clone(), v.clone()));
         } else if a.starts_with("--") {
             out.flags.push(a.clone());
@@ -56,12 +58,16 @@ impl Args {
             .map(|(_, v)| v.as_str())
             .collect()
     }
-    /// 旗(値つきも)が `allowed` のものだけかを確かめる。
+    /// Checks that every flag, with or without a value, is in `allowed`.
     pub fn only(&self, allowed: &[&str]) -> Result<(), String> {
         let valued = self.values.iter().map(|(k, _)| k);
         for f in self.flags.iter().chain(valued) {
             if !allowed.contains(&f.as_str()) {
-                return Err(format!("知らない旗 {f}\n\n{}", crate::USAGE));
+                return Err(tr!(
+                    "unknown flag {f}\n\n{}",
+                    "知らない旗 {f}\n\n{}",
+                    crate::usage()
+                ));
             }
         }
         Ok(())

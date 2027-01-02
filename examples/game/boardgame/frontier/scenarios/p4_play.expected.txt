@@ -1,438 +1,438 @@
 [手番   0]
          ・卓を設定: 4人 盤 fixed 目標 10点 200手番まで
-[手番   0] > camp p1 v6  (行4)
+[手番   0] > camp p1 v6  (line 4)
          ・p1 が v6 に野営地
-[手番   0] > trail p1 e5  (行5)
+[手番   0] > trail p1 e5  (line 5)
          ・p1 が e5 に街道(費用なし)
-[手番   0] > camp p2 v41  (行6)
+[手番   0] > camp p2 v41  (line 6)
          ・p2 が v41 に野営地
-[手番   0] > trail p2 e59  (行7)
+[手番   0] > trail p2 e59  (line 7)
          ・p2 が e59 に街道(費用なし)
-[手番   0] > camp p3 v53  (行8)
+[手番   0] > camp p3 v53  (line 8)
          ・p3 が v53 に野営地
-[手番   0] > trail p3 e70  (行9)
+[手番   0] > trail p3 e70  (line 9)
          ・p3 が e70 に街道(費用なし)
-[手番   0] > camp p4 v19  (行10)
+[手番   0] > camp p4 v19  (line 10)
          ・p4 が v19 に野営地
-[手番   0] > trail p4 e28  (行11)
+[手番   0] > trail p4 e28  (line 11)
          ・p4 が e28 に街道(費用なし)
-[手番   0] > camp p4 v11  (行12)
+[手番   0] > camp p4 v11  (line 12)
          ・p4 が v11 に野営地
          ・p4 が最初の資源 salt=1,spice=1
-[手番   0] > trail p4 e18  (行13)
+[手番   0] > trail p4 e18  (line 13)
          ・p4 が e18 に街道(費用なし)
-[手番   0] > camp p3 v26  (行14)
+[手番   0] > camp p3 v26  (line 14)
          ・p3 が v26 に野営地
          ・p3 が最初の資源 salt=1,spice=1,copper=1
-[手番   0] > trail p3 e32  (行15)
+[手番   0] > trail p3 e32  (line 15)
          ・p3 が e32 に街道(費用なし)
-[手番   0] > camp p2 v17  (行16)
+[手番   0] > camp p2 v17  (line 16)
          ・p2 が v17 に野営地
          ・p2 が最初の資源 water=2
-[手番   0] > trail p2 e19  (行17)
+[手番   0] > trail p2 e19  (line 17)
          ・p2 が e19 に街道(費用なし)
-[手番   0] > camp p1 v34  (行18)
+[手番   0] > camp p1 v34  (line 18)
          ・p1 が v34 に野営地
          ・p1 が最初の資源 salt=1,water=1
-[手番   0] > trail p1 e40  (行19)
+[手番   0] > trail p1 e40  (line 19)
          ・p1 が e40 に街道(費用なし)
          ・初期配置を終えた
          ・手番 1 p1
-[手番   1] > roll p1  (行20)
+[手番   1] > roll p1  (line 20)
          ・p1 のサイコロ 2+3=5
          ・p2 が生産 copper=1
          ・p3 が生産 copper=1
-[手番   1] > pass p1  (行21)
+[手番   1] > pass p1  (line 21)
          ・p1 が手番 1 を終えた
          ・手番 2 p2
-[手番   2] > roll p2  (行22)
+[手番   2] > roll p2  (line 22)
          ・p2 のサイコロ 5+1=6
          ・p2 が生産 water=1
          ・p3 が生産 water=1
          ・p4 が生産 spice=1
-[手番   2] > pass p2  (行23)
+[手番   2] > pass p2  (line 23)
          ・p2 が手番 2 を終えた
          ・手番 3 p3
-[手番   3] > roll p3  (行24)
+[手番   3] > roll p3  (line 24)
          ・p3 のサイコロ 2+2=4
          ・p2 が生産 water=1
          ・p4 が生産 cloth=1
-[手番   3] > offer p3 salt=1,water=1 cloth=2  (行25)
+[手番   3] > offer p3 salt=1,water=1 cloth=2  (line 25)
          ・p3 の申し出: salt=1,water=1 を渡し cloth=2 が欲しい
-[手番   3] > reject p1  (行26)
+[手番   3] > reject p1  (line 26)
          ・p1 が断った
-[手番   3] > reject p4  (行27)
+[手番   3] > reject p4  (line 27)
          ・p4 が断った
-[手番   3] > withdraw p3  (行28)
+[手番   3] > withdraw p3  (line 28)
          ・p3 の申し出を閉じた(取り下げ)
-[手番   3] > trail p3 e31  (行29)
+[手番   3] > trail p3 e31  (line 29)
          ・p3 が e31 に街道
-[手番   3] > offer p3 water=1,copper=1 spice=1  (行30)
+[手番   3] > offer p3 water=1,copper=1 spice=1  (line 30)
          ・p3 の申し出: water=1,copper=1 を渡し spice=1 が欲しい
-[手番   3] > reject p2  (行31)
+[手番   3] > reject p2  (line 31)
          ・p2 が断った
-[手番   3] > withdraw p3  (行32)
+[手番   3] > withdraw p3  (line 32)
          ・p3 の申し出を閉じた(取り下げ)
-[手番   3] > pass p3  (行33)
+[手番   3] > pass p3  (line 33)
          ・p3 が手番 3 を終えた
          ・手番 4 p4
-[手番   4] > roll p4  (行34)
+[手番   4] > roll p4  (line 34)
          ・p4 のサイコロ 3+1=4
          ・p2 が生産 water=1
          ・p4 が生産 cloth=1
-[手番   4] > trail p4 e17  (行35)
+[手番   4] > trail p4 e17  (line 35)
          ・p4 が e17 に街道
-[手番   4] > offer p4 spice=1,cloth=1 copper=1  (行36)
+[手番   4] > offer p4 spice=1,cloth=1 copper=1  (line 36)
          ・p4 の申し出: spice=1,cloth=1 を渡し copper=1 が欲しい
-[手番   4] > reject p1  (行37)
+[手番   4] > reject p1  (line 37)
          ・p1 が断った
-[手番   4] > accept p3  (行38)
+[手番   4] > accept p3  (line 38)
          ・p3 が受けた
-[手番   4] > deal p4 p3  (行39)
+[手番   4] > deal p4 p3  (line 39)
          ・p4 と p3 の交易: p4 が spice=1,cloth=1 を渡し copper=1 を受け取った
-[手番   4] > pass p4  (行40)
+[手番   4] > pass p4  (line 40)
          ・p4 が手番 4 を終えた
          ・手番 5 p1
-[手番   5] > roll p1  (行41)
+[手番   5] > roll p1  (line 41)
          ・p1 のサイコロ 4+1=5
          ・p2 が生産 copper=1
          ・p3 が生産 copper=1
-[手番   5] > pass p1  (行42)
+[手番   5] > pass p1  (line 42)
          ・p1 が手番 5 を終えた
          ・手番 6 p2
-[手番   6] > roll p2  (行43)
+[手番   6] > roll p2  (line 43)
          ・p2 のサイコロ 4+2=6
          ・p2 が生産 water=1
          ・p3 が生産 water=1
          ・p4 が生産 spice=1
-[手番   6] > town p2 v41  (行44)
+[手番   6] > town p2 v41  (line 44)
          ・p2 が v41 を宿場町に
-[手番   6] > bank p2 water salt  (行45)
+[手番   6] > bank p2 water salt  (line 45)
          ・p2 の市場の交易: water 3 枚 → salt 1 枚
-[手番   6] > offer p2 salt=1 copper=2  (行46)
+[手番   6] > offer p2 salt=1 copper=2  (line 46)
          ・p2 の申し出: salt=1 を渡し copper=2 が欲しい
-[手番   6] > accept p3  (行47)
+[手番   6] > accept p3  (line 47)
          ・p3 が受けた
-[手番   6] > reject p1  (行48)
+[手番   6] > reject p1  (line 48)
          ・p1 が断った
-[手番   6] > reject p4  (行49)
+[手番   6] > reject p4  (line 49)
          ・p4 が断った
-[手番   6] > withdraw p2  (行50)
+[手番   6] > withdraw p2  (line 50)
          ・p2 の申し出を閉じた(取り下げ)
-[手番   6] > offer p2 salt=1 water=2  (行51)
+[手番   6] > offer p2 salt=1 water=2  (line 51)
          ・p2 の申し出: salt=1 を渡し water=2 が欲しい
-[手番   6] > reject p4  (行52)
+[手番   6] > reject p4  (line 52)
          ・p4 が断った
-[手番   6] > reject p1  (行53)
+[手番   6] > reject p1  (line 53)
          ・p1 が断った
-[手番   6] > accept p3  (行54)
+[手番   6] > accept p3  (line 54)
          ・p3 が受けた
-[手番   6] > deal p2 p3  (行55)
+[手番   6] > deal p2 p3  (line 55)
          ・p2 と p3 の交易: p2 が salt=1 を渡し water=2 を受け取った
-[手番   6] > pass p2  (行56)
+[手番   6] > pass p2  (line 56)
          ・p2 が手番 6 を終えた
          ・手番 7 p3
-[手番   7] > roll p3  (行57)
+[手番   7] > roll p3  (line 57)
          ・p3 のサイコロ 2+6=8
          ・p1 が生産 salt=1
          ・p3 が生産 salt=1
-[手番   7] > trail p3 e71  (行58)
+[手番   7] > trail p3 e71  (line 58)
          ・p3 が e71 に街道
-[手番   7] > pass p3  (行59)
+[手番   7] > pass p3  (line 59)
          ・p3 が手番 7 を終えた
          ・手番 8 p4
-[手番   8] > roll p4  (行60)
+[手番   8] > roll p4  (line 60)
          ・p4 のサイコロ 5+5=10
          ・p3 が生産 spice=1
          ・p4 が生産 spice=1
-[手番   8] > offer p4 spice=1 water=2  (行61)
+[手番   8] > offer p4 spice=1 water=2  (line 61)
          ・p4 の申し出: spice=1 を渡し water=2 が欲しい
-[手番   8] > reject p2  (行62)
+[手番   8] > reject p2  (line 62)
          ・p2 が断った
-[手番   8] > reject p3  (行63)
+[手番   8] > reject p3  (line 63)
          ・p3 が断った
-[手番   8] > reject p1  (行64)
+[手番   8] > reject p1  (line 64)
          ・p1 が断った
          ・p4 の申し出を閉じた(全員が断った)
-[手番   8] > pass p4  (行65)
+[手番   8] > pass p4  (line 65)
          ・p4 が手番 8 を終えた
          ・手番 9 p1
-[手番   9] > roll p1  (行66)
+[手番   9] > roll p1  (line 66)
          ・p1 のサイコロ 2+6=8
          ・p1 が生産 salt=1
          ・p3 が生産 salt=1
-[手番   9] > pass p1  (行67)
+[手番   9] > pass p1  (line 67)
          ・p1 が手番 9 を終えた
          ・手番 10 p2
-[手番  10] > roll p2  (行68)
+[手番  10] > roll p2  (line 68)
          ・p2 のサイコロ 3+5=8
          ・p1 が生産 salt=1
          ・p3 が生産 salt=1
-[手番  10] > pass p2  (行69)
+[手番  10] > pass p2  (line 69)
          ・p2 が手番 10 を終えた
          ・手番 11 p3
-[手番  11] > roll p3  (行70)
+[手番  11] > roll p3  (line 70)
          ・p3 のサイコロ 3+3=6
          ・p2 が生産 water=2
          ・p3 が生産 water=1
          ・p4 が生産 spice=1
-[手番  11] > camp p3 v54  (行71)
+[手番  11] > camp p3 v54  (line 71)
          ・p3 が v54 に野営地
-[手番  11] > pass p3  (行72)
+[手番  11] > pass p3  (line 72)
          ・p3 が手番 11 を終えた
          ・手番 12 p4
-[手番  12] > roll p4  (行73)
+[手番  12] > roll p4  (line 73)
          ・p4 のサイコロ 6+5=11
-[手番  12] > offer p4 spice=2 water=1  (行74)
+[手番  12] > offer p4 spice=2 water=1  (line 74)
          ・p4 の申し出: spice=2 を渡し water=1 が欲しい
-[手番  12] > accept p1  (行75)
+[手番  12] > accept p1  (line 75)
          ・p1 が受けた
-[手番  12] > reject p3  (行76)
+[手番  12] > reject p3  (line 76)
          ・p3 が断った
-[手番  12] > accept p2  (行77)
+[手番  12] > accept p2  (line 77)
          ・p2 が受けた
-[手番  12] > deal p4 p1  (行78)
+[手番  12] > deal p4 p1  (line 78)
          ・p4 と p1 の交易: p4 が spice=2 を渡し water=1 を受け取った
-[手番  12] > offer p4 spice=1 salt=1  (行79)
+[手番  12] > offer p4 spice=1 salt=1  (line 79)
          ・p4 の申し出: spice=1 を渡し salt=1 が欲しい
-[手番  12] > withdraw p4  (行80)
+[手番  12] > withdraw p4  (line 80)
          ・p4 の申し出を閉じた(取り下げ)
-[手番  12] > buy p4  (行81)
+[手番  12] > buy p4  (line 81)
          ・p4 が計画カード plenty を買った
-[手番  12] > pass p4  (行82)
+[手番  12] > pass p4  (line 82)
          ・p4 が手番 12 を終えた
          ・手番 13 p1
-[手番  13] > roll p1  (行83)
+[手番  13] > roll p1  (line 83)
          ・p1 のサイコロ 1+2=3
          ・p1 が生産 cloth=1
-[手番  13] > trail p1 e9  (行84)
+[手番  13] > trail p1 e9  (line 84)
          ・p1 が e9 に街道
-[手番  13] > trail p1 e15  (行85)
+[手番  13] > trail p1 e15  (line 85)
          ・p1 が e15 に街道
-[手番  13] > bank p1 salt copper  (行86)
+[手番  13] > bank p1 salt copper  (line 86)
          ・p1 の市場の交易: salt 2 枚 → copper 1 枚
-[手番  13] > pass p1  (行87)
+[手番  13] > pass p1  (line 87)
          ・p1 が手番 13 を終えた
          ・手番 14 p2
-[手番  14] > roll p2  (行88)
+[手番  14] > roll p2  (line 88)
          ・p2 のサイコロ 4+2=6
          ・p2 が生産 water=2
          ・p3 が生産 water=1
          ・p4 が生産 spice=1
-[手番  14] > pass p2  (行89)
+[手番  14] > pass p2  (line 89)
          ・p2 が手番 14 を終えた
          ・手番 15 p3
-[手番  15] > roll p3  (行90)
+[手番  15] > roll p3  (line 90)
          ・p3 のサイコロ 2+6=8
          ・p1 が生産 salt=1
          ・p3 が生産 salt=1
-[手番  15] > pass p3  (行91)
+[手番  15] > pass p3  (line 91)
          ・p3 が手番 15 を終えた
          ・手番 16 p4
-[手番  16] > roll p4  (行92)
+[手番  16] > roll p4  (line 92)
          ・p4 のサイコロ 3+3=6
          ・p2 が生産 water=2
          ・p3 が生産 water=1
          ・p4 が生産 spice=1
-[手番  16] > pass p4  (行93)
+[手番  16] > pass p4  (line 93)
          ・p4 が手番 16 を終えた
          ・手番 17 p1
-[手番  17] > roll p1  (行94)
+[手番  17] > roll p1  (line 94)
          ・p1 のサイコロ 4+1=5
          ・p2 が生産 copper=2
          ・p3 が生産 copper=1
-[手番  17] > pass p1  (行95)
+[手番  17] > pass p1  (line 95)
          ・p1 が手番 17 を終えた
          ・手番 18 p2
-[手番  18] > roll p2  (行96)
+[手番  18] > roll p2  (line 96)
          ・p2 のサイコロ 5+2=7
          ・p2 は 5 枚捨てる
          ・p3 は 4 枚捨てる
-[手番  18] > discard p3 water=2,copper=2  (行97)
+[手番  18] > discard p3 water=2,copper=2  (line 97)
          ・p3 が捨てた water=2,copper=2
-[手番  18] > discard p2 water=4,copper=1  (行98)
+[手番  18] > discard p2 water=4,copper=1  (line 98)
          ・p2 が捨てた water=4,copper=1
-[手番  18] > raid p2 h13 p1  (行99)
+[手番  18] > raid p2 h13 p1  (line 99)
          ・p2 が砂嵐を h13 へ
          ・p2 が p1 から 1 枚奪った
-[手番  18] > buy p2  (行100)
+[手番  18] > buy p2  (line 100)
          ・p2 が計画カードを 1 枚買った
-[手番  18] > pass p2  (行101)
+[手番  18] > pass p2  (line 101)
          ・p2 が手番 18 を終えた
          ・手番 19 p3
-[手番  19] > roll p3  (行102)
+[手番  19] > roll p3  (line 102)
          ・p3 のサイコロ 3+5=8
          ・p3 が生産 salt=1
-[手番  19] > pass p3  (行103)
+[手番  19] > pass p3  (line 103)
          ・p3 が手番 19 を終えた
          ・手番 20 p4
-[手番  20] > roll p4  (行104)
+[手番  20] > roll p4  (line 104)
          ・p4 のサイコロ 3+3=6
          ・p2 が生産 water=2
          ・p3 が生産 water=1
          ・p4 が生産 spice=1
-[手番  20] > pass p4  (行105)
+[手番  20] > pass p4  (line 105)
          ・p4 が手番 20 を終えた
          ・手番 21 p1
-[手番  21] > roll p1  (行106)
+[手番  21] > roll p1  (line 106)
          ・p1 のサイコロ 5+6=11
-[手番  21] > pass p1  (行107)
+[手番  21] > pass p1  (line 107)
          ・p1 が手番 21 を終えた
          ・手番 22 p2
-[手番  22] > roll p2  (行108)
+[手番  22] > roll p2  (line 108)
          ・p2 のサイコロ 3+1=4
          ・p2 が生産 water=2
          ・p4 が生産 cloth=1
-[手番  22] > hoard p2 salt  (行109)
+[手番  22] > hoard p2 salt  (line 109)
          ・p2 が salt を買い占め: p1 1 / p3 4 / p4 0
-[手番  22] > pass p2  (行110)
+[手番  22] > pass p2  (line 110)
          ・p2 が手番 22 を終えた
          ・手番 23 p3
-[手番  23] > roll p3  (行111)
+[手番  23] > roll p3  (line 111)
          ・p3 のサイコロ 3+6=9
          ・p1 が生産 salt=1,water=1
          ・p2 が生産 water=1
          ・p4 が生産 salt=1
-[手番  23] > offer p3 copper=1 water=1  (行112)
+[手番  23] > offer p3 copper=1 water=1  (line 112)
          ・p3 の申し出: copper=1 を渡し water=1 が欲しい
-[手番  23] > reject p1  (行113)
+[手番  23] > reject p1  (line 113)
          ・p1 が断った
-[手番  23] > reject p2  (行114)
+[手番  23] > reject p2  (line 114)
          ・p2 が断った
-[手番  23] > reject p4  (行115)
+[手番  23] > reject p4  (line 115)
          ・p4 が断った
          ・p3 の申し出を閉じた(全員が断った)
-[手番  23] > pass p3  (行116)
+[手番  23] > pass p3  (line 116)
          ・p3 が手番 23 を終えた
          ・手番 24 p4
-[手番  24] > roll p4  (行117)
+[手番  24] > roll p4  (line 117)
          ・p4 のサイコロ 1+5=6
          ・p2 が生産 water=2
          ・p3 が生産 water=1
          ・p4 が生産 spice=1
-[手番  24] > trail p4 e36  (行118)
+[手番  24] > trail p4 e36  (line 118)
          ・p4 が e36 に街道
-[手番  24] > pass p4  (行119)
+[手番  24] > pass p4  (line 119)
          ・p4 が手番 24 を終えた
          ・手番 25 p1
-[手番  25] > roll p1  (行120)
+[手番  25] > roll p1  (line 120)
          ・p1 のサイコロ 1+6=7
          ・p2 は 7 枚捨てる
-[手番  25] > discard p2 salt=3,water=4  (行121)
+[手番  25] > discard p2 salt=3,water=4  (line 121)
          ・p2 が捨てた salt=3,water=4
-[手番  25] > raid p1 h10 p4  (行122)
+[手番  25] > raid p1 h10 p4  (line 122)
          ・p1 が砂嵐を h10 へ
          ・p1 が p4 から spice を奪った
-[手番  25] > trail p1 e21  (行123)
+[手番  25] > trail p1 e21  (line 123)
          ・p1 が e21 に街道
-[手番  25] > pass p1  (行124)
+[手番  25] > pass p1  (line 124)
          ・p1 が手番 25 を終えた
          ・手番 26 p2
-[手番  26] > roll p2  (行125)
+[手番  26] > roll p2  (line 125)
          ・p2 のサイコロ 2+6=8
          ・p1 が生産 salt=1
          ・p3 が生産 salt=1
-[手番  26] > pass p2  (行126)
+[手番  26] > pass p2  (line 126)
          ・p2 が手番 26 を終えた
          ・手番 27 p3
-[手番  27] > roll p3  (行127)
+[手番  27] > roll p3  (line 127)
          ・p3 のサイコロ 1+2=3
          ・p1 が生産 cloth=1
-[手番  27] > pass p3  (行128)
+[手番  27] > pass p3  (line 128)
          ・p3 が手番 27 を終えた
          ・手番 28 p4
-[手番  28] > roll p4  (行129)
+[手番  28] > roll p4  (line 129)
          ・p4 のサイコロ 6+1=7
          ・p2 は 4 枚捨てる
-[手番  28] > discard p2 water=4  (行130)
+[手番  28] > discard p2 water=4  (line 130)
          ・p2 が捨てた water=4
-[手番  28] > raid p4 h13 p1  (行131)
+[手番  28] > raid p4 h13 p1  (line 131)
          ・p4 が砂嵐を h13 へ
          ・p4 が p1 から copper を奪った
-[手番  28] > pass p4  (行132)
+[手番  28] > pass p4  (line 132)
          ・p4 が手番 28 を終えた
          ・手番 29 p1
-[手番  29] > roll p1  (行133)
+[手番  29] > roll p1  (line 133)
          ・p1 のサイコロ 1+6=7
-[手番  29] > raid p1 h3 p4  (行134)
+[手番  29] > raid p1 h3 p4  (line 134)
          ・p1 が砂嵐を h3 へ
          ・p1 が p4 から cloth を奪った
-[手番  29] > pass p1  (行135)
+[手番  29] > pass p1  (line 135)
          ・p1 が手番 29 を終えた
          ・手番 30 p2
-[手番  30] > roll p2  (行136)
+[手番  30] > roll p2  (line 136)
          ・p2 のサイコロ 3+1=4
          ・p2 が生産 water=2
          ・p4 が生産 cloth=1
-[手番  30] > bank p2 water salt  (行137)
+[手番  30] > bank p2 water salt  (line 137)
          ・p2 の市場の交易: water 3 枚 → salt 1 枚
-[手番  30] > pass p2  (行138)
+[手番  30] > pass p2  (line 138)
          ・p2 が手番 30 を終えた
          ・手番 31 p3
-[手番  31] > roll p3  (行139)
+[手番  31] > roll p3  (line 139)
          ・p3 のサイコロ 5+6=11
-[手番  31] > pass p3  (行140)
+[手番  31] > pass p3  (line 140)
          ・p3 が手番 31 を終えた
          ・手番 32 p4
-[手番  32] > roll p4  (行141)
+[手番  32] > roll p4  (line 141)
          ・p4 のサイコロ 5+2=7
-[手番  32] > raid p4 h18 p2  (行142)
+[手番  32] > raid p4 h18 p2  (line 142)
          ・p4 が砂嵐を h18 へ
          ・p4 が p2 から salt を奪った
-[手番  32] > trail p4 e23  (行143)
+[手番  32] > trail p4 e23  (line 143)
          ・p4 が e23 に街道
-[手番  32] > plenty p4 cloth=1,water=1  (行144)
+[手番  32] > plenty p4 cloth=1,water=1  (line 144)
          ・p4 が豊作で cloth=1,water=1
-[手番  32] > buy p4  (行145)
+[手番  32] > buy p4  (line 145)
          ・p4 が計画カード guard を買った
-[手番  32] > offer p4 spice=1 salt=1,copper=1  (行146)
+[手番  32] > offer p4 spice=1 salt=1,copper=1  (line 146)
          ・p4 の申し出: spice=1 を渡し salt=1,copper=1 が欲しい
-[手番  32] > reject p3  (行147)
+[手番  32] > reject p3  (line 147)
          ・p3 が断った
-[手番  32] > withdraw p4  (行148)
+[手番  32] > withdraw p4  (line 148)
          ・p4 の申し出を閉じた(取り下げ)
-[手番  32] > pass p4  (行149)
+[手番  32] > pass p4  (line 149)
          ・p4 が手番 32 を終えた
          ・手番 33 p1
-[手番  33] > roll p1  (行150)
+[手番  33] > roll p1  (line 150)
          ・p1 のサイコロ 6+6=12
          ・p2 が生産 water=1
-[手番  33] > pass p1  (行151)
+[手番  33] > pass p1  (line 151)
          ・p1 が手番 33 を終えた
          ・手番 34 p2
-[手番  34] > roll p2  (行152)
+[手番  34] > roll p2  (line 152)
          ・p2 のサイコロ 3+4=7
-[手番  34] > raid p2 h19 p3  (行153)
+[手番  34] > raid p2 h19 p3  (line 153)
          ・p2 が砂嵐を h19 へ
          ・p2 が p3 から 1 枚奪った
-[手番  34] > pass p2  (行154)
+[手番  34] > pass p2  (line 154)
          ・p2 が手番 34 を終えた
          ・手番 35 p3
-[手番  35] > roll p3  (行155)
+[手番  35] > roll p3  (line 155)
          ・p3 のサイコロ 6+2=8
          ・p1 が生産 salt=1
          ・p3 が生産 salt=1
-[手番  35] > pass p3  (行156)
+[手番  35] > pass p3  (line 156)
          ・p3 が手番 35 を終えた
          ・手番 36 p4
-[手番  36] > roll p4  (行157)
+[手番  36] > roll p4  (line 157)
          ・p4 のサイコロ 3+3=6
          ・p2 が生産 water=2
          ・p3 が生産 water=1
          ・p4 が生産 spice=1
-[手番  36] > pass p4  (行158)
+[手番  36] > pass p4  (line 158)
          ・p4 が手番 36 を終えた
          ・手番 37 p1
-[手番  37] > roll p1  (行159)
+[手番  37] > roll p1  (line 159)
          ・p1 のサイコロ 6+3=9
          ・p1 が生産 salt=1,water=1
          ・p2 が生産 water=1
          ・p4 が生産 salt=1
-[手番  37] > bank p1 salt copper  (行160)
+[手番  37] > bank p1 salt copper  (line 160)
          ・p1 の市場の交易: salt 2 枚 → copper 1 枚
-[手番  37] > buy p1  (行161)
+[手番  37] > buy p1  (line 161)
          ・p1 が計画カードを 1 枚買った
-[手番  37] > show  (行162)
+[手番  37] > show  (line 162)
          → 手番 37 p1(Main)  砂嵐 h19  銀行 salt=14,spice=17,cloth=18,water=11,copper=19  山札 19
          → 盤:
          →          h1 銅10    h2 織 3    h3 塩 9 
@@ -447,442 +447,442 @@
          → p3  公開 3点  手札 5枚  計画 使える 0枚 / 今の手番 0枚  衛兵 0  街道 2
          → p4  2点(公開 2)  手札 salt=1,spice=3,cloth=1(5枚)  計画 guard(使える)  衛兵 0  街道 3
          → 称号: 隊商路 なし / 守備隊 なし
-[手番  37] > pass p1  (行163)
+[手番  37] > pass p1  (line 163)
          ・p1 が手番 37 を終えた
          ・手番 38 p2
-[手番  38] > roll p2  (行164)
+[手番  38] > roll p2  (line 164)
          ・p2 のサイコロ 1+1=2
-[手番  38] > offer p2 salt=1 spice=1  (行165)
+[手番  38] > offer p2 salt=1 spice=1  (line 165)
          ・p2 の申し出: salt=1 を渡し spice=1 が欲しい
-[手番  38] > withdraw p2  (行166)
+[手番  38] > withdraw p2  (line 166)
          ・p2 の申し出を閉じた(取り下げ)
-[手番  38] > offer p2 salt=1,water=1 copper=2  (行167)
+[手番  38] > offer p2 salt=1,water=1 copper=2  (line 167)
          ・p2 の申し出: salt=1,water=1 を渡し copper=2 が欲しい
-[手番  38] > reject p3  (行168)
+[手番  38] > reject p3  (line 168)
          ・p3 が断った
-[手番  38] > reject p1  (行169)
+[手番  38] > reject p1  (line 169)
          ・p1 が断った
-[手番  38] > withdraw p2  (行170)
+[手番  38] > withdraw p2  (line 170)
          ・p2 の申し出を閉じた(取り下げ)
-[手番  38] > bank p2 water salt  (行171)
+[手番  38] > bank p2 water salt  (line 171)
          ・p2 の市場の交易: water 3 枚 → salt 1 枚
-[手番  38] > offer p2 water=1 copper=2  (行172)
+[手番  38] > offer p2 water=1 copper=2  (line 172)
          ・p2 の申し出: water=1 を渡し copper=2 が欲しい
-[手番  38] > reject p3  (行173)
+[手番  38] > reject p3  (line 173)
          ・p3 が断った
-[手番  38] > reject p1  (行174)
+[手番  38] > reject p1  (line 174)
          ・p1 が断った
-[手番  38] > reject p4  (行175)
+[手番  38] > reject p4  (line 175)
          ・p4 が断った
          ・p2 の申し出を閉じた(全員が断った)
-[手番  38] > pass p2  (行176)
+[手番  38] > pass p2  (line 176)
          ・p2 が手番 38 を終えた
          ・手番 39 p3
-[手番  39] > roll p3  (行177)
+[手番  39] > roll p3  (line 177)
          ・p3 のサイコロ 1+2=3
          ・p1 が生産 cloth=1
-[手番  39] > pass p3  (行178)
+[手番  39] > pass p3  (line 178)
          ・p3 が手番 39 を終えた
          ・手番 40 p4
-[手番  40] > roll p4  (行179)
+[手番  40] > roll p4  (line 179)
          ・p4 のサイコロ 4+4=8
          ・p1 が生産 salt=1
          ・p3 が生産 salt=1
-[手番  40] > guard p4  (行180)
+[手番  40] > guard p4  (line 180)
          ・p4 が衛兵を使った(計 1)
-[手番  40] > raid p4 h1 none  (行181)
+[手番  40] > raid p4 h1 none  (line 181)
          ・p4 が砂嵐を h1 へ
-[手番  40] > pass p4  (行182)
+[手番  40] > pass p4  (line 182)
          ・p4 が手番 40 を終えた
          ・手番 41 p1
-[手番  41] > roll p1  (行183)
+[手番  41] > roll p1  (line 183)
          ・p1 のサイコロ 1+2=3
          ・p1 が生産 cloth=1
-[手番  41] > pass p1  (行184)
+[手番  41] > pass p1  (line 184)
          ・p1 が手番 41 を終えた
          ・手番 42 p2
-[手番  42] > roll p2  (行185)
+[手番  42] > roll p2  (line 185)
          ・p2 のサイコロ 3+4=7
-[手番  42] > raid p2 h12 p3  (行186)
+[手番  42] > raid p2 h12 p3  (line 186)
          ・p2 が砂嵐を h12 へ
          ・p2 が p3 から 1 枚奪った
-[手番  42] > pass p2  (行187)
+[手番  42] > pass p2  (line 187)
          ・p2 が手番 42 を終えた
          ・手番 43 p3
-[手番  43] > roll p3  (行188)
+[手番  43] > roll p3  (line 188)
          ・p3 のサイコロ 3+5=8
          ・p1 が生産 salt=1
-[手番  43] > pass p3  (行189)
+[手番  43] > pass p3  (line 189)
          ・p3 が手番 43 を終えた
          ・手番 44 p4
-[手番  44] > roll p4  (行190)
+[手番  44] > roll p4  (line 190)
          ・p4 のサイコロ 2+4=6
          ・p2 が生産 water=2
          ・p3 が生産 water=1
          ・p4 が生産 spice=1
-[手番  44] > trail p4 e16  (行191)
+[手番  44] > trail p4 e16  (line 191)
          ・p4 が e16 に街道
-[手番  44] > pass p4  (行192)
+[手番  44] > pass p4  (line 192)
          ・p4 が手番 44 を終えた
          ・手番 45 p1
-[手番  45] > roll p1  (行193)
+[手番  45] > roll p1  (line 193)
          ・p1 のサイコロ 1+2=3
          ・p1 が生産 cloth=1
-[手番  45] > pass p1  (行194)
+[手番  45] > pass p1  (line 194)
          ・p1 が手番 45 を終えた
          ・手番 46 p2
-[手番  46] > roll p2  (行195)
+[手番  46] > roll p2  (line 195)
          ・p2 のサイコロ 3+2=5
          ・p2 が生産 copper=2
          ・p3 が生産 copper=1
-[手番  46] > town p2 v17  (行196)
+[手番  46] > town p2 v17  (line 196)
          ・p2 が v17 を宿場町に
-[手番  46] > pass p2  (行197)
+[手番  46] > pass p2  (line 197)
          ・p2 が手番 46 を終えた
          ・手番 47 p3
-[手番  47] > roll p3  (行198)
+[手番  47] > roll p3  (line 198)
          ・p3 のサイコロ 6+4=10
          ・p3 が生産 spice=1
          ・p4 が生産 spice=1
-[手番  47] > trail p3 e38  (行199)
+[手番  47] > trail p3 e38  (line 199)
          ・p3 が e38 に街道
-[手番  47] > town p3 v53  (行200)
+[手番  47] > town p3 v53  (line 200)
          ・p3 が v53 を宿場町に
-[手番  47] > pass p3  (行201)
+[手番  47] > pass p3  (line 201)
          ・p3 が手番 47 を終えた
          ・手番 48 p4
-[手番  48] > roll p4  (行202)
+[手番  48] > roll p4  (line 202)
          ・p4 のサイコロ 4+6=10
          ・p3 が生産 spice=1
          ・p4 が生産 spice=1
-[手番  48] > pass p4  (行203)
+[手番  48] > pass p4  (line 203)
          ・p4 が手番 48 を終えた
          ・手番 49 p1
-[手番  49] > roll p1  (行204)
+[手番  49] > roll p1  (line 204)
          ・p1 のサイコロ 2+6=8
          ・p1 が生産 salt=1
-[手番  49] > pass p1  (行205)
+[手番  49] > pass p1  (line 205)
          ・p1 が手番 49 を終えた
          ・手番 50 p2
-[手番  50] > roll p2  (行206)
+[手番  50] > roll p2  (line 206)
          ・p2 のサイコロ 1+4=5
          ・p2 が生産 copper=2
          ・p3 が生産 copper=1
-[手番  50] > offer p2 water=1 salt=2  (行207)
+[手番  50] > offer p2 water=1 salt=2  (line 207)
          ・p2 の申し出: water=1 を渡し salt=2 が欲しい
-[手番  50] > accept p1  (行208)
+[手番  50] > accept p1  (line 208)
          ・p1 が受けた
-[手番  50] > reject p4  (行209)
+[手番  50] > reject p4  (line 209)
          ・p4 が断った
-[手番  50] > withdraw p2  (行210)
+[手番  50] > withdraw p2  (line 210)
          ・p2 の申し出を閉じた(取り下げ)
-[手番  50] > offer p2 salt=1 cloth=1  (行211)
+[手番  50] > offer p2 salt=1 cloth=1  (line 211)
          ・p2 の申し出: salt=1 を渡し cloth=1 が欲しい
-[手番  50] > reject p1  (行212)
+[手番  50] > reject p1  (line 212)
          ・p1 が断った
-[手番  50] > withdraw p2  (行213)
+[手番  50] > withdraw p2  (line 213)
          ・p2 の申し出を閉じた(取り下げ)
-[手番  50] > bank p2 salt spice  (行214)
+[手番  50] > bank p2 salt spice  (line 214)
          ・p2 の市場の交易: salt 3 枚 → spice 1 枚
-[手番  50] > trail p2 e58  (行215)
+[手番  50] > trail p2 e58  (line 215)
          ・p2 が e58 に街道
-[手番  50] > pass p2  (行216)
+[手番  50] > pass p2  (line 216)
          ・p2 が手番 50 を終えた
          ・手番 51 p3
-[手番  51] > roll p3  (行217)
+[手番  51] > roll p3  (line 217)
          ・p3 のサイコロ 1+3=4
          ・p2 が生産 water=2
          ・p4 が生産 cloth=1
-[手番  51] > pass p3  (行218)
+[手番  51] > pass p3  (line 218)
          ・p3 が手番 51 を終えた
          ・手番 52 p4
-[手番  52] > roll p4  (行219)
+[手番  52] > roll p4  (line 219)
          ・p4 のサイコロ 5+4=9
          ・p1 が生産 salt=1,water=1
          ・p2 が生産 water=2
          ・p4 が生産 salt=1
-[手番  52] > pass p4  (行220)
+[手番  52] > pass p4  (line 220)
          ・p4 が手番 52 を終えた
          ・手番 53 p1
-[手番  53] > roll p1  (行221)
+[手番  53] > roll p1  (line 221)
          ・p1 のサイコロ 6+2=8
          ・p1 が生産 salt=1
-[手番  53] > pass p1  (行222)
+[手番  53] > pass p1  (line 222)
          ・p1 が手番 53 を終えた
          ・手番 54 p2
-[手番  54] > roll p2  (行223)
+[手番  54] > roll p2  (line 223)
          ・p2 のサイコロ 4+1=5
          ・p2 が生産 copper=2
          ・p3 が生産 copper=1
-[手番  54] > pass p2  (行224)
+[手番  54] > pass p2  (line 224)
          ・p2 が手番 54 を終えた
          ・手番 55 p3
-[手番  55] > roll p3  (行225)
+[手番  55] > roll p3  (line 225)
          ・p3 のサイコロ 2+6=8
          ・p1 が生産 salt=1
-[手番  55] > offer p3 water=1,copper=1 cloth=1  (行226)
+[手番  55] > offer p3 water=1,copper=1 cloth=1  (line 226)
          ・p3 の申し出: water=1,copper=1 を渡し cloth=1 が欲しい
-[手番  55] > accept p4  (行227)
+[手番  55] > accept p4  (line 227)
          ・p4 が受けた
-[手番  55] > deal p3 p4  (行228)
+[手番  55] > deal p3 p4  (line 228)
          ・p3 と p4 の交易: p3 が water=1,copper=1 を渡し cloth=1 を受け取った
-[手番  55] > pass p3  (行229)
+[手番  55] > pass p3  (line 229)
          ・p3 が手番 55 を終えた
          ・手番 56 p4
-[手番  56] > roll p4  (行230)
+[手番  56] > roll p4  (line 230)
          ・p4 のサイコロ 4+6=10
          ・p3 が生産 spice=1
          ・p4 が生産 spice=1
-[手番  56] > trail p4 e43  (行231)
+[手番  56] > trail p4 e43  (line 231)
          ・p4 が e43 に街道
-[手番  56] > pass p4  (行232)
+[手番  56] > pass p4  (line 232)
          ・p4 が手番 56 を終えた
          ・手番 57 p1
-[手番  57] > roll p1  (行233)
+[手番  57] > roll p1  (line 233)
          ・p1 のサイコロ 1+2=3
          ・p1 が生産 cloth=1
-[手番  57] > paving p1  (行234)
+[手番  57] > paving p1  (line 234)
          ・p1 が敷石を使った
-[手番  57] > trail p1 e6  (行235)
+[手番  57] > trail p1 e6  (line 235)
          ・p1 が e6 に街道(費用なし)
          ・隊商路: なし → p1(5)
-[手番  57] > trail p1 e14  (行236)
+[手番  57] > trail p1 e14  (line 236)
          ・p1 が e14 に街道(費用なし)
          ・p1 の敷石の街道を終えた(2 本)
-[手番  57] > pass p1  (行237)
+[手番  57] > pass p1  (line 237)
          ・p1 が手番 57 を終えた
          ・手番 58 p2
-[手番  58] > roll p2  (行238)
+[手番  58] > roll p2  (line 238)
          ・p2 のサイコロ 4+1=5
          ・p2 が生産 copper=2
          ・p3 が生産 copper=1
-[手番  58] > pass p2  (行239)
+[手番  58] > pass p2  (line 239)
          ・p2 が手番 58 を終えた
          ・手番 59 p3
-[手番  59] > roll p3  (行240)
+[手番  59] > roll p3  (line 240)
          ・p3 のサイコロ 5+3=8
          ・p1 が生産 salt=1
-[手番  59] > pass p3  (行241)
+[手番  59] > pass p3  (line 241)
          ・p3 が手番 59 を終えた
          ・手番 60 p4
-[手番  60] > roll p4  (行242)
+[手番  60] > roll p4  (line 242)
          ・p4 のサイコロ 2+1=3
          ・p1 が生産 cloth=1
-[手番  60] > bank p4 spice cloth  (行243)
+[手番  60] > bank p4 spice cloth  (line 243)
          ・p4 の市場の交易: spice 4 枚 → cloth 1 枚
-[手番  60] > buy p4  (行244)
+[手番  60] > buy p4  (line 244)
          ・p4 が計画カード guard を買った
-[手番  60] > pass p4  (行245)
+[手番  60] > pass p4  (line 245)
          ・p4 が手番 60 を終えた
          ・手番 61 p1
-[手番  61] > roll p1  (行246)
+[手番  61] > roll p1  (line 246)
          ・p1 のサイコロ 2+5=7
          ・p1 は 8 枚捨てる
          ・p2 は 6 枚捨てる
-[手番  61] > discard p2 water=2,copper=4  (行247)
+[手番  61] > discard p2 water=2,copper=4  (line 247)
          ・p2 が捨てた water=2,copper=4
-[手番  61] > discard p1 salt=6,cloth=1,water=1  (行248)
+[手番  61] > discard p1 salt=6,cloth=1,water=1  (line 248)
          ・p1 が捨てた salt=6,cloth=1,water=1
-[手番  61] > raid p1 h15 p2  (行249)
+[手番  61] > raid p1 h15 p2  (line 249)
          ・p1 が砂嵐を h15 へ
          ・p1 が p2 から 1 枚奪った
-[手番  61] > pass p1  (行250)
+[手番  61] > pass p1  (line 250)
          ・p1 が手番 61 を終えた
          ・手番 62 p2
-[手番  62] > roll p2  (行251)
+[手番  62] > roll p2  (line 251)
          ・p2 のサイコロ 1+3=4
          ・p4 が生産 cloth=1
-[手番  62] > bank p2 water salt  (行252)
+[手番  62] > bank p2 water salt  (line 252)
          ・p2 の市場の交易: water 3 枚 → salt 1 枚
-[手番  62] > pass p2  (行253)
+[手番  62] > pass p2  (line 253)
          ・p2 が手番 62 を終えた
          ・手番 63 p3
-[手番  63] > roll p3  (行254)
+[手番  63] > roll p3  (line 254)
          ・p3 のサイコロ 2+3=5
          ・p2 が生産 copper=2
          ・p3 が生産 copper=1
-[手番  63] > offer p3 spice=1,cloth=1 copper=2  (行255)
+[手番  63] > offer p3 spice=1,cloth=1 copper=2  (line 255)
          ・p3 の申し出: spice=1,cloth=1 を渡し copper=2 が欲しい
-[手番  63] > reject p2  (行256)
+[手番  63] > reject p2  (line 256)
          ・p2 が断った
-[手番  63] > reject p4  (行257)
+[手番  63] > reject p4  (line 257)
          ・p4 が断った
-[手番  63] > withdraw p3  (行258)
+[手番  63] > withdraw p3  (line 258)
          ・p3 の申し出を閉じた(取り下げ)
-[手番  63] > offer p3 spice=1,copper=1 salt=1  (行259)
+[手番  63] > offer p3 spice=1,copper=1 salt=1  (line 259)
          ・p3 の申し出: spice=1,copper=1 を渡し salt=1 が欲しい
-[手番  63] > accept p1  (行260)
+[手番  63] > accept p1  (line 260)
          ・p1 が受けた
-[手番  63] > reject p2  (行261)
+[手番  63] > reject p2  (line 261)
          ・p2 が断った
-[手番  63] > deal p3 p1  (行262)
+[手番  63] > deal p3 p1  (line 262)
          ・p3 と p1 の交易: p3 が spice=1,copper=1 を渡し salt=1 を受け取った
-[手番  63] > pass p3  (行263)
+[手番  63] > pass p3  (line 263)
          ・p3 が手番 63 を終えた
          ・手番 64 p4
-[手番  64] > roll p4  (行264)
+[手番  64] > roll p4  (line 264)
          ・p4 のサイコロ 3+5=8
          ・p1 が生産 salt=1
          ・p3 が生産 salt=1
-[手番  64] > guard p4  (行265)
+[手番  64] > guard p4  (line 265)
          ・p4 が衛兵を使った(計 2)
-[手番  64] > raid p4 h12 p3  (行266)
+[手番  64] > raid p4 h12 p3  (line 266)
          ・p4 が砂嵐を h12 へ
          ・p4 が p3 から copper を奪った
-[手番  64] > pass p4  (行267)
+[手番  64] > pass p4  (line 267)
          ・p4 が手番 64 を終えた
          ・手番 65 p1
-[手番  65] > roll p1  (行268)
+[手番  65] > roll p1  (line 268)
          ・p1 のサイコロ 2+4=6
          ・p2 が生産 water=2
          ・p3 が生産 water=2
          ・p4 が生産 spice=1
-[手番  65] > camp p1 v9  (行269)
+[手番  65] > camp p1 v9  (line 269)
          ・p1 が v9 に野営地
-[手番  65] > bank p1 cloth water  (行270)
+[手番  65] > bank p1 cloth water  (line 270)
          ・p1 の市場の交易: cloth 4 枚 → water 1 枚
-[手番  65] > bank p1 salt copper  (行271)
+[手番  65] > bank p1 salt copper  (line 271)
          ・p1 の市場の交易: salt 2 枚 → copper 1 枚
-[手番  65] > offer p1 copper=1 salt=1  (行272)
+[手番  65] > offer p1 copper=1 salt=1  (line 272)
          ・p1 の申し出: copper=1 を渡し salt=1 が欲しい
-[手番  65] > accept p2  (行273)
+[手番  65] > accept p2  (line 273)
          ・p2 が受けた
-[手番  65] > deal p1 p2  (行274)
+[手番  65] > deal p1 p2  (line 274)
          ・p1 と p2 の交易: p1 が copper=1 を渡し salt=1 を受け取った
-[手番  65] > pass p1  (行275)
+[手番  65] > pass p1  (line 275)
          ・p1 が手番 65 を終えた
          ・手番 66 p2
-[手番  66] > roll p2  (行276)
+[手番  66] > roll p2  (line 276)
          ・p2 のサイコロ 2+5=7
-[手番  66] > raid p2 h5 p1  (行277)
+[手番  66] > raid p2 h5 p1  (line 277)
          ・p2 が砂嵐を h5 へ
          ・p2 が p1 から 1 枚奪った
-[手番  66] > pass p2  (行278)
+[手番  66] > pass p2  (line 278)
          ・p2 が手番 66 を終えた
          ・手番 67 p3
-[手番  67] > roll p3  (行279)
+[手番  67] > roll p3  (line 279)
          ・p3 のサイコロ 2+6=8
          ・p1 が生産 salt=1
          ・p3 が生産 salt=1
-[手番  67] > pass p3  (行280)
+[手番  67] > pass p3  (line 280)
          ・p3 が手番 67 を終えた
          ・手番 68 p4
-[手番  68] > roll p4  (行281)
+[手番  68] > roll p4  (line 281)
          ・p4 のサイコロ 2+5=7
          ・p2 は 4 枚捨てる
          ・p3 は 4 枚捨てる
-[手番  68] > discard p3 salt=2,spice=1,water=1  (行282)
+[手番  68] > discard p3 salt=2,spice=1,water=1  (line 282)
          ・p3 が捨てた salt=2,spice=1,water=1
-[手番  68] > discard p2 water=1,copper=3  (行283)
+[手番  68] > discard p2 water=1,copper=3  (line 283)
          ・p2 が捨てた water=1,copper=3
-[手番  68] > raid p4 h4 p2  (行284)
+[手番  68] > raid p4 h4 p2  (line 284)
          ・p4 が砂嵐を h4 へ
          ・p4 が p2 から copper を奪った
-[手番  68] > pass p4  (行285)
+[手番  68] > pass p4  (line 285)
          ・p4 が手番 68 を終えた
          ・手番 69 p1
-[手番  69] > roll p1  (行286)
+[手番  69] > roll p1  (line 286)
          ・p1 のサイコロ 5+5=10
          ・p1 が生産 copper=1
          ・p3 が生産 spice=1
          ・p4 が生産 spice=1
-[手番  69] > offer p1 copper=1 spice=1  (行287)
+[手番  69] > offer p1 copper=1 spice=1  (line 287)
          ・p1 の申し出: copper=1 を渡し spice=1 が欲しい
-[手番  69] > withdraw p1  (行288)
+[手番  69] > withdraw p1  (line 288)
          ・p1 の申し出を閉じた(取り下げ)
-[手番  69] > pass p1  (行289)
+[手番  69] > pass p1  (line 289)
          ・p1 が手番 69 を終えた
          ・手番 70 p2
-[手番  70] > roll p2  (行290)
+[手番  70] > roll p2  (line 290)
          ・p2 のサイコロ 5+4=9
          ・p1 が生産 salt=1,water=1
          ・p2 が生産 water=2
          ・p4 が生産 salt=1
-[手番  70] > offer p2 water=1 spice=1  (行291)
+[手番  70] > offer p2 water=1 spice=1  (line 291)
          ・p2 の申し出: water=1 を渡し spice=1 が欲しい
-[手番  70] > reject p3  (行292)
+[手番  70] > reject p3  (line 292)
          ・p3 が断った
-[手番  70] > reject p4  (行293)
+[手番  70] > reject p4  (line 293)
          ・p4 が断った
-[手番  70] > reject p1  (行294)
+[手番  70] > reject p1  (line 294)
          ・p1 が断った
          ・p2 の申し出を閉じた(全員が断った)
-[手番  70] > pass p2  (行295)
+[手番  70] > pass p2  (line 295)
          ・p2 が手番 70 を終えた
          ・手番 71 p3
-[手番  71] > roll p3  (行296)
+[手番  71] > roll p3  (line 296)
          ・p3 のサイコロ 1+5=6
          ・p1 が生産 spice=1
          ・p2 が生産 water=2
          ・p3 が生産 water=2
          ・p4 が生産 spice=1
-[手番  71] > buy p3  (行297)
+[手番  71] > buy p3  (line 297)
          ・p3 が計画カードを 1 枚買った
-[手番  71] > pass p3  (行298)
+[手番  71] > pass p3  (line 298)
          ・p3 が手番 71 を終えた
          ・手番 72 p4
-[手番  72] > roll p4  (行299)
+[手番  72] > roll p4  (line 299)
          ・p4 のサイコロ 5+6=11
-[手番  72] > pass p4  (行300)
+[手番  72] > pass p4  (line 300)
          ・p4 が手番 72 を終えた
          ・手番 73 p1
-[手番  73] > roll p1  (行301)
+[手番  73] > roll p1  (line 301)
          ・p1 のサイコロ 5+2=7
          ・p4 は 4 枚捨てる
-[手番  73] > discard p4 spice=3,cloth=1  (行302)
+[手番  73] > discard p4 spice=3,cloth=1  (line 302)
          ・p4 が捨てた spice=3,cloth=1
-[手番  73] > raid p1 h6 p4  (行303)
+[手番  73] > raid p1 h6 p4  (line 303)
          ・p1 が砂嵐を h6 へ
          ・p1 が p4 から copper を奪った
-[手番  73] > trail p1 e50  (行304)
+[手番  73] > trail p1 e50  (line 304)
          ・p1 が e50 に街道
-[手番  73] > bank p1 salt cloth  (行305)
+[手番  73] > bank p1 salt cloth  (line 305)
          ・p1 の市場の交易: salt 2 枚 → cloth 1 枚
-[手番  73] > offer p1 water=1,copper=1 salt=1,spice=1  (行306)
+[手番  73] > offer p1 water=1,copper=1 salt=1,spice=1  (line 306)
          ・p1 の申し出: water=1,copper=1 を渡し salt=1,spice=1 が欲しい
-[手番  73] > accept p4  (行307)
+[手番  73] > accept p4  (line 307)
          ・p4 が受けた
-[手番  73] > accept p3  (行308)
+[手番  73] > accept p3  (line 308)
          ・p3 が受けた
-[手番  73] > withdraw p1  (行309)
+[手番  73] > withdraw p1  (line 309)
          ・p1 の申し出を閉じた(取り下げ)
-[手番  73] > buy p1  (行310)
+[手番  73] > buy p1  (line 310)
          ・p1 が計画カードを 1 枚買った
-[手番  73] > pass p1  (行311)
+[手番  73] > pass p1  (line 311)
          ・p1 が手番 73 を終えた
          ・手番 74 p2
-[手番  74] > roll p2  (行312)
+[手番  74] > roll p2  (line 312)
          ・p2 のサイコロ 6+4=10
          ・p1 が生産 copper=1
          ・p3 が生産 spice=1
          ・p4 が生産 spice=1
-[手番  74] > bank p2 water cloth  (行313)
+[手番  74] > bank p2 water cloth  (line 313)
          ・p2 の市場の交易: water 3 枚 → cloth 1 枚
-[手番  74] > offer p2 water=1 spice=1  (行314)
+[手番  74] > offer p2 water=1 spice=1  (line 314)
          ・p2 の申し出: water=1 を渡し spice=1 が欲しい
-[手番  74] > reject p1  (行315)
+[手番  74] > reject p1  (line 315)
          ・p1 が断った
-[手番  74] > reject p4  (行316)
+[手番  74] > reject p4  (line 316)
          ・p4 が断った
-[手番  74] > reject p3  (行317)
+[手番  74] > reject p3  (line 317)
          ・p3 が断った
          ・p2 の申し出を閉じた(全員が断った)
-[手番  74] > pass p2  (行318)
+[手番  74] > pass p2  (line 318)
          ・p2 が手番 74 を終えた
          ・手番 75 p3
-[手番  75] > roll p3  (行319)
+[手番  75] > roll p3  (line 319)
          ・p3 のサイコロ 4+5=9
          ・p1 が生産 salt=1,water=1
          ・p2 が生産 water=2
          ・p4 が生産 salt=1
-[手番  75] > trail p3 e33  (行320)
+[手番  75] > trail p3 e33  (line 320)
          ・p3 が e33 に街道
-[手番  75] > guard p3  (行321)
+[手番  75] > guard p3  (line 321)
          ・p3 が衛兵を使った(計 1)
-[手番  75] > raid p3 h1 p1  (行322)
+[手番  75] > raid p3 h1 p1  (line 322)
          ・p3 が砂嵐を h1 へ
          ・p3 が p1 から 1 枚奪った
-[手番  75] > show  (行323)
+[手番  75] > show  (line 323)
          → 手番 75 p3(Main)  砂嵐 h1  銀行 salt=17,spice=17,cloth=18,water=12,copper=15  山札 16
          → 盤:
          →          h1 銅10*   h2 織 3    h3 塩 9 
@@ -897,444 +897,444 @@
          → p3  公開 4点  手札 4枚  計画 使える 0枚 / 今の手番 0枚  衛兵 1  街道 3
          → p4  2点(公開 2)  手札 salt=2,spice=2,cloth=1,copper=1(6枚)  計画 なし  衛兵 2  街道 4
          → 称号: 隊商路 p1 / 守備隊 なし
-[手番  75] > trail p3 e22  (行324)
+[手番  75] > trail p3 e22  (line 324)
          ・p3 が e22 に街道
-[手番  75] > pass p3  (行325)
+[手番  75] > pass p3  (line 325)
          ・p3 が手番 75 を終えた
          ・手番 76 p4
-[手番  76] > roll p4  (行326)
+[手番  76] > roll p4  (line 326)
          ・p4 のサイコロ 3+1=4
          ・p2 が生産 water=2
          ・p4 が生産 cloth=1
-[手番  76] > pass p4  (行327)
+[手番  76] > pass p4  (line 327)
          ・p4 が手番 76 を終えた
          ・手番 77 p1
-[手番  77] > roll p1  (行328)
+[手番  77] > roll p1  (line 328)
          ・p1 のサイコロ 5+3=8
          ・p1 が生産 salt=1
          ・p3 が生産 salt=1
-[手番  77] > hoard p1 spice  (行329)
+[手番  77] > hoard p1 spice  (line 329)
          ・p1 が spice を買い占め: p2 0 / p3 0 / p4 2
-[手番  77] > trail p1 e10  (行330)
+[手番  77] > trail p1 e10  (line 330)
          ・p1 が e10 に街道
-[手番  77] > pass p1  (行331)
+[手番  77] > pass p1  (line 331)
          ・p1 が手番 77 を終えた
          ・手番 78 p2
-[手番  78] > roll p2  (行332)
+[手番  78] > roll p2  (line 332)
          ・p2 のサイコロ 6+2=8
          ・p1 が生産 salt=1
          ・p3 が生産 salt=1
-[手番  78] > bank p2 water copper  (行333)
+[手番  78] > bank p2 water copper  (line 333)
          ・p2 の市場の交易: water 3 枚 → copper 1 枚
-[手番  78] > bank p2 water spice  (行334)
+[手番  78] > bank p2 water spice  (line 334)
          ・p2 の市場の交易: water 3 枚 → spice 1 枚
-[手番  78] > bank p2 copper cloth  (行335)
+[手番  78] > bank p2 copper cloth  (line 335)
          ・p2 の市場の交易: copper 3 枚 → cloth 1 枚
-[手番  78] > offer p2 spice=1 salt=1,cloth=1  (行336)
+[手番  78] > offer p2 spice=1 salt=1,cloth=1  (line 336)
          ・p2 の申し出: spice=1 を渡し salt=1,cloth=1 が欲しい
-[手番  78] > accept p4  (行337)
+[手番  78] > accept p4  (line 337)
          ・p4 が受けた
-[手番  78] > reject p1  (行338)
+[手番  78] > reject p1  (line 338)
          ・p1 が断った
-[手番  78] > reject p3  (行339)
+[手番  78] > reject p3  (line 339)
          ・p3 が断った
-[手番  78] > deal p2 p4  (行340)
+[手番  78] > deal p2 p4  (line 340)
          ・p2 と p4 の交易: p2 が spice=1 を渡し salt=1,cloth=1 を受け取った
-[手番  78] > pass p2  (行341)
+[手番  78] > pass p2  (line 341)
          ・p2 が手番 78 を終えた
          ・手番 79 p3
-[手番  79] > roll p3  (行342)
+[手番  79] > roll p3  (line 342)
          ・p3 のサイコロ 1+5=6
          ・p1 が生産 spice=1
          ・p2 が生産 water=2
          ・p3 が生産 water=2
          ・p4 が生産 spice=1
-[手番  79] > pass p3  (行343)
+[手番  79] > pass p3  (line 343)
          ・p3 が手番 79 を終えた
          ・手番 80 p4
-[手番  80] > roll p4  (行344)
+[手番  80] > roll p4  (line 344)
          ・p4 のサイコロ 4+5=9
          ・p1 が生産 salt=1,water=1
          ・p2 が生産 water=2
          ・p4 が生産 salt=1
-[手番  80] > pass p4  (行345)
+[手番  80] > pass p4  (line 345)
          ・p4 が手番 80 を終えた
          ・手番 81 p1
-[手番  81] > roll p1  (行346)
+[手番  81] > roll p1  (line 346)
          ・p1 のサイコロ 6+1=7
          ・p1 は 4 枚捨てる
          ・p2 は 4 枚捨てる
-[手番  81] > discard p1 salt=1,spice=1,copper=2  (行347)
+[手番  81] > discard p1 salt=1,spice=1,copper=2  (line 347)
          ・p1 が捨てた salt=1,spice=1,copper=2
-[手番  81] > discard p2 cloth=1,water=3  (行348)
+[手番  81] > discard p2 cloth=1,water=3  (line 348)
          ・p2 が捨てた cloth=1,water=3
-[手番  81] > raid p1 h18 p3  (行349)
+[手番  81] > raid p1 h18 p3  (line 349)
          ・p1 が砂嵐を h18 へ
          ・p1 が p3 から 1 枚奪った
-[手番  81] > trail p1 e4  (行350)
+[手番  81] > trail p1 e4  (line 350)
          ・p1 が e4 に街道
-[手番  81] > offer p1 water=2 salt=1  (行351)
+[手番  81] > offer p1 water=2 salt=1  (line 351)
          ・p1 の申し出: water=2 を渡し salt=1 が欲しい
-[手番  81] > accept p3  (行352)
+[手番  81] > accept p3  (line 352)
          ・p3 が受けた
-[手番  81] > reject p4  (行353)
+[手番  81] > reject p4  (line 353)
          ・p4 が断った
-[手番  81] > reject p2  (行354)
+[手番  81] > reject p2  (line 354)
          ・p2 が断った
-[手番  81] > deal p1 p3  (行355)
+[手番  81] > deal p1 p3  (line 355)
          ・p1 と p3 の交易: p1 が water=2 を渡し salt=1 を受け取った
-[手番  81] > pass p1  (行356)
+[手番  81] > pass p1  (line 356)
          ・p1 が手番 81 を終えた
          ・手番 82 p2
-[手番  82] > roll p2  (行357)
+[手番  82] > roll p2  (line 357)
          ・p2 のサイコロ 6+4=10
          ・p1 が生産 copper=1
          ・p3 が生産 spice=1
          ・p4 が生産 spice=1
-[手番  82] > offer p2 cloth=1,water=1 salt=1  (行358)
+[手番  82] > offer p2 cloth=1,water=1 salt=1  (line 358)
          ・p2 の申し出: cloth=1,water=1 を渡し salt=1 が欲しい
-[手番  82] > reject p3  (行359)
+[手番  82] > reject p3  (line 359)
          ・p3 が断った
-[手番  82] > reject p4  (行360)
+[手番  82] > reject p4  (line 360)
          ・p4 が断った
-[手番  82] > reject p1  (行361)
+[手番  82] > reject p1  (line 361)
          ・p1 が断った
          ・p2 の申し出を閉じた(全員が断った)
-[手番  82] > pass p2  (行362)
+[手番  82] > pass p2  (line 362)
          ・p2 が手番 82 を終えた
          ・手番 83 p3
-[手番  83] > roll p3  (行363)
+[手番  83] > roll p3  (line 363)
          ・p3 のサイコロ 6+3=9
          ・p1 が生産 salt=1,water=1
          ・p2 が生産 water=2
          ・p4 が生産 salt=1
-[手番  83] > bank p3 water cloth  (行364)
+[手番  83] > bank p3 water cloth  (line 364)
          ・p3 の市場の交易: water 4 枚 → cloth 1 枚
-[手番  83] > trail p3 e65  (行365)
+[手番  83] > trail p3 e65  (line 365)
          ・p3 が e65 に街道
-[手番  83] > offer p3 water=1 salt=1,spice=1  (行366)
+[手番  83] > offer p3 water=1 salt=1,spice=1  (line 366)
          ・p3 の申し出: water=1 を渡し salt=1,spice=1 が欲しい
-[手番  83] > withdraw p3  (行367)
+[手番  83] > withdraw p3  (line 367)
          ・p3 の申し出を閉じた(取り下げ)
-[手番  83] > pass p3  (行368)
+[手番  83] > pass p3  (line 368)
          ・p3 が手番 83 を終えた
          ・手番 84 p4
-[手番  84] > roll p4  (行369)
+[手番  84] > roll p4  (line 369)
          ・p4 のサイコロ 6+4=10
          ・p1 が生産 copper=1
          ・p3 が生産 spice=1
          ・p4 が生産 spice=1
-[手番  84] > trail p4 e29  (行370)
+[手番  84] > trail p4 e29  (line 370)
          ・p4 が e29 に街道
-[手番  84] > trail p4 e51  (行371)
+[手番  84] > trail p4 e51  (line 371)
          ・p4 が e51 に街道
-[手番  84] > trail p4 e57  (行372)
+[手番  84] > trail p4 e57  (line 372)
          ・p4 が e57 に街道
-[手番  84] > offer p4 spice=1,cloth=1 copper=1  (行373)
+[手番  84] > offer p4 spice=1,cloth=1 copper=1  (line 373)
          ・p4 の申し出: spice=1,cloth=1 を渡し copper=1 が欲しい
-[手番  84] > withdraw p4  (行374)
+[手番  84] > withdraw p4  (line 374)
          ・p4 の申し出を閉じた(取り下げ)
-[手番  84] > pass p4  (行375)
+[手番  84] > pass p4  (line 375)
          ・p4 が手番 84 を終えた
          ・手番 85 p1
-[手番  85] > roll p1  (行376)
+[手番  85] > roll p1  (line 376)
          ・p1 のサイコロ 4+2=6
          ・p1 が生産 spice=1
          ・p4 が生産 spice=1
-[手番  85] > trail p1 e55  (行377)
+[手番  85] > trail p1 e55  (line 377)
          ・p1 が e55 に街道
-[手番  85] > pass p1  (行378)
+[手番  85] > pass p1  (line 378)
          ・p1 が手番 85 を終えた
          ・手番 86 p2
-[手番  86] > roll p2  (行379)
+[手番  86] > roll p2  (line 379)
          ・p2 のサイコロ 3+3=6
          ・p1 が生産 spice=1
          ・p4 が生産 spice=1
-[手番  86] > bank p2 water spice  (行380)
+[手番  86] > bank p2 water spice  (line 380)
          ・p2 の市場の交易: water 3 枚 → spice 1 枚
-[手番  86] > pass p2  (行381)
+[手番  86] > pass p2  (line 381)
          ・p2 が手番 86 を終えた
          ・手番 87 p3
-[手番  87] > roll p3  (行382)
+[手番  87] > roll p3  (line 382)
          ・p3 のサイコロ 3+4=7
-[手番  87] > raid p3 h4 p2  (行383)
+[手番  87] > raid p3 h4 p2  (line 383)
          ・p3 が砂嵐を h4 へ
          ・p3 が p2 から 1 枚奪った
-[手番  87] > camp p3 v27  (行384)
+[手番  87] > camp p3 v27  (line 384)
          ・p3 が v27 に野営地
-[手番  87] > pass p3  (行385)
+[手番  87] > pass p3  (line 385)
          ・p3 が手番 87 を終えた
          ・手番 88 p4
-[手番  88] > roll p4  (行386)
+[手番  88] > roll p4  (line 386)
          ・p4 のサイコロ 6+2=8
          ・p1 が生産 salt=1
          ・p3 が生産 salt=2
-[手番  88] > pass p4  (行387)
+[手番  88] > pass p4  (line 387)
          ・p4 が手番 88 を終えた
          ・手番 89 p1
-[手番  89] > roll p1  (行388)
+[手番  89] > roll p1  (line 388)
          ・p1 のサイコロ 5+1=6
          ・p1 が生産 spice=1
          ・p2 が生産 water=2
          ・p3 が生産 water=2
          ・p4 が生産 spice=1
-[手番  89] > bank p1 salt cloth  (行389)
+[手番  89] > bank p1 salt cloth  (line 389)
          ・p1 の市場の交易: salt 2 枚 → cloth 1 枚
-[手番  89] > town p1 v6  (行390)
+[手番  89] > town p1 v6  (line 390)
          ・p1 が v6 を宿場町に
-[手番  89] > pass p1  (行391)
+[手番  89] > pass p1  (line 391)
          ・p1 が手番 89 を終えた
          ・手番 90 p2
-[手番  90] > roll p2  (行392)
+[手番  90] > roll p2  (line 392)
          ・p2 のサイコロ 2+2=4
          ・p2 が生産 water=2
          ・p4 が生産 cloth=1
-[手番  90] > offer p2 cloth=1,water=1 spice=1  (行393)
+[手番  90] > offer p2 cloth=1,water=1 spice=1  (line 393)
          ・p2 の申し出: cloth=1,water=1 を渡し spice=1 が欲しい
-[手番  90] > accept p4  (行394)
+[手番  90] > accept p4  (line 394)
          ・p4 が受けた
-[手番  90] > reject p1  (行395)
+[手番  90] > reject p1  (line 395)
          ・p1 が断った
-[手番  90] > reject p3  (行396)
+[手番  90] > reject p3  (line 396)
          ・p3 が断った
-[手番  90] > deal p2 p4  (行397)
+[手番  90] > deal p2 p4  (line 397)
          ・p2 と p4 の交易: p2 が cloth=1,water=1 を渡し spice=1 を受け取った
-[手番  90] > offer p2 water=1 spice=1,copper=1  (行398)
+[手番  90] > offer p2 water=1 spice=1,copper=1  (line 398)
          ・p2 の申し出: water=1 を渡し spice=1,copper=1 が欲しい
-[手番  90] > reject p1  (行399)
+[手番  90] > reject p1  (line 399)
          ・p1 が断った
-[手番  90] > accept p4  (行400)
+[手番  90] > accept p4  (line 400)
          ・p4 が受けた
-[手番  90] > reject p3  (行401)
+[手番  90] > reject p3  (line 401)
          ・p3 が断った
-[手番  90] > deal p2 p4  (行402)
+[手番  90] > deal p2 p4  (line 402)
          ・p2 と p4 の交易: p2 が water=1 を渡し spice=1,copper=1 を受け取った
-[手番  90] > pass p2  (行403)
+[手番  90] > pass p2  (line 403)
          ・p2 が手番 90 を終えた
          ・手番 91 p3
-[手番  91] > roll p3  (行404)
+[手番  91] > roll p3  (line 404)
          ・p3 のサイコロ 1+1=2
          ・p3 が生産 spice=1
-[手番  91] > trail p3 e30  (行405)
+[手番  91] > trail p3 e30  (line 405)
          ・p3 が e30 に街道
-[手番  91] > pass p3  (行406)
+[手番  91] > pass p3  (line 406)
          ・p3 が手番 91 を終えた
          ・手番 92 p4
-[手番  92] > roll p4  (行407)
+[手番  92] > roll p4  (line 407)
          ・p4 のサイコロ 6+1=7
-[手番  92] > raid p4 h11 p3  (行408)
+[手番  92] > raid p4 h11 p3  (line 408)
          ・p4 が砂嵐を h11 へ
          ・p4 が p3 から water を奪った
-[手番  92] > pass p4  (行409)
+[手番  92] > pass p4  (line 409)
          ・p4 が手番 92 を終えた
          ・手番 93 p1
-[手番  93] > roll p1  (行410)
+[手番  93] > roll p1  (line 410)
          ・p1 のサイコロ 6+2=8
          ・p1 が生産 salt=1
          ・p3 が生産 salt=2
-[手番  93] > trail p1 e3  (行411)
+[手番  93] > trail p1 e3  (line 411)
          ・p1 が e3 に街道
-[手番  93] > offer p1 spice=1,cloth=1 water=1,copper=1  (行412)
+[手番  93] > offer p1 spice=1,cloth=1 water=1,copper=1  (line 412)
          ・p1 の申し出: spice=1,cloth=1 を渡し water=1,copper=1 が欲しい
-[手番  93] > withdraw p1  (行413)
+[手番  93] > withdraw p1  (line 413)
          ・p1 の申し出を閉じた(取り下げ)
-[手番  93] > pass p1  (行414)
+[手番  93] > pass p1  (line 414)
          ・p1 が手番 93 を終えた
          ・手番 94 p2
-[手番  94] > roll p2  (行415)
+[手番  94] > roll p2  (line 415)
          ・p2 のサイコロ 4+2=6
          ・p1 が生産 spice=1
          ・p2 が生産 water=2
          ・p3 が生産 water=2
          ・p4 が生産 spice=1
-[手番  94] > pass p2  (行416)
+[手番  94] > pass p2  (line 416)
          ・p2 が手番 94 を終えた
          ・手番 95 p3
-[手番  95] > roll p3  (行417)
+[手番  95] > roll p3  (line 417)
          ・p3 のサイコロ 2+2=4
          ・p2 が生産 water=2
          ・p4 が生産 cloth=1
-[手番  95] > pass p3  (行418)
+[手番  95] > pass p3  (line 418)
          ・p3 が手番 95 を終えた
          ・手番 96 p4
-[手番  96] > roll p4  (行419)
+[手番  96] > roll p4  (line 419)
          ・p4 のサイコロ 6+3=9
          ・p1 が生産 salt=2,water=1
          ・p2 が生産 water=2
          ・p4 が生産 salt=1
-[手番  96] > camp p4 v35  (行420)
+[手番  96] > camp p4 v35  (line 420)
          ・p4 が v35 に野営地
-[手番  96] > pass p4  (行421)
+[手番  96] > pass p4  (line 421)
          ・p4 が手番 96 を終えた
          ・手番 97 p1
-[手番  97] > roll p1  (行422)
+[手番  97] > roll p1  (line 422)
          ・p1 のサイコロ 4+6=10
          ・p1 が生産 copper=1
          ・p3 が生産 spice=1
          ・p4 が生産 spice=1
-[手番  97] > buy p1  (行423)
+[手番  97] > buy p1  (line 423)
          ・p1 が計画カードを 1 枚買った
-[手番  97] > bank p1 salt spice  (行424)
+[手番  97] > bank p1 salt spice  (line 424)
          ・p1 の市場の交易: salt 2 枚 → spice 1 枚
-[手番  97] > pass p1  (行425)
+[手番  97] > pass p1  (line 425)
          ・p1 が手番 97 を終えた
          ・手番 98 p2
-[手番  98] > roll p2  (行426)
+[手番  98] > roll p2  (line 426)
          ・p2 のサイコロ 3+3=6
          ・p1 が生産 spice=1
          ・p2 が生産 water=2
          ・p3 が生産 water=2
          ・p4 が生産 spice=1
-[手番  98] > offer p2 spice=1,copper=1 cloth=1  (行427)
+[手番  98] > offer p2 spice=1,copper=1 cloth=1  (line 427)
          ・p2 の申し出: spice=1,copper=1 を渡し cloth=1 が欲しい
-[手番  98] > reject p3  (行428)
+[手番  98] > reject p3  (line 428)
          ・p3 が断った
-[手番  98] > withdraw p2  (行429)
+[手番  98] > withdraw p2  (line 429)
          ・p2 の申し出を閉じた(取り下げ)
-[手番  98] > bank p2 spice salt  (行430)
+[手番  98] > bank p2 spice salt  (line 430)
          ・p2 の市場の交易: spice 3 枚 → salt 1 枚
-[手番  98] > pass p2  (行431)
+[手番  98] > pass p2  (line 431)
          ・p2 が手番 98 を終えた
          ・手番 99 p3
-[手番  99] > roll p3  (行432)
+[手番  99] > roll p3  (line 432)
          ・p3 のサイコロ 3+1=4
          ・p2 が生産 water=2
          ・p4 が生産 cloth=1
-[手番  99] > trail p3 e72  (行433)
+[手番  99] > trail p3 e72  (line 433)
          ・p3 が e72 に街道
-[手番  99] > pass p3  (行434)
+[手番  99] > pass p3  (line 434)
          ・p3 が手番 99 を終えた
          ・手番 100 p4
-[手番 100] > roll p4  (行435)
+[手番 100] > roll p4  (line 435)
          ・p4 のサイコロ 1+2=3
          ・p1 が生産 cloth=3
-[手番 100] > pass p4  (行436)
+[手番 100] > pass p4  (line 436)
          ・p4 が手番 100 を終えた
          ・手番 101 p1
-[手番 101] > roll p1  (行437)
+[手番 101] > roll p1  (line 437)
          ・p1 のサイコロ 1+4=5
          ・p2 が生産 copper=2
          ・p4 が生産 copper=1
-[手番 101] > pass p1  (行438)
+[手番 101] > pass p1  (line 438)
          ・p1 が手番 101 を終えた
          ・手番 102 p2
-[手番 102] > roll p2  (行439)
+[手番 102] > roll p2  (line 439)
          ・p2 のサイコロ 6+2=8
          ・p1 が生産 salt=1
          ・p3 が生産 salt=2
          ・p4 が生産 salt=1
-[手番 102] > buy p2  (行440)
+[手番 102] > buy p2  (line 440)
          ・p2 が計画カードを 1 枚買った
-[手番 102] > offer p2 water=1 spice=1  (行441)
+[手番 102] > offer p2 water=1 spice=1  (line 441)
          ・p2 の申し出: water=1 を渡し spice=1 が欲しい
-[手番 102] > accept p4  (行442)
+[手番 102] > accept p4  (line 442)
          ・p4 が受けた
-[手番 102] > deal p2 p4  (行443)
+[手番 102] > deal p2 p4  (line 443)
          ・p2 と p4 の交易: p2 が water=1 を渡し spice=1 を受け取った
-[手番 102] > trail p2 e64  (行444)
+[手番 102] > trail p2 e64  (line 444)
          ・p2 が e64 に街道
-[手番 102] > bank p2 water cloth  (行445)
+[手番 102] > bank p2 water cloth  (line 445)
          ・p2 の市場の交易: water 3 枚 → cloth 1 枚
-[手番 102] > pass p2  (行446)
+[手番 102] > pass p2  (line 446)
          ・p2 が手番 102 を終えた
          ・手番 103 p3
-[手番 103] > roll p3  (行447)
+[手番 103] > roll p3  (line 447)
          ・p3 のサイコロ 4+5=9
          ・p1 が生産 salt=2,water=1
          ・p2 が生産 water=2
          ・p4 が生産 salt=1
-[手番 103] > bank p3 water cloth  (行448)
+[手番 103] > bank p3 water cloth  (line 448)
          ・p3 の市場の交易: water 4 枚 → cloth 1 枚
-[手番 103] > pass p3  (行449)
+[手番 103] > pass p3  (line 449)
          ・p3 が手番 103 を終えた
          ・手番 104 p4
-[手番 104] > roll p4  (行450)
+[手番 104] > roll p4  (line 450)
          ・p4 のサイコロ 2+1=3
          ・p1 が生産 cloth=3
-[手番 104] > buy p4  (行451)
+[手番 104] > buy p4  (line 451)
          ・p4 が計画カード plenty を買った
-[手番 104] > trail p4 e44  (行452)
+[手番 104] > trail p4 e44  (line 452)
          ・p4 が e44 に街道
-[手番 104] > trail p4 e56  (行453)
+[手番 104] > trail p4 e56  (line 453)
          ・p4 が e56 に街道
-[手番 104] > pass p4  (行454)
+[手番 104] > pass p4  (line 454)
          ・p4 が手番 104 を終えた
          ・手番 105 p1
-[手番 105] > roll p1  (行455)
+[手番 105] > roll p1  (line 455)
          ・p1 のサイコロ 3+6=9
          ・p1 が生産 salt=2,water=1
          ・p2 が生産 water=2
          ・p4 が生産 salt=1
-[手番 105] > bank p1 salt copper  (行456)
+[手番 105] > bank p1 salt copper  (line 456)
          ・p1 の市場の交易: salt 2 枚 → copper 1 枚
-[手番 105] > trail p1 e41  (行457)
+[手番 105] > trail p1 e41  (line 457)
          ・p1 が e41 に街道
-[手番 105] > trail p1 e2  (行458)
+[手番 105] > trail p1 e2  (line 458)
          ・p1 が e2 に街道
-[手番 105] > camp p1 v44  (行459)
+[手番 105] > camp p1 v44  (line 459)
          ・p1 が v44 に野営地
-[手番 105] > bank p1 cloth spice  (行460)
+[手番 105] > bank p1 cloth spice  (line 460)
          ・p1 の市場の交易: cloth 4 枚 → spice 1 枚
-[手番 105] > pass p1  (行461)
+[手番 105] > pass p1  (line 461)
          ・p1 が手番 105 を終えた
          ・手番 106 p2
-[手番 106] > roll p2  (行462)
+[手番 106] > roll p2  (line 462)
          ・p2 のサイコロ 6+3=9
          ・p1 が生産 salt=2,water=1
          ・p2 が生産 water=2
          ・p4 が生産 salt=1
-[手番 106] > guard p2  (行463)
+[手番 106] > guard p2  (line 463)
          ・p2 が衛兵を使った(計 1)
-[手番 106] > raid p2 h16 none  (行464)
+[手番 106] > raid p2 h16 none  (line 464)
          ・p2 が砂嵐を h16 へ
-[手番 106] > pass p2  (行465)
+[手番 106] > pass p2  (line 465)
          ・p2 が手番 106 を終えた
          ・手番 107 p3
-[手番 107] > roll p3  (行466)
+[手番 107] > roll p3  (line 466)
          ・p3 のサイコロ 6+4=10
          ・p1 が生産 copper=1
          ・p3 が生産 spice=1
          ・p4 が生産 spice=1
-[手番 107] > trail p3 e66  (行467)
+[手番 107] > trail p3 e66  (line 467)
          ・p3 が e66 に街道
-[手番 107] > pass p3  (行468)
+[手番 107] > pass p3  (line 468)
          ・p3 が手番 107 を終えた
          ・手番 108 p4
-[手番 108] > roll p4  (行469)
+[手番 108] > roll p4  (line 469)
          ・p4 のサイコロ 6+2=8
          ・p1 が生産 salt=2
          ・p3 が生産 salt=2
          ・p4 が生産 salt=1
-[手番 108] > trail p4 e27  (行470)
+[手番 108] > trail p4 e27  (line 470)
          ・p4 が e27 に街道
-[手番 108] > trail p4 e20  (行471)
+[手番 108] > trail p4 e20  (line 471)
          ・p4 が e20 に街道
-[手番 108] > plenty p4 spice=1,cloth=1  (行472)
+[手番 108] > plenty p4 spice=1,cloth=1  (line 472)
          ・p4 が豊作で spice=1,cloth=1
-[手番 108] > offer p4 spice=1,cloth=1 copper=1  (行473)
+[手番 108] > offer p4 spice=1,cloth=1 copper=1  (line 473)
          ・p4 の申し出: spice=1,cloth=1 を渡し copper=1 が欲しい
-[手番 108] > accept p1  (行474)
+[手番 108] > accept p1  (line 474)
          ・p1 が受けた
-[手番 108] > deal p4 p1  (行475)
+[手番 108] > deal p4 p1  (line 475)
          ・p4 と p1 の交易: p4 が spice=1,cloth=1 を渡し copper=1 を受け取った
-[手番 108] > pass p4  (行476)
+[手番 108] > pass p4  (line 476)
          ・p4 が手番 108 を終えた
          ・手番 109 p1
-[手番 109] > roll p1  (行477)
+[手番 109] > roll p1  (line 477)
          ・p1 のサイコロ 4+1=5
          ・p1 が生産 spice=1
          ・p2 が生産 copper=2
          ・p3 が生産 copper=1
          ・p4 が生産 copper=1
-[手番 109] > camp p1 v1  (行478)
+[手番 109] > camp p1 v1  (line 478)
          ・p1 が v1 に野営地
-[手番 109] > buy p1  (行479)
+[手番 109] > buy p1  (line 479)
          ・p1 が計画カードを 1 枚買った
          ・p1 の記念碑 2 枚を公開
          ・p1 の勝ち(10 点)
          ・決着: p1_win 順位 p1>p3>p2>p4
-         ■ 終了: p1_win(vp_p1=10 vp_p2=4 vp_p3=5 vp_p4=3 public_vp_p1=8 public_vp_p2=4 public_vp_p3=5 public_vp_p4=3 turns=109 順位 p1>p3>p2>p4)
-[手番 109] > show  (行480)
+         ■ finished: p1_win (vp_p1=10 vp_p2=4 vp_p3=5 vp_p4=3 public_vp_p1=8 public_vp_p2=4 public_vp_p3=5 public_vp_p4=3 turns=109 rank p1>p3>p2>p4)
+[手番 109] > show  (line 480)
          → 手番 109 p1(Over p1_win)  砂嵐 h16  銀行 salt=11,spice=17,cloth=15,water=4,copper=13  山札 12
          → 盤:
          →          h1 銅10    h2 織 3    h3 塩 9 

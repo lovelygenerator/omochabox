@@ -7,10 +7,37 @@
 //!
 //! panic すると wasm は止まるが、メモリは読める。理由は `take_panic()` の後に 3 と同じ手順で読む。
 
-use std::cell::RefCell;
+use std::cell::{Cell, RefCell};
 use std::sync::Once;
 
+use omochabox::Lang;
 use omochabox_runtime::{scenario, Format};
+
+thread_local!(static ENGLISH: Cell<bool> = const { Cell::new(false) });
+
+/// ページに出す文と、ログの枠・台本の誤りを英語にするか(0 なら日本語)。見本の文言は変わらない。
+#[no_mangle]
+pub extern "C" fn set_english(on: u32) {
+    ENGLISH.set(on != 0);
+    if on != 0 { Lang::En } else { Lang::Ja }.set();
+}
+
+/// 英語で出すか。
+pub fn english() -> bool {
+    ENGLISH.get()
+}
+
+/// ページの言葉に合わせて、日本語か英語の文を作る(書式は `format!` と同じ)。
+macro_rules! tr {
+    ($ja:literal, $en:literal $(, $arg:expr)* $(,)?) => {
+        if $crate::io::english() {
+            format!($en $(, $arg)*)
+        } else {
+            format!($ja $(, $arg)*)
+        }
+    };
+}
+pub(crate) use tr;
 
 /// 名前からログの形式を選ぶ。空なら台本の先頭の指定に従う。
 pub fn format(name: &str, source: &str) -> Result<Format, String> {
@@ -20,7 +47,10 @@ pub fn format(name: &str, source: &str) -> Result<Format, String> {
         "text" => Ok(Format::Text),
         "brief" => Ok(Format::Brief),
         "jsonl" => Ok(Format::JsonLines),
-        other => Err(format!("形式「{other}」はありません")),
+        other => Err(tr!(
+            "形式「{other}」はありません",
+            "there is no format `{other}`"
+        )),
     }
 }
 
@@ -69,7 +99,10 @@ pub fn answer(f: impl FnOnce(&str) -> Result<String, String>) -> u32 {
     let input = INPUT.with(|i| i.take());
     let result = match std::str::from_utf8(&input) {
         Ok(input) => f(input),
-        Err(e) => Err(format!("入力が UTF-8 ではありません: {e}")),
+        Err(e) => Err(tr!(
+            "入力が UTF-8 ではありません: {e}",
+            "the input is not UTF-8: {e}"
+        )),
     };
     let ok = result.is_ok();
     set_output(result.unwrap_or_else(|e| e));

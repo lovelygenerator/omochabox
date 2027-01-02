@@ -1,14 +1,14 @@
-[t   0] > refill 2  (行2)
+[t   0] > refill 2  (line 2)
          ・補充した(在庫2)
-[t   0] > push  (行3)
+[t   0] > push  (line 3)
          ・あと3円足りない
-[t   0] > coin 2  (行4)
+[t   0] > coin 2  (line 4)
          ・2円入っている
-[t   0] > push  (行5)
+[t   0] > push  (line 5)
          ・あと1円足りない
-[t   0] > coin 5  (行6)
+[t   0] > coin 5  (line 6)
          ・7円入っている
-[t   0] > push  (行7)
+[t   0] > push  (line 7)
          ・売れた(おつり4円)
-[t   0] > show  (行8)
+[t   0] > show  (line 8)
          → 入金0円 / 在庫1 / 売れた1

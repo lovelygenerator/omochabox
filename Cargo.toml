@@ -4,6 +4,7 @@ members = [
     "omochabox-macros",
     "omochabox-runtime",
     "omochabox-kit",
+    "omochabox-bot",
     "omochabox-cli",
     "examples/tips/minimal",
     "examples/tips/command-args",
@@ -31,6 +32,10 @@ members = [
     "examples/tips/clock",
     "examples/game/rts/skirmish",
     "examples/game/boardgame/frontier",
+    "examples/game/boardgame/reversi",
+    "examples/game/boardgame/chess",
+    "examples/game/boardgame/shogi",
+    "examples/game/boardgame/gomoku",
     "examples/game/roguelike/delve",
     "examples/tutorial/01-frog",
     "examples/tutorial/01-frog/view",
@@ -44,6 +49,10 @@ members = [
     "examples/tutorial/05-paint/view",
     "examples/game/rts/skirmish/view",
     "examples/game/boardgame/frontier/view",
+    "examples/game/boardgame/reversi/view",
+    "examples/game/boardgame/chess/view",
+    "examples/game/boardgame/shogi/view",
+    "examples/game/boardgame/gomoku/view",
     "examples/game/roguelike/delve/view",
     "examples/misc/purity",
     "examples/misc/patterns",
@@ -64,6 +73,7 @@ omochabox = { path = "omochabox", version = "0.1.0" }
 omochabox-macros = { path = "omochabox-macros", version = "0.1.0" }
 omochabox-runtime = { path = "omochabox-runtime", version = "0.1.0" }
 omochabox-kit = { path = "omochabox-kit", version = "0.1.0" }
+omochabox-bot = { path = "omochabox-bot", version = "0.1.0" }
 
 # テスト(総当たり・ランダム操作列・遊び手)が計算の重い見本を多く回すので、軽い最適化を付ける。
 # 桁あふれの検査と debug_assert は開発用の既定のまま有効

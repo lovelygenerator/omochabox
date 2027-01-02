@@ -1,120 +1,120 @@
-[手番   0] > setup p1 4 1 fixed 5 0  (行3)
+[手番   0] > setup p1 4 1 fixed 5 0  (line 3)
          ・卓を設定: 4人 シード1 盤 fixed 目標 5点 上限なし
-[手番   0] > camp p1 v13  (行6)
+[手番   0] > camp p1 v13  (line 6)
          ・p1 が v13 に野営地
-[手番   0] > trail p1 e20  (行7)
+[手番   0] > trail p1 e20  (line 7)
          ・p1 が e20 に街道(費用なし)
-[手番   0] > camp p2 v10  (行8)
+[手番   0] > camp p2 v10  (line 8)
          ・p2 が v10 に野営地
-[手番   0] > trail p2 e16  (行9)
+[手番   0] > trail p2 e16  (line 9)
          ・p2 が e16 に街道(費用なし)
-[手番   0] > camp p3 v31  (行10)
+[手番   0] > camp p3 v31  (line 10)
          ・p3 が v31 に野営地
-[手番   0] > trail p3 e45  (行11)
+[手番   0] > trail p3 e45  (line 11)
          ・p3 が e45 に街道(費用なし)
-[手番   0] > camp p4 v42  (行12)
+[手番   0] > camp p4 v42  (line 12)
          ・p4 が v42 に野営地
-[手番   0] > trail p4 e60  (行13)
+[手番   0] > trail p4 e60  (line 13)
          ・p4 が e60 に街道(費用なし)
-[手番   0] > camp p4 v52  (行14)
+[手番   0] > camp p4 v52  (line 14)
          ・p4 が v52 に野営地
          ・p4 が最初の資源 spice=1
-[手番   0] > trail p4 e67  (行15)
+[手番   0] > trail p4 e67  (line 15)
          ・p4 が e67 に街道(費用なし)
-[手番   0] > camp p3 v33  (行16)
+[手番   0] > camp p3 v33  (line 16)
          ・p3 が v33 に野営地
          ・p3 が最初の資源 salt=1
-[手番   0] > trail p3 e49  (行17)
+[手番   0] > trail p3 e49  (line 17)
          ・p3 が e49 に街道(費用なし)
-[手番   0] > camp p2 v21  (行18)
+[手番   0] > camp p2 v21  (line 18)
          ・p2 が v21 に野営地
          ・p2 が最初の資源 salt=1,spice=1
-[手番   0] > trail p2 e32  (行19)
+[手番   0] > trail p2 e32  (line 19)
          ・p2 が e32 に街道(費用なし)
-[手番   0] > camp p1 v4  (行20)
+[手番   0] > camp p1 v4  (line 20)
          ・p1 が v4 に野営地
          ・p1 が最初の資源 copper=1
-[手番   0] > trail p1 e7  (行21)
+[手番   0] > trail p1 e7  (line 21)
          ・p1 が e7 に街道(費用なし)
          ・初期配置を終えた
          ・手番 1 p1
-[手番   1] > rig 5 6  (行25)
+[手番   1] > rig 5 6  (line 25)
          ・[仕込み] 次の目 5+6
-[手番   1] > roll p1  (行26)
+[手番   1] > roll p1  (line 26)
          ・p1 のサイコロ 5+6=11
-[手番   1] > grant p1 salt=3,spice=3,water=3,copper=1  (行27)
+[手番   1] > grant p1 salt=3,spice=3,water=3,copper=1  (line 27)
          ・[仕込み] p1 に salt=3,spice=3,water=3,copper=1
-[手番   1] > town p1 v13  (行28)
+[手番   1] > town p1 v13  (line 28)
          ・p1 が v13 を宿場町に
-[手番   1] > trail p1 e12  (行29)
+[手番   1] > trail p1 e12  (line 29)
          ・p1 が e12 に街道
-[手番   1] > trail p1 e26  (行30)
+[手番   1] > trail p1 e26  (line 30)
          ・p1 が e26 に街道
-[手番   1] > pass p1  (行31)
+[手番   1] > pass p1  (line 31)
          ・p1 が手番 1 を終えた
          ・手番 2 p2
-[手番   2] > rig 5 6  (行33)
+[手番   2] > rig 5 6  (line 33)
          ・[仕込み] 次の目 5+6
-[手番   2] > roll p2  (行34)
+[手番   2] > roll p2  (line 34)
          ・p2 のサイコロ 5+6=11
-[手番   2] > grant p2 salt=4,spice=4  (行35)
+[手番   2] > grant p2 salt=4,spice=4  (line 35)
          ・[仕込み] p2 に salt=4,spice=4
-[手番   2] > trail p2 e15  (行36)
+[手番   2] > trail p2 e15  (line 36)
          ・p2 が e15 に街道
-[手番   2] > trail p2 e22  (行37)
+[手番   2] > trail p2 e22  (line 37)
          ・p2 が e22 に街道
-[手番   2] > trail p2 e31  (行38)
+[手番   2] > trail p2 e31  (line 38)
          ・p2 が e31 に街道
          ・隊商路: なし → p2(5)
-[手番   2] > trail p2 e14  (行39)
+[手番   2] > trail p2 e14  (line 39)
          ・p2 が e14 に街道
-[手番   2] > pass p2  (行40)
+[手番   2] > pass p2  (line 40)
          ・p2 が手番 2 を終えた
          ・手番 3 p3
-[手番   3] > rig 5 6  (行41)
+[手番   3] > rig 5 6  (line 41)
          ・[仕込み] 次の目 5+6
-[手番   3] > roll p3  (行42)
+[手番   3] > roll p3  (line 42)
          ・p3 のサイコロ 5+6=11
-[手番   3] > pass p3  (行43)
+[手番   3] > pass p3  (line 43)
          ・p3 が手番 3 を終えた
          ・手番 4 p4
-[手番   4] > rig 5 6  (行44)
+[手番   4] > rig 5 6  (line 44)
          ・[仕込み] 次の目 5+6
-[手番   4] > roll p4  (行45)
+[手番   4] > roll p4  (line 45)
          ・p4 のサイコロ 5+6=11
-[手番   4] > pass p4  (行46)
+[手番   4] > pass p4  (line 46)
          ・p4 が手番 4 を終えた
          ・手番 5 p1
-[手番   5] > rig 5 6  (行48)
+[手番   5] > rig 5 6  (line 48)
          ・[仕込み] 次の目 5+6
-[手番   5] > roll p1  (行49)
+[手番   5] > roll p1  (line 49)
          ・p1 のサイコロ 5+6=11
-[手番   5] > trail p1 e25  (行50)
+[手番   5] > trail p1 e25  (line 50)
          ・p1 が e25 に街道
-[手番   5] > pass p1  (行51)
+[手番   5] > pass p1  (line 51)
          ・p1 が手番 5 を終えた
          ・手番 6 p2
-[手番   6] > rig 5 6  (行52)
+[手番   6] > rig 5 6  (line 52)
          ・[仕込み] 次の目 5+6
-[手番   6] > roll p2  (行53)
+[手番   6] > roll p2  (line 53)
          ・p2 のサイコロ 5+6=11
-[手番   6] > pass p2  (行54)
+[手番   6] > pass p2  (line 54)
          ・p2 が手番 6 を終えた
          ・手番 7 p3
-[手番   7] > rig 5 6  (行56)
+[手番   7] > rig 5 6  (line 56)
          ・[仕込み] 次の目 5+6
-[手番   7] > roll p3  (行57)
+[手番   7] > roll p3  (line 57)
          ・p3 のサイコロ 5+6=11
-[手番   7] > grant p3 salt=3,spice=3,cloth=1,water=1  (行58)
+[手番   7] > grant p3 salt=3,spice=3,cloth=1,water=1  (line 58)
          ・[仕込み] p3 に salt=3,spice=3,cloth=1,water=1
-[手番   7] > trail p3 e37  (行59)
+[手番   7] > trail p3 e37  (line 59)
          ・p3 が e37 に街道
-[手番   7] > trail p3 e30  (行60)
+[手番   7] > trail p3 e30  (line 60)
          ・p3 が e30 に街道
-[手番   7] > camp p3 v20  (行61)
+[手番   7] > camp p3 v20  (line 61)
          ・p3 が v20 に野営地
          ・隊商路: p2 → p1(5)
-[手番   7] > show  (行62)
+[手番   7] > show  (line 62)
          → 手番 7 p3(Main)  砂嵐 h10  銀行 salt=18,spice=18,cloth=20,water=20,copper=20  山札 23
          → 盤:
          →          h1 銅10    h2 織 3    h3 塩 9 
@@ -130,20 +130,20 @@
          → p4  2点(公開 2)  手札 spice=1(1枚)  計画 なし  衛兵 0  街道 1
          → 称号: 隊商路 p1 / 守備隊 なし
          → 山札の並び: guard,guard,plenty,guard,paving,monument,guard,paving,hoard,monument,guard,guard,guard,monument,guard,guard,monument,guard,guard,plenty,guard,hoard,monument
-[手番   7] > pass p3  (行63)
+[手番   7] > pass p3  (line 63)
          ・p3 が手番 7 を終えた
          ・手番 8 p4
-[手番   8] > rig 5 6  (行64)
+[手番   8] > rig 5 6  (line 64)
          ・[仕込み] 次の目 5+6
-[手番   8] > roll p4  (行65)
+[手番   8] > roll p4  (line 65)
          ・p4 のサイコロ 5+6=11
-[手番   8] > pass p4  (行66)
+[手番   8] > pass p4  (line 66)
          ・p4 が手番 8 を終えた
          ・手番 9 p1
          ・p1 の勝ち(5 点)
          ・決着: p1_win 順位 p1>p3>p2=p4
-         ■ 終了: p1_win(vp_p1=5 vp_p2=2 vp_p3=3 vp_p4=2 public_vp_p1=5 public_vp_p2=2 public_vp_p3=3 public_vp_p4=2 turns=9 順位 p1>p3>p2=p4)
-[手番   9] > show  (行68)
+         ■ finished: p1_win (vp_p1=5 vp_p2=2 vp_p3=3 vp_p4=2 public_vp_p1=5 public_vp_p2=2 public_vp_p3=3 public_vp_p4=2 turns=9 rank p1>p3>p2=p4)
+[手番   9] > show  (line 68)
          → 手番 9 p1(Over p1_win)  砂嵐 h10  銀行 salt=18,spice=18,cloth=20,water=20,copper=20  山札 23
          → 盤:
          →          h1 銅10    h2 織 3    h3 塩 9 

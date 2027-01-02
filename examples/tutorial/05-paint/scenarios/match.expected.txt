@@ -1,23 +1,23 @@
-[t   0] > start 1  (行5)
+[t   0] > start 1  (line 5)
          ・開始: シード 1
-[t   0] > dash p1  (行6)
+[t   0] > dash p1  (line 6)
          ・p1 がダッシュ
-[t   0] > dash p2  (行7)
+[t   0] > dash p2  (line 7)
          ・p2 がダッシュ
-[t  63] > dash p1  (行22)
+[t  63] > dash p1  (line 22)
          ・p1 がダッシュ
-[t  63] > dash p2  (行23)
+[t  63] > dash p2  (line 23)
          ・p2 がダッシュ
-[t 328] > dash p1  (行92)
+[t 328] > dash p1  (line 92)
          ・p1 がダッシュ
-[t 388] > dash p2  (行100)
+[t 388] > dash p2  (line 100)
          ・p2 がダッシュ
-[t 454] > dash p2  (行109)
+[t 454] > dash p2  (line 109)
          ・p2 がダッシュ
 [t 600]
          ・時間切れ: p1 75 マス / p2 84 マス
-         ■ 終了: p2_win(p1=75 p2=84 順位 p2>p1)
-[t 600] > show  (行141)
+         ■ finished: p2_win (p1=75 p2=84 rank p2>p1)
+[t 600] > show  (line 141)
          → 決着 t600 / p1 75 マス・p2 84 マス / p1 (10,4)左 / p2 (3,8)左
          →   11|..aaaaaaaaaaaaaa|
          →   10|..abbbbaaaaaaaa#|

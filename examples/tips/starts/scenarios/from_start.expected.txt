@@ -1,8 +1,8 @@
-[t   0] > start 9  (行2)
+[t   0] > start 9  (line 2)
          ・始めた
-[t   0] > roll  (行3)
+[t   0] > roll  (line 3)
          ・4 が出て 4 マス目へ
-[t   0] > roll  (行4)
+[t   0] > roll  (line 4)
          ・3 が出て 7 マス目へ
-[t   0] > show  (行5)
+[t   0] > show  (line 5)
          → 7 マス目 / 振った 2 回

@@ -1,0 +1,41 @@
+[手   0] > move 5e5d  (line 2)
+         ・(無視: その升に駒がない)
+[手   0] > move 3c3d  (line 3)
+         ・(無視: 相手の駒)
+[手   0] > move 7g7e  (line 4)
+         ・(無視: その駒はそこへ動けない)
+[手   0] > move 7g7f+  (line 5)
+         ・(無視: その手では成れない)
+[手   0] > move P*5e  (line 6)
+         ・(無視: 持ち駒にない)
+[手   0] > declare  (line 7)
+         ・(無視: 玉が敵陣に入っていない)
+[手   0] > move 7g7f  (line 8)
+         ・1 ▲７六歩
+[手   1] > move 3c3d  (line 9)
+         ・2 △３四歩
+[手   2] > move 8h3c+  (line 10)
+         ・3 ▲３三角成
+         ・３三 で角が馬に成った
+         ・後手の玉に王手
+[手   3] > move 8b4b  (line 11)
+         ・4 △４二飛
+[手   4] > move 3c4b  (line 12)
+         ・5 ▲同馬
+         ・４二 の後手の飛を取り、持ち駒に飛を加えた
+         ・後手の玉に王手
+[手   5] > move 5a4b  (line 13)
+         ・6 △同玉
+         ・４二 の先手の馬を取り、持ち駒に角を加えた
+[手   6] > move R*8b  (line 14)
+         ・7 ▲８二飛
+         ・後手の玉に王手
+[手   7] > move 9c9d  (line 15)
+         ・(無視: 自分の玉に王手がかかっている)
+[手   7] > move 4b3c  (line 16)
+         ・8 △３三玉
+[手   8] > resign  (line 17)
+         ・後手の勝ち(投了)
+         ■ finished: gote_win (reason=resign plies=8 rank gote>sente)
+[手   8] > move 9c9d  (line 18)
+         ・(無視: もう決着した)

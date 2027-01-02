@@ -1,5 +1,6 @@
-//! 台本を実行して、ログのレコードにする。
+//! Runs a script and turns it into log records.
 
+use omochabox::{__pick as pick, __tr as tr};
 use omochabox::{RuleSet, Seen, Status};
 
 use super::narrate::{CommandOf, EventOf, Narrate, StateOf};
@@ -12,7 +13,7 @@ use crate::scenario::{header, parse, Action, Line, ScenarioError};
 
 type StatusFn<N> = fn(&StateOf<N>) -> Status;
 
-/// 役割から見たイベント・コマンド・状態。`run_as` が `Visibility` から作る。
+/// Events, commands and the state as a role sees them. `run_as` builds it from `Visibility`.
 pub(crate) struct Lens<'a, N: Narrate> {
     pub(super) event: &'a dyn Fn(&EventOf<N>) -> Seen<EventOf<N>>,
     pub(super) command: &'a dyn Fn(&CommandOf<N>) -> Seen<CommandOf<N>>,
@@ -21,11 +22,11 @@ pub(crate) struct Lens<'a, N: Narrate> {
 
 type MinorFn<N> = fn(&EventOf<N>, &StateOf<N>) -> bool;
 
-/// ログに出すイベントの選び方: 役割の見え方と、細かい出来事を省くか(`#!quiet`)。
+/// Which events go into the log: what the role sees, and whether minor events are left out (`#!quiet`).
 pub(crate) struct Eye<'a, 'b, N: Narrate> {
     lens: Option<&'a Lens<'b, N>>,
     minor: Option<MinorFn<N>>,
-    /// イベントの `Debug` 表記も記録するか(jsonl だけが使う)
+    /// Whether to record the `Debug` output of events too (only jsonl uses it)
     debug: bool,
 }
 
@@ -37,7 +38,7 @@ impl<N: Narrate> Clone for Eye<'_, '_, N> {
 impl<N: Narrate> Copy for Eye<'_, '_, N> {}
 
 impl<N: Narrate> Eye<'_, '_, N> {
-    /// イベントをどう見せるか(省くなら `Hidden`)
+    /// How to show an event (`Hidden` if it is left out)
     fn see(&self, e: &EventOf<N>, state: &StateOf<N>) -> Seen<EventOf<N>> {
         if self.minor.is_some_and(|f| f(e, state)) {
             return Seen::Hidden;
@@ -49,7 +50,7 @@ impl<N: Narrate> Eye<'_, '_, N> {
     }
 }
 
-/// この見る人に見せるイベントが1つでもあるか(役割と `#!quiet` で判定)。
+/// Whether there is at least one event to show this viewer (according to the role and `#!quiet`).
 fn any_visible<N: Narrate>(eye: Eye<'_, '_, N>, state: &StateOf<N>, events: &[EventOf<N>]) -> bool {
     events
         .iter()
@@ -101,7 +102,8 @@ where
     })
 }
 
-/// 進行の状態・時計を宣言していないルール集合では、それを読む行は読み込みのときに断る(何も実行しない)。
+/// For rule sets that do not declare a status or a clock, rejects the lines that read them when the script is read,
+/// before running anything.
 fn check_declared<N: Narrate>(
     lines: &[Line<CommandOf<N>>],
     has_status: bool,
@@ -117,20 +119,26 @@ fn check_declared<N: Narrate>(
         };
         if missing {
             let needs = if matches!(line.action, Action::StepUntilClock { .. }) {
-                "#[rule(status)] と #[rule(clock)] で進行の状態と時計"
+                pick!(
+                    "#[rule(status)] and #[rule(clock)]",
+                    "#[rule(status)] と #[rule(clock)] で進行の状態と時計"
+                )
             } else {
-                "#[rule(status)] で進行の状態"
+                pick!("#[rule(status)]", "#[rule(status)] で進行の状態")
             };
             return Err(ScenarioError {
                 line: line.number,
-                message: format!("{word} は、{needs}を宣言したルール集合でだけ使えます"),
+                message: tr!(
+                    "`{word}` needs a rule set that declares {needs}",
+                    "{word} は、{needs}を宣言したルール集合でだけ使えます"
+                ),
             });
         }
     }
     Ok(())
 }
 
-/// 台本を1行ずつ実行し、ログのレコードを積む。
+/// Runs a script line by line and collects log records.
 struct Exec<'a, 'b, N: Narrate, B> {
     runtime: B,
     status: Option<StatusFn<N>>,
@@ -138,7 +146,7 @@ struct Exec<'a, 'b, N: Narrate, B> {
     eye: Eye<'a, 'b, N>,
     format: Format,
     records: Vec<Record>,
-    /// 決着をログに出したか
+    /// Whether the end of the game is already in the log
     reported: bool,
 }
 
@@ -146,7 +154,7 @@ impl<N: Narrate, B: Runtime<N::Rules>> Exec<'_, '_, N, B>
 where
     EventOf<N>: std::fmt::Debug,
 {
-    /// 今のステップ数とゲームの時刻(ログの見出し)。
+    /// The current step count and in-game time (the heading of a log line).
     fn at(&self) -> At {
         At {
             tick: self.runtime.tick(),
@@ -159,7 +167,7 @@ where
             .is_some_and(|f| f(self.runtime.state()).is_finished())
     }
 
-    /// 1行を実行する。`@T` の早送り → 操作 → 決着の記録の順。
+    /// Runs one line: first the fast-forward of `@T`, then the operation, then the record of the ending.
     fn run_line(&mut self, line: Line<CommandOf<N>>) -> Result<(), ScenarioError> {
         let n = line.number;
         if let Some(t) = line.at {
@@ -190,13 +198,13 @@ where
         Ok(())
     }
 
-    /// 1ステップ進める。何も(見せるものが)起きなかったステップは見出しも出さない(`advance` と同じ)。
+    /// Advances one step. A step where nothing (visible) happens gets no heading, as with `advance`.
     fn step_once(&mut self, line: usize) {
         let events = self.runtime.step();
         self.record_step(line, &events);
     }
 
-    /// 進めたステップの見出しとイベントを記録する(見せるものがあるときだけ)。
+    /// Records the heading and events of a step (only if there is something to show).
     fn record_step(&mut self, line: usize, events: &[EventOf<N>]) {
         if any_visible::<N>(self.eye, self.runtime.state(), events) {
             let at = self.at();
@@ -212,7 +220,7 @@ where
         }
     }
 
-    /// 台本のコマンドの行。
+    /// A command line of the script.
     fn command(
         &mut self,
         n: usize,
@@ -261,8 +269,9 @@ where
         );
     }
 
-    /// 台本の `step until …`: `stop` が真になるまで最大 `max` ステップ進める。何か起きたステップだけ記録する。
-    /// 始めから真なら1ステップも進めない。`max` 進めても偽なら `false`。
+    /// `step until …` in a script: advances up to `max` steps until `stop` is true, recording only the steps where
+    /// something happened. If it is true from the start, no step is taken. Returns `false` if it is still false after
+    /// `max` steps.
     fn step_until(&mut self, line: usize, max: u64, stop: impl Fn(&Self) -> bool) -> bool {
         for _ in 0..max {
             if stop(self) {
@@ -279,18 +288,22 @@ where
         }
         Err(ScenarioError {
             line: n,
-            message: format!("{max} ステップ進めても決着しません(max を超えました)"),
+            message: tr!(
+                "still not finished after {max} steps (max exceeded)",
+                "{max} ステップ進めても決着しません(max を超えました)"
+            ),
         })
     }
 
     fn step_until_awaiting(&mut self, n: usize, max: u64) -> Result<(), ScenarioError> {
-        let status = self.status.expect("読み込みのときに断っている");
+        let status = self.status.expect("rejected when the script was read");
         if self.step_until(n, max, |e| status(e.runtime.state()) != Status::Running) {
             return Ok(());
         }
         Err(ScenarioError {
             line: n,
-            message: format!(
+            message: tr!(
+                "still neither awaiting input nor finished after {max} steps (max exceeded)",
                 "{max} ステップ進めても入力待ちにも決着にもなりません(max を超えました)"
             ),
         })
@@ -298,7 +311,7 @@ where
 
     fn step_until_clock(&mut self, n: usize, t: u64, max: u64) -> Result<(), ScenarioError> {
         let (Some(status), Some(clock)) = (self.status, self.clock) else {
-            unreachable!("読み込みのときに断っている");
+            unreachable!("rejected when the script was read");
         };
         // 入力待ちでも止める(時計の止まる入力待ちの間に max まで空回りしないため)
         let stopped = |e: &Self| {
@@ -310,13 +323,13 @@ where
         }
         Err(ScenarioError {
             line: n,
-            message: format!(
-                "{max} ステップ進めても時刻 {t} にも入力待ちにも決着にもなりません(max を超えました)"
+            message: tr!(
+                "after {max} steps, the clock has not reached {t} and the game is neither awaiting input nor finished (max exceeded)", "{max} ステップ進めても時刻 {t} にも入力待ちにも決着にもなりません(max を超えました)"
             ),
         })
     }
 
-    /// 台本の `show`: 状態の表示(役割から見た表示があればそれ)。
+    /// `show` in a script: displays the state (as the role sees it, if there is a display for that).
     fn show(&mut self, n: usize, iteration: Option<(u64, u64)>, text: String) {
         let at = self.at();
         self.records.push(Record::Command {
@@ -334,14 +347,15 @@ where
         }
     }
 
-    /// 台本の `advance`: 入力待ちか決着まで進める。何か起きたステップだけ記録する。
+    /// `advance` in a script: runs until input is needed or the game ends, recording only the steps where something
+    /// happened.
     fn advance(
         &mut self,
         n: usize,
         iteration: Option<(u64, u64)>,
         text: String,
     ) -> Result<(), ScenarioError> {
-        let status = self.status.expect("読み込みのときに断っている");
+        let status = self.status.expect("rejected when the script was read");
         self.records.push(Record::Command {
             line: n,
             at: self.at(),
@@ -366,7 +380,7 @@ where
         })
     }
 
-    /// 決着していて、まだログに出していなければ、結果を1度だけ記録する。
+    /// If the game is over and that is not in the log yet, records the result once.
     fn note_finished(&mut self, line: usize) {
         if self.reported {
             return;

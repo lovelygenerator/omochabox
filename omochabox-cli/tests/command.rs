@@ -3,7 +3,9 @@
 use std::process::{Command, Stdio};
 
 fn tool() -> Command {
-    Command::new(env!("CARGO_BIN_EXE_cargo-omochabox"))
+    let mut c = Command::new(env!("CARGO_BIN_EXE_cargo-omochabox"));
+    c.env_remove("OMOCHABOX_LANG");
+    c
 }
 
 #[test]
@@ -36,6 +38,21 @@ fn そのコマンドで使わない旗は値つきでも断る() {
     ] {
         let out = tool().args(args).output().unwrap();
         assert!(!out.status.success(), "{args:?}");
-        assert!(String::from_utf8_lossy(&out.stderr).contains("知らない旗"));
+        assert!(String::from_utf8_lossy(&out.stderr).contains("unknown flag"));
     }
+}
+
+#[test]
+fn 環境変数で使い方と誤りが日本語になる() {
+    let run = |lang: &str, arg: &str| {
+        let out = tool()
+            .env("OMOCHABOX_LANG", lang)
+            .arg(arg)
+            .output()
+            .unwrap();
+        String::from_utf8([out.stdout, out.stderr].concat()).unwrap()
+    };
+    assert!(run("ja", "help").starts_with("使い方: cargo omochabox"));
+    assert!(run("ja_JP.UTF-8", "nothing").contains("知らないコマンドです"));
+    assert!(run("en", "help").starts_with("usage: cargo omochabox"));
 }

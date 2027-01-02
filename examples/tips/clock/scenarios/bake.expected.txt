@@ -1,11 +1,11 @@
-[分   0] > bake  (行2)
+[分   0] > bake  (line 2)
          ・焼き始めた
-[分  30] > show  (行4)
+[分  30] > show  (line 4)
          → 30 分 / 焼き上がり 60 分 / のぞいた 0 回
-[分  30] > peek  (行5)
+[分  30] > peek  (line 5)
          ・のぞいた(焼き上がりは 70 分に)
 [分  70]
          ・焼き上がった
-         ■ 終了: baked(minutes=70 peeks=1)
-[分  70] > show  (行7)
+         ■ finished: baked (minutes=70 peeks=1)
+[分  70] > show  (line 7)
          → 70 分 / 焼き上がり 70 分 / のぞいた 1 回

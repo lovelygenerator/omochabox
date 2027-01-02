@@ -14,6 +14,7 @@ crate-type = ["cdylib", "rlib"]
 [workspace]
 
 [dependencies]
+omochabox = { path = "../../omochabox", version = "0.1.0" }
 omochabox-runtime = { path = "../../omochabox-runtime", version = "0.1.0" }
 tip-minimal = { path = "../../examples/tips/minimal" }
 tutorial-frog = { path = "../../examples/tutorial/01-frog" }
@@ -23,6 +24,10 @@ tutorial-errand = { path = "../../examples/tutorial/04-errand" }
 tutorial-paint = { path = "../../examples/tutorial/05-paint" }
 game-rts-skirmish = { path = "../../examples/game/rts/skirmish" }
 game-boardgame-frontier = { path = "../../examples/game/boardgame/frontier" }
+game-boardgame-reversi = { path = "../../examples/game/boardgame/reversi" }
+game-boardgame-chess = { path = "../../examples/game/boardgame/chess" }
+game-boardgame-shogi = { path = "../../examples/game/boardgame/shogi" }
+game-boardgame-gomoku = { path = "../../examples/game/boardgame/gomoku" }
 game-roguelike-delve = { path = "../../examples/game/roguelike/delve" }
 
 [profile.release]

@@ -1,10 +1,10 @@
-[t   0] > hide 7  (行2)
+[t   0] > hide 7  (line 2)
          ・7 を隠した
-[t   0] > show  (行3)
+[t   0] > show  (line 3)
          → 隠した数 7 / 当てた数 まだ
-[t   0] > guess 3  (行4)
+[t   0] > guess 3  (line 4)
          ・3 だと言った
          ・はずれ(隠した数は 7)
-         ■ 終了: miss
-[t   0] > show  (行5)
+         ■ finished: miss
+[t   0] > show  (line 5)
          → 隠した数 7 / 当てた数 3

@@ -1,28 +1,28 @@
-[t   0] > spawn red infantry 440 80  (行4)
+[t   0] > spawn red infantry 440 80  (line 4)
          ・u1(赤の歩兵)を(440,80)に置いた
-[t   0] > spawn blue cavalry 520 80  (行5)
+[t   0] > spawn blue cavalry 520 80  (line 5)
          ・u2(青の騎兵)を(520,80)に置いた
-[t   0] > spawn red cavalry 440 320  (行6)
+[t   0] > spawn red cavalry 440 320  (line 6)
          ・u3(赤の騎兵)を(440,320)に置いた
-[t   0] > spawn blue archer 560 320  (行7)
+[t   0] > spawn blue archer 560 320  (line 7)
          ・u4(青の弓兵)を(560,320)に置いた
-[t   0] > spawn red archer 400 560  (行8)
+[t   0] > spawn red archer 400 560  (line 8)
          ・u5(赤の弓兵)を(400,560)に置いた
-[t   0] > spawn blue infantry 520 560  (行9)
+[t   0] > spawn blue infantry 520 560  (line 9)
          ・u6(青の歩兵)を(520,560)に置いた
-[t   0] > attack red u1 520 80  (行10)
-[t   0] > attack red u3 560 320  (行11)
-[t   0] > attack red u5 520 560  (行12)
-[t   0] > attack blue u2 440 80  (行13)
-[t   0] > attack blue u4 440 320  (行14)
-[t   0] > attack blue u6 400 560  (行15)
+[t   0] > attack red u1 520 80  (line 10)
+[t   0] > attack red u3 560 320  (line 11)
+[t   0] > attack red u5 520 560  (line 12)
+[t   0] > attack blue u2 440 80  (line 13)
+[t   0] > attack blue u4 440 320  (line 14)
+[t   0] > attack blue u6 400 560  (line 15)
 [t  42]
          ・u4(青の弓兵)は倒れた
 [t  68]
          ・u2(青の騎兵)は倒れた
 [t  92]
          ・u6(青の歩兵)は倒れた
-[t 200] > show  (行16)
+[t 200] > show  (line 16)
          → 赤の拠点 400/400 お金 216 生産なし
          → 青の拠点 400/400 お金 216 生産なし
          → u1(赤の歩兵) (520,80) 体力 30/60 待機 待ち 0

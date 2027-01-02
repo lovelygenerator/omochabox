@@ -1,17 +1,19 @@
-//! テストの操作列用の乱数。
+//! A random generator for the sequences of tests.
 
-/// 固定シードの乱数(xorshift64)。テストの操作列を作るためだけに使う。
-/// ルールの状態に持たせる乱数は `omochabox::Rng`(列が版をまたいで変わらない)。
+use omochabox::__tr as tr;
+
+/// A random generator with a fixed seed (xorshift64), used only to make the sequences of tests.
+/// For randomness in the state of your rules, use `omochabox::Rng`, whose sequence does not change between versions.
 #[derive(Clone, Debug)]
 pub struct Rng(u64);
 
 impl Rng {
-    /// シードから作る。近いシードでも列がばらけるように混ぜる。
+    /// Creates a generator from a seed, mixing it so that nearby seeds give unrelated sequences.
     pub fn new(seed: u64) -> Self {
         Self(seed.wrapping_mul(0x9E37_79B9_7F4A_7C15) | 1)
     }
 
-    /// 次の乱数(64bit)を返す。同じシードなら同じ列になる
+    /// Returns the next random number (64 bits). The same seed gives the same sequence
     pub fn next_u64(&mut self) -> u64 {
         self.0 ^= self.0 << 13;
         self.0 ^= self.0 >> 7;
@@ -19,47 +21,55 @@ impl Rng {
         self.0
     }
 
-    /// `0..n`(n は 1 以上)。
+    /// An integer in `0..n` (n is at least 1).
     ///
     /// # Panics
     ///
-    /// `n` が 0 のとき。
+    /// If `n` is 0.
     pub fn below(&mut self, n: u64) -> u64 {
-        assert!(n > 0, "below(0) は使えません");
+        assert!(
+            n > 0,
+            "{}",
+            tr!("below(0) is not allowed", "below(0) は使えません")
+        );
         self.next_u64() % n
     }
 
-    /// `0..len` の添字。
+    /// An index in `0..len`.
     pub fn index(&mut self, len: usize) -> usize {
         self.below(len as u64) as usize
     }
 
-    /// `lo..=hi` の整数。
+    /// An integer in `lo..=hi`.
     ///
     /// # Panics
     ///
-    /// `lo > hi` のとき。
+    /// If `lo > hi`.
     pub fn range(&mut self, lo: i64, hi: i64) -> i64 {
-        assert!(lo <= hi, "range({lo}, {hi}) は空です");
+        assert!(
+            lo <= hi,
+            "{}",
+            tr!("range({lo}, {hi}) is empty", "range({lo}, {hi}) は空です")
+        );
         lo + self.below((hi - lo + 1) as u64) as i64
     }
 
-    /// 確率 `num / den` で true。
+    /// True with probability `num / den`.
     pub fn chance(&mut self, num: u64, den: u64) -> bool {
         self.below(den) < num
     }
 
-    /// `p` パーセント(0〜100)で true。`chance(p, 100)` と同じ(`omochabox::Rng` とそろえた)。
+    /// True with a chance of `p` percent (0 to 100). Same as `chance(p, 100)`, to match `omochabox::Rng`.
     pub fn percent(&mut self, p: u64) -> bool {
         self.chance(p, 100)
     }
 
-    /// 一覧から1つ選ぶ(空でないこと)。
+    /// Picks one item from a list, which must not be empty.
     pub fn pick<T: Clone>(&mut self, items: &[T]) -> T {
         items[self.index(items.len())].clone()
     }
 
-    /// 並びをかき混ぜる(Fisher–Yates。`omochabox::Rng::shuffle` と同じ手順)。
+    /// Shuffles the items (Fisher–Yates, by the same procedure as `omochabox::Rng::shuffle`).
     pub fn shuffle<T>(&mut self, items: &mut [T]) {
         for i in (1..items.len()).rev() {
             let j = self.index(i + 1);

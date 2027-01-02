@@ -21,7 +21,7 @@ const cargo = (cwd, ...args) =>
   execFileSync("cargo", args, { cwd, stdio: ["ignore", "pipe", "inherit"], maxBuffer: 1 << 28 }).toString();
 const metadata = (cwd, ...args) => JSON.parse(cargo(cwd, "metadata", "--format-version", "1", ...args));
 
-// 1. wasm: 画面8本(本体の workspace)、ログ(log/)、yomi で書き換えたルールのログと画面(rules/)
+// 1. wasm: 画面12本(本体の workspace)、ログ(log/)、yomi で書き換えたルールのログと画面(rules/)
 cargo(root, "build", "--release", "--locked", "--target", target, ...screens.flatMap((g) => ["-p", `${g.package}-view`]));
 for (const dir of ["log", "rules"]) cargo(join(here, dir), "build", "--release", "--target", target);
 
@@ -68,17 +68,25 @@ writeFileSync(
   JSON.stringify(games.map(({ package: screen, bin: _, ...rest }) => ({ ...rest, screen: Boolean(screen), rules: Boolean(rest.rules) }))),
 );
 // 「新しく作る」のひな形(始めの1つが、初めて開いたときの中身)
+// 英語のページのひな形は `<名前>.en.rule.yomi` と `<名前>.en.scn`。並びは日本語と同じにする(言葉を切り替えたときに、同じ位置のものへ替えるため)
 const template = (name, id) => {
   const [rules, script] = ["rule.yomi", "scn"].map((ext) => readFileSync(join(here, "new", `${id}.${ext}`), "utf8"));
   return { name, rules, script };
 };
 writeFileSync(
   join(dist, "new.json"),
-  JSON.stringify([
-    template("数を増やす(いちばん小さい形)", "empty"),
-    template("爆弾(毎ステップのルール)", "bomb"),
-    template("さいころ(乱数と、選ぶ引数)", "dice"),
-  ]),
+  JSON.stringify({
+    ja: [
+      template("数を増やす(いちばん小さい形)", "empty"),
+      template("爆弾(毎ステップのルール)", "bomb"),
+      template("さいころ(乱数と、選ぶ引数)", "dice"),
+    ],
+    en: [
+      template("Counter (the smallest form)", "empty.en"),
+      template("Bomb (a rule for every step)", "bomb.en"),
+      template("Dice (randomness, and arguments to choose from)", "dice.en"),
+    ],
+  }),
 );
 if (!existsSync(join(dist, "index.html"))) throw new Error("index.html がない");
 console.log(`書き出した: ${dist}`);

@@ -1,0 +1,17 @@
+# キャスリング(SPEC K-03)。両側に指し、できない理由も確かめる
+setup "r3k2r/8/8/8/8/8/8/R3K2R w KQkq - 0 1"
+move e1g1
+move e8c8
+show
+# 王の通る f1 に利きがある
+setup "4kr2/8/8/8/8/8/8/R3K2R w KQ - 0 1"
+move e1g1
+# 間に駒がある
+setup "4k3/8/8/8/8/8/8/RN2K2R w KQ - 0 1"
+move e1c1
+# ルークが一度動くと、戻っても権利はない
+move h1h2
+move e8d8
+move h2h1
+move d8e8
+move e1g1

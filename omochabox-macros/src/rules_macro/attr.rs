@@ -1,4 +1,4 @@
-//! `#[rule(...)]` の読み取り。
+//! Reads `#[rule(...)]`.
 
 use proc_macro2::Span;
 use syn::spanned::Spanned;
@@ -6,22 +6,22 @@ use syn::{Attribute, Error, Result};
 
 use super::Kind;
 
-/// 台本の組み込みの語(コマンド名にできない)。
+/// The built-in words of scripts, which cannot be command names.
 pub(super) const SCRIPT_KEYWORDS: &[&str] =
     &["step", "turn", "show", "advance", "repeat", "def", "call"];
 
-/// `#[rule(...)]` の指定内容。
+/// What `#[rule(...)]` specifies.
 pub(super) struct RuleAttr {
     pub(super) kind: Kind,
-    /// `name = "…"` の名前
+    /// The name in `name = "…"`
     pub(super) script_name: Option<String>,
     /// `staging`
     pub(super) staging: bool,
-    /// `always`(on_step だけ)
+    /// `always` (on_step only)
     pub(super) always: bool,
 }
 
-/// `#[rule(...)]` に書かれた語(組み合わせの検査の前)。
+/// The words written in `#[rule(...)]`, before their combination is checked.
 #[derive(Default)]
 struct Words {
     command: bool,
@@ -34,7 +34,7 @@ struct Words {
     hook: Option<Kind>,
 }
 
-/// `#[rule(...)]` を取り除き、指定内容を返す。付いていなければ None。
+/// Removes `#[rule(...)]` and returns what it specifies, or None if there is none.
 pub(super) fn take_rule_attr(attrs: &mut Vec<Attribute>) -> Result<Option<RuleAttr>> {
     let Some(pos) = attrs.iter().position(|a| a.path().is_ident("rule")) else {
         return Ok(None);
@@ -44,7 +44,7 @@ pub(super) fn take_rule_attr(attrs: &mut Vec<Attribute>) -> Result<Option<RuleAt
     combine(words, attr.span()).map(Some)
 }
 
-/// `#[rule(...)]` の中の語を読む。知らない語はエラー。
+/// Reads the words in `#[rule(...)]`. Unknown words are errors.
 fn read_words(attr: &Attribute) -> Result<Words> {
     let mut w = Words::default();
     attr.parse_nested_meta(|meta| {
@@ -73,7 +73,7 @@ fn read_words(attr: &Attribute) -> Result<Words> {
             w.script_name = Some(check_script_name(&value)?);
         } else {
             return Err(meta.error(
-                "未知の指定です。使えるのは command / on_step / order = N / always / name = \"…\" / staging / status / clock / step_when / guard",
+                "unknown option; expected command / on_step / order = N / always / name = \"…\" / staging / status / clock / step_when / guard",
             ));
         }
         Ok(())
@@ -81,7 +81,7 @@ fn read_words(attr: &Attribute) -> Result<Words> {
     Ok(w)
 }
 
-/// 語の組み合わせを検査して、指定内容にする。
+/// Checks the combination of words and turns it into a specification.
 fn combine(w: Words, span: Span) -> Result<RuleAttr> {
     if let Some(kind) = w.hook {
         if w.command
@@ -93,7 +93,7 @@ fn combine(w: Words, span: Span) -> Result<RuleAttr> {
         {
             return Err(Error::new(
                 span,
-                "status / clock / step_when / guard はほかの指定と一緒に書けません(#[rule(status)] / #[rule(clock)] / #[rule(step_when)] / #[rule(guard)])",
+                "status / clock / step_when / guard cannot be combined with other options (#[rule(status)] / #[rule(clock)] / #[rule(step_when)] / #[rule(guard)])",
             ));
         }
         return Ok(RuleAttr {
@@ -106,14 +106,14 @@ fn combine(w: Words, span: Span) -> Result<RuleAttr> {
     if w.always && !w.on_step {
         return Err(Error::new(
             span,
-            "always は on_step にだけ指定できます(#[rule(on_step, order = N, always)])",
+            "always only applies to on_step (#[rule(on_step, order = N, always)])",
         ));
     }
     if w.on_step && w.script_name.is_some() {
-        return Err(Error::new(span, "name は command にだけ指定できます"));
+        return Err(Error::new(span, "name only applies to command"));
     }
     if w.on_step && w.staging {
-        return Err(Error::new(span, "staging は command にだけ指定できます"));
+        return Err(Error::new(span, "staging only applies to command"));
     }
     match (w.command, w.on_step, w.order) {
         (true, false, None) => Ok(RuleAttr {
@@ -130,17 +130,17 @@ fn combine(w: Words, span: Span) -> Result<RuleAttr> {
         }),
         (false, true, None) => Err(Error::new(
             span,
-            "on_step には実行順 order = N の指定が必要です",
+            "on_step needs its position: order = N",
         )),
-        (true, false, Some(_)) => Err(Error::new(span, "command に order は指定できません")),
+        (true, false, Some(_)) => Err(Error::new(span, "order does not apply to command")),
         _ => Err(Error::new(
             span,
-            "#[rule(command)] / #[rule(on_step, order = N)] / #[rule(status)] / #[rule(clock)] / #[rule(step_when)] / #[rule(guard)] のどれかを指定してください",
+            "expected one of #[rule(command)] / #[rule(on_step, order = N)] / #[rule(status)] / #[rule(clock)] / #[rule(step_when)] / #[rule(guard)]",
         )),
     }
 }
 
-/// `name = "…"` の検査。台本の1語として読めて、列挙子名にできる名前だけ許す。
+/// Checks `name = "…"`: only names that read as one word in a script and can become a variant name.
 fn check_script_name(lit: &syn::LitStr) -> Result<String> {
     let text = lit.value();
     let mut chars = text.chars();
@@ -151,7 +151,7 @@ fn check_script_name(lit: &syn::LitStr) -> Result<String> {
     } else {
         Err(Error::new(
             lit.span(),
-            "name は英小文字で始まり、英小文字・数字・_ だけの名前にしてください",
+            "name must start with a lowercase letter and contain only lowercase letters, digits and _",
         ))
     }
 }

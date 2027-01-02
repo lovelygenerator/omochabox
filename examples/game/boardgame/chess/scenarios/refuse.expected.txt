@@ -1,0 +1,34 @@
+[手   0] > move e4e5  (line 2)
+         ・(無視: その升に駒がない)
+[手   0] > move e7e5  (line 3)
+         ・(無視: 相手の駒)
+[手   0] > move e2e5  (line 4)
+         ・(無視: その駒はそこへ動けない)
+[手   0] > move e2e4q  (line 5)
+         ・(無視: 昇格する手ではない)
+[手   0] > accept_draw  (line 6)
+         ・(無視: 相手の提案がない)
+[手   0] > claim_draw  (line 7)
+         ・(無視: 引き分けを請求できる条件を満たしていない)
+[手   0] > move e2e4  (line 8)
+         ・1. e4  白のポーン e2→e4
+[手   1] > move e7e5  (line 9)
+         ・1... e5  黒のポーン e7→e5
+[手   2] > move d1h5  (line 10)
+         ・2. Qh5  白のクイーン d1→h5
+[手   3] > move b8c6  (line 11)
+         ・2... Nc6  黒のナイト b8→c6
+[手   4] > move h5f7  (line 12)
+         ・3. Qxf7+  白のクイーン h5→f7
+         ・f7 の黒のポーンを取った
+         ・黒のキングにチェック
+[手   5] > move c6d4  (line 13)
+         ・(無視: 自分のキングが取られる)
+[手   5] > move e8f7  (line 14)
+         ・3... Kxf7  黒のキング e8→f7
+         ・f7 の白のクイーンを取った
+[手   6] > resign  (line 15)
+         ・黒の勝ち(投了)
+         ■ finished: black_win (reason=resign plies=6 rank black>white)
+[手   6] > move d7d5  (line 16)
+         ・(無視: もう決着した)

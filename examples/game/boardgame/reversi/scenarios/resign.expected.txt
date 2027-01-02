@@ -1,0 +1,24 @@
+[手   0] > place f5  (line 2)
+         ・黒が f5 に置いた
+         ・1 個が黒になった(e5)
+[手   1] > place d6  (line 3)
+         ・白が d6 に置いた
+         ・1 個が白になった(d5)
+[手   2] > resign  (line 4)
+         ・黒の投了で、白の勝ち(黒 3 / 白 3)
+         ■ finished: white_win (black=3 white=3 reason=resign rank white>black)
+[手   2] > place c3  (line 5)
+         ・(無視: もう決着した)
+[手   2] > resign  (line 6)
+         ・(無視: もう決着した)
+[手   2] > show  (line 7)
+         → 2 手・黒 3 / 白 3・黒の投了で、白の勝ち
+         →   a b c d e f g h
+         → 1 . . . . . . . .
+         → 2 . . . . . . . .
+         → 3 . . . . . . . .
+         → 4 . . . W B . . .
+         → 5 . . . W B B . .
+         → 6 . . . W . . . .
+         → 7 . . . . . . . .
+         → 8 . . . . . . . .

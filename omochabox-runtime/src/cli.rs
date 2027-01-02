@@ -1,6 +1,6 @@
-//! 台本を実行する CLI(`sim`)の本体。
+//! The body of the command-line program (`sim`) that runs scenario scripts.
 //!
-//! 使う側は、ルール集合を名前つきで登録して `main` を呼ぶだけでよい:
+//! Register your rule sets under a name and call `main`:
 //!
 //! ```ignore
 //! use omochabox_runtime::cli::{self, Entry};
@@ -10,13 +10,15 @@
 //! }
 //! ```
 //!
-//! 使い方: `sim <ルール集合> <台本> [--format text|jsonl|brief] [--as <役割> | --referee] [--from <開始局面>] [--expand]` / `sim <ルール集合> --commands [--format jsonl]`
+//! Usage: `sim <rule set> <script> [--format text|jsonl|brief] [--as <role> | --referee] [--from <start>] [--expand]` / `sim <rule set> --commands [--format jsonl]`
 //!
-//! `--commands --format jsonl` は、ルール集合の説明(コマンドと引数の型・毎ステップのルール・進行の状態と時計の有無・役割・開始局面)を
-//! JSON の1行で出す(AI が台本・テストを書く前に語彙を確かめる用。[`Entry::describe_json`])。
+//! `--commands --format jsonl` describes a rule set as one line of JSON: the commands and their argument types, the
+//! step rules, whether it has a status and a clock, the roles and the starting positions. It lets an AI check the
+//! vocabulary before writing scripts and tests ([`Entry::describe_json`]).
 //!
-//! 台本の先頭の `#!as 役割` / `#!format 形式` は、`--as` / `--format` を付けなかったときに効く。
+//! `#!as role` / `#!format format` at the top of a script apply when `--as` / `--format` are not given.
 
+use omochabox::{__pick as pick, __tr as tr};
 use std::fmt::{Debug, Display};
 use std::io::{self, Write};
 use std::process::ExitCode;
@@ -30,31 +32,31 @@ use crate::report::{
 use crate::runtime::ValueRuntime;
 use crate::scenario::{header, ScenarioError};
 
-/// 名前で選べるルール集合。型の違いを関数ポインタに閉じ込めて、一覧に並べられるようにする。
+/// A rule set that can be chosen by name. Function pointers hide the differences in type, so entries fit in one list.
 #[derive(Clone, Copy)]
 pub struct Entry {
-    /// CLI で指定するルール集合の名前
+    /// The name of the rule set on the command line
     pub name: &'static str,
     render: Render,
     describe: fn() -> String,
     describe_json: fn() -> String,
-    /// 役割の名前の一覧(`with_roles` で登録したときだけ。初期状態 `Default` での `Visibility::roles`)
+    /// The names of the roles (only when registered with `with_roles`; `Visibility::roles` of the `Default` state)
     roles: Option<fn() -> Vec<String>>,
     expand: fn(&str) -> Result<String, ScenarioError>,
-    /// 役割から見たログ(`with_roles` で登録したときだけ)
+    /// The log as a role sees it (only when registered with `with_roles`)
     render_as: Option<RenderAs>,
-    /// 開始局面の名前(`starts` で登録したときだけ)
+    /// The names of the starting positions (only when registered with `starts`)
     starts: &'static [&'static str],
 }
 
-/// 台本をログにする関数。3つ目は CLI の `--from`(開始局面の名前)。
+/// A function that turns a script into a log. The third argument is `--from` of the CLI (a starting position).
 type Render = fn(&str, Format, Option<&str>) -> Result<String, ScenarioError>;
-/// 役割の名前を受け取ってログにする関数。役割を読めなければ `Err(読めない理由)`。
+/// A function that takes a role name and makes a log. `Err(reason)` if the role cannot be read.
 type RenderAs =
     fn(&str, Format, &str, Option<&str>) -> Result<Result<String, ScenarioError>, String>;
 
 impl Entry {
-    /// 表示 `N`(とそのルール集合 `N::Rules`)を `name` で登録する。初期状態は `Default`。
+    /// Registers the display `N` (and its rule set `N::Rules`) as `name`. The initial state is `Default`.
     pub const fn new<N>(name: &'static str) -> Self
     where
         N: Narrate,
@@ -73,9 +75,9 @@ impl Entry {
         }
     }
 
-    /// `new` に加えて、ルール集合の役割(`omochabox::Visibility`)を使う。
-    /// CLI の `--as <役割>` で、その役割から見たログ(伏せたイベント・コマンド、`NarrateAs::state_as` の `show`)を出す。
-    /// `--as` を付けなければ審判から見たログ(全部見える)。
+    /// Like `new`, and also uses the roles of the rule set (`omochabox::Visibility`).
+    /// `--as <role>` of the CLI prints the log as that role sees it, with events and commands hidden and `show`
+    /// written by `NarrateAs::state_as`. Without `--as` the log is the referee's, which shows everything.
     pub const fn with_roles<N>(name: &'static str) -> Self
     where
         N: NarrateAs,
@@ -96,13 +98,13 @@ impl Entry {
         }
     }
 
-    /// 名前つきの開始局面(`Starts`)を使う。台本の先頭の `#!from 名前` か CLI の `--from 名前` で選ぶ。
-    /// `Entry::new::<N>("名前").starts::<N>()` のように、登録した表示の型と同じ型を渡す。
-    /// 役割つきの登録(`with_roles`)には [`Entry::starts_as`] を使う。
+    /// Uses named starting positions (`Starts`). Choose one with `#!from name` at the top of a script or `--from name`
+    /// of the CLI. Pass the same display type you registered, as in `Entry::new::<N>("name").starts::<N>()`.
+    /// For an entry with roles (`with_roles`), use [`Entry::starts_as`].
     ///
     /// # Panics
     ///
-    /// 役割つきの登録(`with_roles`)に使ったとき。
+    /// If used on an entry with roles (`with_roles`).
     pub const fn starts<N>(mut self) -> Self
     where
         N: Starts,
@@ -111,14 +113,14 @@ impl Entry {
     {
         assert!(
             self.render_as.is_none(),
-            "役割つきの登録(with_roles)には starts_as を使ってください"
+            "use starts_as for an entry with roles (with_roles)"
         );
         self.render = render_starts::<N>;
         self.starts = N::STARTS;
         self
     }
 
-    /// [`Entry::starts`] の役割つきの登録(`with_roles`)用。役割から見たログでも開始局面を選べる。
+    /// [`Entry::starts`] for an entry with roles (`with_roles`): starting positions also work in the log of a role.
     pub const fn starts_as<N>(mut self) -> Self
     where
         N: NarrateAs + Starts,
@@ -133,18 +135,18 @@ impl Entry {
         self
     }
 
-    /// 役割を選べるか(`with_roles` で登録したか)。
+    /// Whether roles can be chosen (registered with `with_roles`).
     pub fn has_roles(&self) -> bool {
         self.render_as.is_some()
     }
 
-    /// 台本を、役割 `role`(名前。`Visibility::Role` の表記)から見たログにする。
-    /// 役割を選べない登録か、役割の名前を読めなければ `Err(理由)`。
+    /// Runs a script and returns the log as `role` sees it (a name, as `Visibility::Role` is written).
+    /// Returns `Err(reason)` if the entry has no roles or the role name cannot be read.
     ///
     /// # Errors
     ///
-    /// 外側の `Err` は、役割を選べない登録か、役割の名前を読めないとき。
-    /// 内側の `Err` は [`Entry::render`] と同じ。
+    /// The outer `Err` means that the entry has no roles or that the role name cannot be read.
+    /// The inner `Err` is the same as for [`Entry::render`].
     pub fn render_as(
         &self,
         source: &str,
@@ -154,11 +156,11 @@ impl Entry {
         self.render_as_from(source, format, role, None)
     }
 
-    /// [`Entry::render_as`] に、開始局面の名前(CLI の `--from`)を渡すもの。
+    /// [`Entry::render_as`] with the name of a starting position (`--from` of the CLI).
     ///
     /// # Errors
     ///
-    /// [`Entry::render_as`] と同じ。開始局面の名前が台本の `#!from` と違うときも内側の `Err`。
+    /// The same as [`Entry::render_as`]. The inner `Err` also covers a name that differs from `#!from` in the script.
     pub fn render_as_from(
         &self,
         source: &str,
@@ -168,31 +170,33 @@ impl Entry {
     ) -> Result<Result<String, ScenarioError>, String> {
         match self.render_as {
             Some(f) => f(source, format, role, from),
-            None => Err(format!(
-                "ルール集合「{}」は役割を選べません(Entry::with_roles で登録する)",
+            None => Err(tr!(
+                "the rule set `{}` has no roles to choose from (register it with Entry::with_roles)", "ルール集合「{}」は役割を選べません(Entry::with_roles で登録する)",
                 self.name
             )),
         }
     }
 
-    /// 台本を標準のランタイム(状態を値で持つ)で実行し、審判から見た `format` のログにする。
-    /// 台本の先頭に `#!from 名前` があれば、その開始局面(`starts` で登録)から始める。`#!quiet` も効く。
-    /// `#!as` / `#!format` は見ない(台本の指定どおりに実行するのは [`Entry::run`])。
+    /// Runs a script on the standard runtime, which holds the state as a value, and returns the referee's log in
+    /// `format`. `#!from name` at the top of the script starts from that position (registered with `starts`), and
+    /// `#!quiet` also applies. `#!as` / `#!format` are ignored: to run a script the way it asks, use [`Entry::run`].
     ///
     /// # Errors
     ///
-    /// 台本を読めない(書式の誤り・知らないコマンド・引数の誤り・登録にない開始局面など)か、
-    /// 上限つきの進め(`step until … max N`)が上限を超えたとき。エラーは行番号つき。
+    /// If the script cannot be read (a format error, an unknown command, a bad argument, an unregistered starting
+    /// position and so on), or a bounded advance (`step until … max N`) exceeds its limit. Errors have a line number.
     pub fn render(&self, source: &str, format: Format) -> Result<String, ScenarioError> {
         (self.render)(source, format, None)
     }
 
-    /// [`Entry::render`] に、開始局面の名前(CLI の `--from`)を渡すもの。台本の `#!from` と違う名前ならエラー。
+    /// [`Entry::render`] with the name of a starting position (`--from` of the CLI). It is an error if the name differs
+    /// from `#!from` in the script.
     ///
     /// # Errors
     ///
-    /// 台本を読めない(書式の誤り・知らないコマンド・引数の誤り・登録にない開始局面など)か、
-    /// 上限つきの進め(`step until … max N`)が上限を超えたとき。エラーは行番号つき。 開始局面の名前が台本の `#!from` と違うときも。
+    /// If the script cannot be read (a format error, an unknown command, a bad argument, an unregistered starting
+    /// position and so on), a bounded advance (`step until … max N`) exceeds its limit, or the starting position differs
+    /// from `#!from` in the script. Errors have a line number.
     pub fn render_from(
         &self,
         source: &str,
@@ -202,16 +206,17 @@ impl Entry {
         (self.render)(source, format, from)
     }
 
-    /// 台本を、台本の先頭の指定どおりに実行してログにする。スナップショットテストの標準の入口。
+    /// Runs a script the way its header asks and returns the log. This is the standard entry point for snapshot tests.
     ///
-    /// `#!as 役割` があればその役割から見たログ(なければ審判)、`#!format` があればその形式(なければ text)。
-    /// `#!from` / `#!quiet` も効く。役割を選べない登録(`with_roles` でない)に `#!as` があるか、
-    /// 役割の名前を読めなければ、その行のエラー。
+    /// With `#!as role` the log is the one that role sees (otherwise the referee's), and with `#!format` it is in that
+    /// format (otherwise text). `#!from` / `#!quiet` also apply. If an entry without roles (`with_roles`) has `#!as`, or
+    /// the role name cannot be read, the result is an error on that line.
     ///
     /// # Errors
     ///
-    /// 台本を読めない(書式の誤り・知らないコマンド・引数の誤り・登録にない開始局面など)か、
-    /// 上限つきの進め(`step until … max N`)が上限を超えたとき。エラーは行番号つき。 先頭の指定が誤っている・役割を選べない登録に `#!as` があるときも。
+    /// If the script cannot be read (a format error, an unknown command, a bad argument, an unregistered starting
+    /// position and so on), a bounded advance (`step until … max N`) exceeds its limit, the header is wrong, or `#!as` is
+    /// used on an entry without roles. Errors have a line number.
     pub fn run(&self, source: &str) -> Result<String, ScenarioError> {
         let header = header(source)?;
         let format = header.format.map_or(Format::Text, |(_, f)| f);
@@ -228,20 +233,23 @@ impl Entry {
         }
     }
 
-    /// 台本を展開した平らな台本を返す(`--expand`)。`repeat` / `def` / `call` / `@+N` が消える。
+    /// Returns the script expanded into a flat script (`--expand`), without `repeat` / `def` / `call` / `@+N`.
     ///
     /// # Errors
     ///
-    /// 台本を読めないとき(書式の誤り・知らないコマンドなど)。エラーは行番号つき。
+    /// If the script cannot be read (a format error, an unknown command and so on). Errors have a line number.
     pub fn expand(&self, source: &str) -> Result<String, ScenarioError> {
         (self.expand)(source)
     }
 
-    /// コマンドと毎ステップのルールの一覧(`--commands`)。
+    /// The list of commands and step rules (`--commands`).
     pub fn describe(&self) -> String {
         let mut out = (self.describe)();
         if !self.starts.is_empty() {
-            out.push_str("開始局面(#!from / --from):\n");
+            out.push_str(pick!(
+                "starting positions (#!from / --from):\n",
+                "開始局面(#!from / --from):\n"
+            ));
             for name in self.starts {
                 out.push_str(&format!("  {name}\n"));
             }
@@ -251,12 +259,13 @@ impl Entry {
 }
 
 impl Entry {
-    /// ルール集合の説明を JSON の1行で返す(`--commands --format jsonl`)。AI や道具が読む用。
+    /// Describes the rule set as one line of JSON (`--commands --format jsonl`), for AI and tools.
     ///
-    /// 項目: `name`(登録名)・`step`(1ステップの呼び名)・`commands`(`name`・`params`(`name` と `type`)・`staging`)・
-    /// `on_step`(`name`・`order`。適用順)・`status` / `clock`(`#[rule(status)]` / `#[rule(clock)]` を宣言したか)・
-    /// `roles`(`with_roles` の登録なら初期状態での役割の名前の配列、そうでなければ `null`)・`starts`(開始局面の名前)。
-    /// 0.x の間は項目が増えうる。
+    /// Fields: `name` (the registered name), `step` (what a step is called), `commands` (`name`, `params` with `name` and
+    /// `type`, `staging`), `on_step` (`name` and `order`, in execution order), `status` / `clock` (whether
+    /// `#[rule(status)]` / `#[rule(clock)]` is declared), `roles` (an array of the role names in the initial state for an
+    /// entry with `with_roles`, otherwise `null`) and `starts` (the names of the starting positions).
+    /// Fields may be added during 0.x.
     pub fn describe_json(&self) -> String {
         let body = (self.describe_json)();
         let roles = match self.roles {
@@ -275,7 +284,7 @@ fn json_array(items: impl Iterator<Item = String>) -> String {
     format!("[{}]", items.collect::<Vec<_>>().join(","))
 }
 
-/// ルール集合だけで決まる説明の項目(`describe_json` の中身。前後の `{}` なし)。
+/// The fields that depend only on the rule set (the contents of `describe_json`, without the outer `{}`).
 fn describe_json<N: Narrate>() -> String {
     let commands = json_array(N::Rules::COMMANDS.iter().map(|spec| {
         let params = json_array(spec.params.iter().enumerate().map(|(i, name)| {
@@ -301,7 +310,7 @@ fn describe_json<N: Narrate>() -> String {
     )
 }
 
-/// 初期状態(`Default`)での役割の名前。
+/// The names of the roles in the initial state (`Default`).
 fn role_names<R>() -> Vec<String>
 where
     R: Visibility,
@@ -313,12 +322,13 @@ where
         .collect()
 }
 
-/// 一覧から名前でルール集合を選ぶ。
+/// Finds a rule set by name.
 pub fn find<'a>(entries: &'a [Entry], name: &str) -> Option<&'a Entry> {
     entries.iter().find(|e| e.name == name)
 }
 
-/// 台本を始める状態: `#!from`(か CLI の `--from`)があれば開始局面、なければ `Default`。
+/// The state a script starts from: the starting position if there is `#!from` (or `--from` of the CLI), otherwise
+/// `Default`.
 pub(crate) fn initial_state<S: Default>(
     source: &str,
     from: Option<&str>,
@@ -334,20 +344,24 @@ pub(crate) fn initial_state<S: Default>(
         (Some((line, name)), Some(cli)) => {
             return Err(ScenarioError {
                 line,
-                message: format!("台本の `#!from {name}` と --from {cli} が違います"),
+                message: tr!(
+                    "`#!from {name}` in the script differs from --from {cli}",
+                    "台本の `#!from {name}` と --from {cli} が違います"
+                ),
             })
         }
     };
     let Some(start) = start else {
         return Err(ScenarioError {
             line,
-            message: "このルール集合には開始局面がありません(Entry::starts / Coverage::starts で登録する)"
+            message: pick!("this rule set has no starting positions (register them with Entry::starts / Coverage::starts)", "このルール集合には開始局面がありません(Entry::starts / Coverage::starts で登録する)")
                 .to_string(),
         });
     };
     start(&name).ok_or_else(|| ScenarioError {
         line,
-        message: format!(
+        message: tr!(
+            "there is no starting position `{name}` (available: {})",
             "開始局面「{name}」はありません(あるのは: {})",
             names.join(" / ")
         ),
@@ -429,9 +443,12 @@ where
     EventOf<N>: Debug,
     <RoleOf<N> as FromStr>::Err: Display,
 {
-    let role: RoleOf<N> = role
-        .parse()
-        .map_err(|e| format!("見る人(--as / #!as)を読めません: {e}"))?;
+    let role: RoleOf<N> = role.parse().map_err(|e| {
+        tr!(
+            "cannot read the role (--as / #!as): {e}",
+            "見る人(--as / #!as)を読めません: {e}"
+        )
+    })?;
     let state = match initial_state(source, from, start, names) {
         Ok(state) => state,
         Err(e) => return Ok(Err(e)),
@@ -444,7 +461,7 @@ where
     ))
 }
 
-/// コマンドと毎ステップのルールの一覧。仕込みのコマンド(`staging`)は別の見出しで出す。
+/// The list of commands and step rules. Staging commands (`staging`) go under their own heading.
 pub fn describe<N: Narrate>() -> String {
     let line = |spec: &omochabox::CommandSpec| {
         format!(
@@ -452,29 +469,42 @@ pub fn describe<N: Narrate>() -> String {
             format!("{} {}", spec.name, spec.params.join(" ")).trim_end()
         )
     };
-    let mut out = String::from("コマンド:\n");
+    let mut out = String::from(pick!("commands:\n", "コマンド:\n"));
     for spec in N::Rules::COMMANDS.iter().filter(|s| !s.staging) {
         out.push_str(&line(spec));
     }
     if N::Rules::COMMANDS.iter().any(|s| s.staging) {
-        out.push_str("仕込みのコマンド(台本・テストの局面づくり用):\n");
+        out.push_str(pick!(
+            "staging commands (to build positions for scripts and tests):\n",
+            "仕込みのコマンド(台本・テストの局面づくり用):\n"
+        ));
         for spec in N::Rules::COMMANDS.iter().filter(|s| s.staging) {
             out.push_str(&line(spec));
         }
     }
-    out.push_str(&format!("毎ステップ({})のルール:\n", N::STEP));
+    out.push_str(&tr!(
+        "rules applied every step ({}):\n",
+        "毎ステップ({})のルール:\n",
+        N::STEP
+    ));
     for rule in N::Rules::ON_STEP {
         out.push_str(&format!("  {}. {}\n", rule.order, rule.name));
     }
     out
 }
 
-/// 標準出力に出す。受け手が先に閉じた(`| head` など)のは正常な終わり方とみなす。
+/// Writes to standard output. A receiver that closes early (`| head` and the like) counts as a normal end.
 fn print_out(text: &str) -> ExitCode {
     match write_out(&mut std::io::stdout().lock(), text) {
         Ok(()) => ExitCode::SUCCESS,
         Err(e) => {
-            eprintln!("標準出力に書けません: {e}");
+            eprintln!(
+                "{}",
+                tr!(
+                    "cannot write to standard output: {e}",
+                    "標準出力に書けません: {e}"
+                )
+            );
             ExitCode::FAILURE
         }
     }
@@ -489,32 +519,61 @@ fn write_out(out: &mut impl Write, text: &str) -> io::Result<()> {
 
 fn usage(entries: &[Entry]) -> ExitCode {
     let names: Vec<&str> = entries.iter().map(|e| e.name).collect();
-    eprintln!("使い方: sim <ルール集合> <台本> [--format text|jsonl|brief]");
-    eprintln!("        sim <ルール集合> <台本> --as <役割>   (役割から見たログ。Entry::with_roles で登録したもの)");
-    eprintln!("        sim <ルール集合> <台本> --referee   (台本の #!as によらず審判から見たログ)");
-    eprintln!(
-        "        (台本の先頭の #!as / #!format は、--as / --format を付けなかったときに効く)"
+    let text = pick!(
+        "usage: sim <rule set> <script> [--format text|jsonl|brief]
+       sim <rule set> <script> --as <role>   (the log as a role sees it, for rule sets registered with Entry::with_roles)
+       sim <rule set> <script> --referee   (the referee's log, whatever #!as in the script says)
+       (#!as / #!format at the top of a script apply when --as / --format are not given)
+       sim <rule set> <script> --expand   (print the expanded, flat script)
+       sim <rule set> <script> --from <start>   (start from a position registered with Entry::starts)
+       sim <rule set> --commands [--format jsonl]   (list the commands; jsonl prints one line of JSON)",
+        "使い方: sim <ルール集合> <台本> [--format text|jsonl|brief]
+        sim <ルール集合> <台本> --as <役割>   (役割から見たログ。Entry::with_roles で登録したもの)
+        sim <ルール集合> <台本> --referee   (台本の #!as によらず審判から見たログ)
+        (台本の先頭の #!as / #!format は、--as / --format を付けなかったときに効く)
+        sim <ルール集合> <台本> --expand   (展開後の平らな台本を出す)
+        sim <ルール集合> <台本> --from <開始局面>   (Entry::starts で登録した局面から始める)
+        sim <ルール集合> --commands [--format jsonl]   (コマンドの一覧。jsonl なら JSON の1行)"
     );
-    eprintln!("        sim <ルール集合> <台本> --expand   (展開後の平らな台本を出す)");
-    eprintln!("        sim <ルール集合> <台本> --from <開始局面>   (Entry::starts で登録した局面から始める)");
-    eprintln!("        sim <ルール集合> --commands [--format jsonl]   (コマンドの一覧。jsonl なら JSON の1行)");
-    eprintln!("ルール集合: {}", names.join(" / "));
+    eprintln!("{text}");
+    eprintln!(
+        "{}",
+        tr!("rule sets: {}", "ルール集合: {}", names.join(" / "))
+    );
     ExitCode::from(2)
 }
 
-/// コマンドライン引数を読んで実行する。
+/// 台本を読む。読めなければ理由を出して `None`。
+fn read_script(path: &str) -> Option<String> {
+    std::fs::read_to_string(path)
+        .map_err(|e| {
+            eprintln!(
+                "{}",
+                tr!("cannot read {path}: {e}", "{path} を読めません: {e}")
+            );
+        })
+        .ok()
+}
+
+/// Reads the command-line arguments and runs.
 pub fn main(entries: &[Entry]) -> ExitCode {
     let args: Vec<String> = std::env::args().skip(1).collect();
     main_with(entries, &args)
 }
 
-/// 引数を与えて実行する(`main` の本体)。
+/// Runs with the given arguments (the body of `main`).
 pub fn main_with(entries: &[Entry], args: &[String]) -> ExitCode {
     let Some((name, rest)) = args.split_first() else {
         return usage(entries);
     };
     let Some(entry) = find(entries, name) else {
-        eprintln!("ルール集合「{name}」は登録されていません");
+        eprintln!(
+            "{}",
+            tr!(
+                "the rule set `{name}` is not registered",
+                "ルール集合「{name}」は登録されていません"
+            )
+        );
         return usage(entries);
     };
 
@@ -560,15 +619,17 @@ pub fn main_with(entries: &[Entry], args: &[String]) -> ExitCode {
     let Some(path) = path else {
         return usage(entries);
     };
-    let source = match std::fs::read_to_string(path) {
-        Ok(s) => s,
-        Err(e) => {
-            eprintln!("{path} を読めません: {e}");
-            return ExitCode::FAILURE;
-        }
+    let Some(source) = read_script(path) else {
+        return ExitCode::FAILURE;
     };
     if referee && role.is_some() {
-        eprintln!("--as と --referee は一緒に使えません");
+        eprintln!(
+            "{}",
+            tr!(
+                "--as and --referee cannot be used together",
+                "--as と --referee は一緒に使えません"
+            )
+        );
         return usage(entries);
     }
     // 台本の先頭の指定(#!as / #!format)は、CLI で指定しなかったものにだけ効く

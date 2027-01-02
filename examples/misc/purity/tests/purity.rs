@@ -4,7 +4,7 @@
 //! ただし表示と起動のファイル(`main.rs`・`narration.rs`)は除く。これらは runtime を使ってよい。
 //! 禁止するもの: runtime・描画・入力・音のクレート、反復順や時刻で結果が変わりうる型・関数、
 //! ファイル・ネットワーク・スレッドの標準ライブラリ。
-//! 追加で、各クレートの `[dependencies]`・`[dev-dependencies]` は `omochabox`・`omochabox-runtime`・`omochabox-kit` だけに限る
+//! 追加で、各クレートの `[dependencies]`・`[dev-dependencies]` は `omochabox`・`omochabox-runtime`・`omochabox-kit`・`omochabox-bot` だけに限る
 //! (足すときは理由を記録して、このテストの `ALLOWED_DEPS` を更新する)。
 
 use std::fs;
@@ -28,7 +28,12 @@ const FORBIDDEN: &[&str] = &[
 const EXEMPT: &[&str] = &["main.rs", "narration.rs"];
 
 /// クレートの `[dependencies]` に書いてよい名前。
-const ALLOWED_DEPS: &[&str] = &["omochabox", "omochabox-runtime", "omochabox-kit"];
+const ALLOWED_DEPS: &[&str] = &[
+    "omochabox",
+    "omochabox-runtime",
+    "omochabox-kit",
+    "omochabox-bot",
+];
 
 fn examples_dir() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR")).join("../..")

@@ -1,19 +1,21 @@
-//! 役割ごとの遊び手([`RolePolicy`])と、それを席に並べて1つの遊び手にする [`Seats`]。
+//! Bots per role ([`RolePolicy`]), and [`Seats`], which seats them together as one bot.
 
+use omochabox::__tr as tr;
 use std::collections::VecDeque;
 
 use omochabox::{Observe, RuleSet};
+use omochabox_bot::{Bot, Sight};
 
 use super::{Policy, Rng};
 
-/// 役割ごとの遊び手: その役割から見た状態([`Observe::view`])と、その役割に見えたイベント
-/// ([`omochabox::Visibility::event_as`])だけを見て、次のコマンドを選ぶ。
+/// A bot per role: it chooses the next command from only the state as its role sees it ([`Observe::view`]) and the events
+/// its role could see ([`omochabox::Visibility::event_as`]).
 ///
-/// 状態全体を受け取らないので、相手の伏せた札・山の順・乱数の未来を使えない(人の遊び方の代わりになる)。
-/// `None` は「今は出さない」。乱数は渡された `Rng` だけから引く(決定論のため)。
-/// `FnMut(&mut Rng, &Role, &View) -> Option<Command>` は、そのまま役割ごとの遊び手として使える。
+/// It never gets the full state, so it cannot use an opponent's hidden cards, the order of a deck or the random future, and
+/// can stand in for how a person plays. `None` means "nothing now". Draw random numbers only from the given `Rng`, for
+/// determinism. A function `FnMut(&mut Rng, &Role, &View) -> Option<Command>` works as a bot per role as is.
 pub trait RolePolicy<R: Observe> {
-    /// 役割 `role` から見た状態 `view` と、前に選んでから見えたイベント `seen`(古い順)を見て選ぶ。
+    /// Chooses from `view`, the state as `role` sees it, and `seen`, the events seen since the last choice (oldest first).
     fn choose(
         &mut self,
         rng: &mut Rng,
@@ -22,7 +24,7 @@ pub trait RolePolicy<R: Observe> {
         seen: &[R::Event],
     ) -> Option<R::Command>;
 
-    /// シードごとの実行の最初に呼ばれる([`Policy::reset`] と同じ)。
+    /// Called at the start of the run of each seed (like [`Policy::reset`]).
     fn reset(&mut self) {}
 }
 
@@ -42,21 +44,41 @@ where
     }
 }
 
+/// 対戦相手(`Bot`)を、役割ごとの遊び手として使う。
+struct Seated<B>(B);
+
+impl<R: Observe, B: Bot<R>> RolePolicy<R> for Seated<B> {
+    fn choose(
+        &mut self,
+        rng: &mut Rng,
+        role: &R::Role,
+        view: &R::View,
+        seen: &[R::Event],
+    ) -> Option<R::Command> {
+        let mut rng = omochabox::Rng::new(rng.next_u64());
+        self.0.choose(&mut rng, &Sight::new(role, view, seen))
+    }
+
+    fn reset(&mut self) {
+        self.0.reset();
+    }
+}
+
 struct Seat<'a, R: Observe> {
     role: R::Role,
     policy: Box<dyn RolePolicy<R> + 'a>,
-    /// 前に選んでから見えたイベント
+    /// The events seen since the last choice
     seen: VecDeque<R::Event>,
 }
 
-/// 役割ごとの遊び手を席に並べ、1つの遊び手([`Policy`])にする。`Fuzz::policy` に渡す。
+/// Seats bots per role together as one bot ([`Policy`]), to pass to `Fuzz::policy`.
 ///
-/// - 誰に聞くか: 進行の状態(`#[rule(status)]`)が入力待ちで待っている役割の名前があれば、その役割だけ。
-///   なければ(進行中・名前のない入力待ち)座っている全員。聞く順は乱数で決めた席から1周し、最初に
-///   コマンドを選んだ席の手を使う。全員が `None` なら1ステップ進める
-/// - 各席には、その役割から見た状態と、その役割に見えたイベントだけを渡す(審判の視点は渡さない)
-/// - 座っている役割のコマンドかは [`Observe::may_issue`] で確かめ、出してはいけないコマンドを選んだら失敗する
-///   (遊び手の誤りを早く見つける)
+/// - Who is asked: if the progress of the game (`#[rule(status)]`) is waiting for input and names roles, only those.
+///   Otherwise (in progress, or waiting without names) everyone seated. They are asked in turn from a randomly chosen seat,
+///   and the first command chosen is used. If everyone returns `None`, the game advances one step
+/// - Each seat gets only the state as its role sees it and the events its role could see, never the referee's view
+/// - [`Observe::may_issue`] checks that the command belongs to the seated role. Choosing one that the role may not issue is
+///   a failure, so that mistakes in a bot are found early
 ///
 /// ```ignore
 /// let seats = Seats::<Rules>::new()
@@ -75,12 +97,12 @@ impl<R: Observe> Default for Seats<'_, R> {
 }
 
 impl<'a, R: Observe> Seats<'a, R> {
-    /// 誰も座っていない並び。
+    /// A table with nobody seated.
     pub fn new() -> Self {
         Self::default()
     }
 
-    /// 役割 `role` の席に遊び手を座らせる(座らせた順が席の順)。
+    /// Seats a bot as `role` (seats are in the order they are added).
     pub fn seat(mut self, role: R::Role, policy: impl RolePolicy<R> + 'a) -> Self {
         self.seats.push(Seat {
             role,
@@ -90,12 +112,22 @@ impl<'a, R: Observe> Seats<'a, R> {
         self
     }
 
-    /// 座っている役割(席の順)
+    /// Seats a computer opponent ([`omochabox_bot::Bot`]) as `role`: the same one your screen asks. Its random numbers come
+    /// from the `Rng` of the run, so the same seed gives the same game.
+    ///
+    /// ```ignore
+    /// let seats = Seats::<Rules>::new().bot(Side::Black, ROSTER[0]).bot(Side::White, ROSTER[1]);
+    /// ```
+    pub fn bot(self, role: R::Role, bot: impl Bot<R> + 'a) -> Self {
+        self.seat(role, Seated(bot))
+    }
+
+    /// The seated roles, in seat order
     pub fn roles(&self) -> Vec<R::Role> {
         self.seats.iter().map(|s| s.role.clone()).collect()
     }
 
-    /// 聞く席の番号(席の順)。
+    /// The numbers of the seats to ask, in seat order.
     fn asked(&self, state: &R::State) -> Vec<usize> {
         let all = || (0..self.seats.len()).collect();
         if !R::HAS_STATUS {
@@ -132,9 +164,13 @@ where
             if let Some(command) = seat.policy.choose(rng, &seat.role, &view, &seen) {
                 assert!(
                     R::may_issue(&command, &seat.role),
-                    "役割 {} の遊び手が、出してはいけないコマンド {} を選んだ",
-                    seat.role,
-                    R::format_command(&command),
+                    "{}",
+                    tr!(
+                        "the bot for role {} chose {}, which that role may not issue",
+                        "役割 {} の遊び手が、出してはいけないコマンド {} を選んだ",
+                        seat.role,
+                        R::format_command(&command),
+                    )
                 );
                 return Some(command);
             }
@@ -159,12 +195,12 @@ where
         }
     }
 
-    /// 仕込みから出たイベントは審判だけのもの(ログの `--as`・`net::Host` と同じ)なので、どの席にも渡さない。
+    /// Events from staging are only for the referee (as with `--as` in logs and `net::Host`), so no seat gets them.
     fn observe_staged(&mut self, _state: &R::State, _events: &[R::Event]) {}
 }
 
-/// 役割 `role` から見たイベントの列(見えないものは除き、伏せた値は伏せたまま)。
-/// 手書きのテスト・画面で、役割ごとのイベントを作るとき。
+/// The events as `role` sees them (without the hidden ones, and with redacted values redacted).
+/// Use it to get the events of a role in hand-written tests and screens.
 pub fn seen_by<R: Observe>(events: &[R::Event], role: Option<&R::Role>) -> Vec<R::Event>
 where
     R::Event: Clone,
@@ -173,12 +209,12 @@ where
 }
 
 impl<R: RuleSet + Observe> Seats<'_, R> {
-    /// 座っている席の数
+    /// The number of occupied seats
     pub fn len(&self) -> usize {
         self.seats.len()
     }
 
-    /// 誰も座っていなければ `true`
+    /// `true` if nobody is seated
     pub fn is_empty(&self) -> bool {
         self.seats.is_empty()
     }

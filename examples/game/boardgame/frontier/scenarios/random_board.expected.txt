@@ -1,6 +1,6 @@
-[手番   0] > setup p1 4 42 random 10 0  (行2)
+[手番   0] > setup p1 4 42 random 10 0  (line 2)
          ・卓を設定: 4人 シード42 盤 random 目標 10点 上限なし
-[手番   0] > show  (行3)
+[手番   0] > show  (line 3)
          → 手番 0 p1(Setup 0 野営地)  砂嵐 h6  銀行 salt=20,spice=20,cloth=20,water=20,copper=20  山札 23
          → 盤:
          →          h1 織 9    h2 香10    h3 織 9 
@@ -16,9 +16,9 @@
          → p4  0点(公開 0)  手札 -(0枚)  計画 なし  衛兵 0  街道 0
          → 称号: 隊商路 なし / 守備隊 なし
          → 山札の並び: guard,guard,guard,guard,hoard,monument,guard,guard,monument,guard,paving,hoard,monument,paving,guard,guard,guard,guard,plenty,plenty,monument,guard,monument
-[手番   0] > setup p1 4 43 random 10 0  (行4)
+[手番   0] > setup p1 4 43 random 10 0  (line 4)
          ・卓を設定: 4人 シード43 盤 random 目標 10点 上限なし
-[手番   0] > show  (行5)
+[手番   0] > show  (line 5)
          → 手番 0 p1(Setup 0 野営地)  砂嵐 h19  銀行 salt=20,spice=20,cloth=20,water=20,copper=20  山札 23
          → 盤:
          →          h1 織 5    h2 泉 9    h3 織 4 
@@ -34,9 +34,9 @@
          → p4  0点(公開 0)  手札 -(0枚)  計画 なし  衛兵 0  街道 0
          → 称号: 隊商路 なし / 守備隊 なし
          → 山札の並び: guard,guard,hoard,guard,guard,guard,guard,paving,monument,hoard,guard,guard,monument,plenty,plenty,monument,guard,guard,guard,monument,monument,paving,guard
-[手番   0] > setup p1 4 42 random 10 0  (行7)
+[手番   0] > setup p1 4 42 random 10 0  (line 7)
          ・卓を設定: 4人 シード42 盤 random 目標 10点 上限なし
-[手番   0] > show  (行8)
+[手番   0] > show  (line 8)
          → 手番 0 p1(Setup 0 野営地)  砂嵐 h6  銀行 salt=20,spice=20,cloth=20,water=20,copper=20  山札 23
          → 盤:
          →          h1 織 9    h2 香10    h3 織 9 

@@ -1,0 +1,129 @@
+[手   0] > start renju  (line 2)
+         ・黒に禁じ手ありで始める
+[手   0] > place j11  (line 3)
+         ・黒が j11 に置いた
+[手   1] > place i10  (line 4)
+         ・白が i10 に置いた
+[手   2] > place j9  (line 5)
+         ・黒が j9 に置いた
+[手   3] > place j10  (line 6)
+         ・白が j10 に置いた
+[手   4] > place k10  (line 7)
+         ・黒が k10 に置いた
+[手   5] > place g10  (line 8)
+         ・白が g10 に置いた
+[手   6] > place i8  (line 9)
+         ・黒が i8 に置いた
+[手   7] > place l11  (line 10)
+         ・白が l11 に置いた
+[手   8] > place l9  (line 11)
+         ・黒が l9 に置いた
+[手   9] > place i12  (line 12)
+         ・白が i12 に置いた
+[手  10] > place i9  (line 13)
+         ・黒が i9 に置いた
+[手  11] > place k9  (line 14)
+         ・白が k9 に置いた
+[手  12] > place f9  (line 15)
+         ・黒が f9 に置いた
+[手  13] > place i11  (line 16)
+         ・白が i11 に置いた
+[手  14] > place m8  (line 17)
+         ・黒が m8 に置いた
+[手  15] > place n7  (line 18)
+         ・白が n7 に置いた
+[手  16] > place h12  (line 19)
+         ・黒が h12 に置いた
+[手  17] > place g9  (line 20)
+         ・白が g9 に置いた
+[手  18] > place h10  (line 21)
+         ・黒が h10 に置いた
+[手  19] > place g11  (line 22)
+         ・白が g11 に置いた
+[手  20] > place h7  (line 23)
+         ・黒が h7 に置いた
+[手  21] > place g6  (line 24)
+         ・白が g6 に置いた
+[手  22] > place g8  (line 25)
+         ・黒が g8 に置いた
+[手  23] > place i6  (line 26)
+         ・白が i6 に置いた
+[手  24] > place l8  (line 27)
+         ・黒が l8 に置いた
+[手  25] > place j8  (line 28)
+         ・白が j8 に置いた
+[手  26] > place h11  (line 29)
+         ・黒が h11 に置いた
+[手  27] > place h9  (line 30)
+         ・白が h9 に置いた
+[手  28] > place l10  (line 31)
+         ・黒が l10 に置いた
+[手  29] > place h13  (line 32)
+         ・白が h13 に置いた
+[手  30] > place i13  (line 33)
+         ・黒が i13 に置いた
+[手  31] > place h6  (line 34)
+         ・白が h6 に置いた
+[手  32] > place j6  (line 35)
+         ・黒が j6 に置いた
+[手  33] > place e10  (line 36)
+         ・白が e10 に置いた
+[手  34] > place g12  (line 37)
+         ・黒が g12 に置いた
+[手  35] > place e12  (line 38)
+         ・白が e12 に置いた
+[手  36] > place m9  (line 39)
+         ・黒が m9 に置いた
+[手  37] > place i7  (line 40)
+         ・白が i7 に置いた
+[手  38] > place g5  (line 41)
+         ・黒が g5 に置いた
+[手  39] > place k7  (line 42)
+         ・白が k7 に置いた
+[手  40] > place k11  (line 43)
+         ・黒が k11 に置いた
+[手  41] > place j12  (line 44)
+         ・白が j12 に置いた
+[手  42] > place n8  (line 45)
+         ・黒が n8 に置いた
+[手  43] > place o7  (line 46)
+         ・白が o7 に置いた
+[手  44] > place k8  (line 47)
+         ・黒が k8 に置いた
+[手  45] > place o8  (line 48)
+         ・白が o8 に置いた
+[手  46] > place l7  (line 49)
+         ・黒が l7 に置いた
+[手  47] > place l6  (line 50)
+         ・白が l6 に置いた
+[手  48] > place m6  (line 51)
+         ・黒が m6 に置いた
+[手  49] > place n5  (line 52)
+         ・白が n5 に置いた
+[手  50] > place m7  (line 53)
+         ・黒が m7 に置いた
+[手  51] > place m10  (line 54)
+         ・白が m10 に置いた
+[手  52] > place m5  (line 55)
+         ・黒が m5 に置いた
+         ・黒が並べた(m9 m8 m7 m6 m5)
+         ・黒の勝ち
+         ■ finished: black_win (moves=53 reason=five rank black>white)
+[手  53] > show  (line 56)
+         → 53 手・黒に禁じ手あり・黒の勝ち
+         →    a b c d e f g h i j k l m n o
+         → 15 . . . . . . . . . . . . . . .
+         → 14 . . . . . . . . . . . . . . .
+         → 13 . . . . . . . W B . . . . . .
+         → 12 . . . . W . B B W W . . . . .
+         → 11 . . . . . . W B W B B W . . .
+         → 10 . . . . W . W B W W B B W . .
+         →  9 . . . . . B W W B B W B B . .
+         →  8 . . . . . . B . B W B B B B W
+         →  7 . . . . . . . B W . W B B W W
+         →  6 . . . . . . W W W B . W B . .
+         →  5 . . . . . . B . . . . . B W .
+         →  4 . . . . . . . . . . . . . . .
+         →  3 . . . . . . . . . . . . . . .
+         →  2 . . . . . . . . . . . . . . .
+         →  1 . . . . . . . . . . . . . . .

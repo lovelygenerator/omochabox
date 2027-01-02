@@ -1,43 +1,44 @@
-//! 展開の推移([`Swing`]): 途中の優勢度の列から、逆転・接戦の度合いを数える。
+//! How a game swings ([`Swing`]): counts lead changes and closeness from a record of who was ahead.
 
 use omochabox::RuleSet;
 
 use super::{FuzzRun, Tally};
 
-/// 1回の実行の展開の推移の要約。[`Fuzz::trace`](super::Fuzz::trace) が残した値の列
-/// ([`FuzzRun::trace`])から作る。
+/// A summary of how one run swung, made from the values that [`Fuzz::trace`](super::Fuzz::trace) left in
+/// [`FuzzRun::trace`].
 ///
-/// 各標本は陣営・席ごとの優勢度の並び(大きいほど優勢)。**差**は最大と2番目の値の差(同点なら 0)。
-/// **首位**は差が `close` を超えて最大の陣営で、差が `close` 以下(接戦)のときは首位なし(直前の首位を
-/// 引き継ぐ)。接戦の中での細かな入れ替わり(生産の時差など)は逆転と数えない。
+/// Each sample lists how far ahead each side or seat is (larger is better). The **margin** is the difference between the
+/// largest and the second largest value (0 for a tie). The **leader** is the side with the largest value when the margin is
+/// above `close`. When it is `close` or less, the game is close and there is no new leader (the previous one is kept), so
+/// small exchanges within a close game (such as differences in production timing) do not count as lead changes.
 ///
-/// 数えるのは事実だけで、どの値を良しとするかは決めない(逆転が多いほど面白いとは限らない)。
+/// It only counts facts and does not decide which values are good (more lead changes do not always mean more fun).
 ///
 /// ```ignore
 /// let swing = Swing::of(&run.trace, 10);
-/// println!("逆転 {} 回 / 接戦 {}%", swing.lead_changes, swing.close_percent());
+/// println!("{} lead changes / close {}%", swing.lead_changes, swing.close_percent());
 /// ```
 #[derive(Clone, Debug, PartialEq, Eq)]
 #[non_exhaustive]
 pub struct Swing {
-    /// 首位が別の陣営に替わった回数(最初に首位が決まったときは数えない)
+    /// How many times the lead passed to another side (the first time a leader appears does not count)
     pub lead_changes: u32,
-    /// 最後に首位が替わった標本の番号(0始まり。替わらなければ `None`)
+    /// The number of the sample where the lead last changed (from 0; `None` if it never did)
     pub last_change: Option<usize>,
-    /// 差の最大
+    /// The largest margin
     pub max_margin: i64,
-    /// 差が `close` 以下だった標本の数
+    /// The number of samples with a margin of `close` or less
     pub close: usize,
-    /// 最後の首位が、途中で最も負けていた差(ほかの陣営の最大 − 最後の首位の値。負けていなければ 0)。
-    /// 最後まで首位が決まらなければ 0
+    /// The most the final leader was behind along the way (the largest value of the other sides − its own; 0 if it was never
+    /// behind). 0 if there was no leader at the end
     pub comeback: i64,
-    /// 標本ごとの差(首位 − 2番目)
+    /// The margin of each sample (the leader − the second)
     pub margins: Vec<i64>,
 }
 
 impl Swing {
-    /// 値の列から作る。`close` は「接戦」と見なす差の上限(この値以下を接戦として数え、首位を決めない)。
-    /// 0 なら同点だけが接戦。
+    /// Makes it from a list of values. `close` is the largest margin considered close (at this value or less, the sample counts
+    /// as close and decides no leader). With 0, only ties are close.
     pub fn of(trace: &[Vec<i64>], close: i64) -> Self {
         let mut leader: Option<usize> = None;
         let mut lead_changes = 0;
@@ -81,31 +82,31 @@ impl Swing {
         }
     }
 
-    /// 標本の数。
+    /// The number of samples.
     pub fn samples(&self) -> usize {
         self.margins.len()
     }
 
-    /// 接戦だった標本の割合(百分率。切り捨て。標本がなければ 0)。
+    /// The share of close samples, in percent (rounded down; 0 if there are no samples).
     pub fn close_percent(&self) -> i64 {
         percent(self.close, self.samples())
     }
 
-    /// 最後に首位が替わった時期(全体に対する百分率。切り捨て)。替わらなければ `None`。
+    /// When the lead last changed, in percent of the whole (rounded down). `None` if it never did.
     pub fn last_change_percent(&self) -> Option<i64> {
         let last = self.samples().saturating_sub(1);
         self.last_change.map(|i| percent(i, last))
     }
 
-    /// 全体の `p` %(0〜100)の時点の差(標本の番号は切り捨て)。標本がなければ 0。
+    /// The margin at `p` % (0 to 100) of the whole (the sample number is rounded down). 0 if there are no samples.
     pub fn margin_at(&self, p: u8) -> i64 {
         let last = self.samples().saturating_sub(1);
         let i = last * usize::from(p.min(100)) / 100;
         self.margins.get(i).copied().unwrap_or(0)
     }
 
-    /// 集計に足す。値の名前は `lead_changes` / `last_change_pct`(替わった実行だけ)/ `max_margin` /
-    /// `close_pct` / `comeback` / `margin_p25` / `margin_p50` / `margin_p75` / `margin_end`。
+    /// Adds this to a tally, under the names `lead_changes` / `last_change_pct` (only runs where the lead changed) /
+    /// `max_margin` / `close_pct` / `comeback` / `margin_p25` / `margin_p50` / `margin_p75` / `margin_end`.
     pub fn record(&self, tally: &mut Tally) {
         tally.value("lead_changes", i64::from(self.lead_changes));
         if let Some(p) = self.last_change_percent() {
@@ -126,8 +127,8 @@ impl Swing {
 }
 
 impl Tally {
-    /// 各実行の展開の推移([`Swing`])を集計に足す(`trace` を記録した実行。記録がなければ足さない)。
-    /// `close` は接戦と見なす差の上限。
+    /// Adds the swings ([`Swing`]) of each run to the tally (runs recorded with `trace`; others add nothing).
+    /// `close` is the largest margin considered close.
     ///
     /// ```ignore
     /// let mut tally = Tally::of(&runs);
@@ -142,7 +143,7 @@ impl Tally {
     }
 }
 
-/// 単独の最大の位置(同点なら `None`)と、最大と2番目の差。
+/// The position of the sole largest value (`None` for a tie), and the difference between the largest and the second.
 fn top_and_margin(values: &[i64]) -> (Option<usize>, i64) {
     let mut best: Option<(usize, i64)> = None;
     let mut second: Option<i64> = None;

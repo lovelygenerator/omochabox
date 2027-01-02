@@ -1,0 +1,18 @@
+[手   0] > move e2e4  (line 2)
+         ・1. e4  白のポーン e2→e4
+[手   1] > offer_draw  (line 3)
+         ・黒が引き分けを提案した
+[手   1] > offer_draw  (line 4)
+         ・(無視: 引き分けの提案がもう出ている)
+[手   1] > move e7e5  (line 5)
+         ・1... e5  黒のポーン e7→e5
+[手   2] > move g1f3  (line 6)
+         ・白は提案に応じず、指した
+         ・2. Nf3  白のナイト g1→f3
+[手   3] > offer_draw  (line 7)
+         ・黒が引き分けを提案した
+[手   3] > move b8c6  (line 8)
+         ・2... Nc6  黒のナイト b8→c6
+[手   4] > accept_draw  (line 9)
+         ・引き分け(合意)
+         ■ finished: draw (reason=agreement plies=4 rank white=black)

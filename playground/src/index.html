@@ -11,57 +11,60 @@
 <body>
   <header>
     <h1>omochabox playground</h1>
-    <label>ゲーム <select id="game"></select></label>
+    <label><span data-en="Game">ゲーム</span> <select id="game"></select></label>
     <span class="gap"></span>
-    <button id="share" type="button">共有リンクをコピー</button>
-    <a id="source" target="_blank" rel="noopener">ルールのソース</a>
+    <button id="lang" type="button"></button>
+    <button id="share" type="button" data-en="Copy share link">共有リンクをコピー</button>
+    <a id="source" target="_blank" rel="noopener" data-en="Source of the rules">ルールのソース</a>
     <a href="https://github.com/lovelygenerator/omochabox" target="_blank" rel="noopener">GitHub</a>
   </header>
   <main>
-    <section id="play" aria-label="ゲームの画面">
+    <section id="play" aria-label="ゲームの画面" data-en-label="Game screen">
       <p id="about"></p>
+      <p id="samples-in-japanese" lang="en">The scripts, log wording and comments of the samples are in Japanese.</p>
       <div id="stage"></div>
       <div id="no-screen" hidden>
-        <p id="about-screen">このゲームには画面がありません。右の欄で台本とルールを書き換えて、下のログを見てください。</p>
+        <p id="about-screen" data-en="This game has no screen. Edit the script and the rules on the right, and read the log below.">このゲームには画面がありません。右の欄で台本とルールを書き換えて、下のログを見てください。</p>
       </div>
       <div id="make" hidden>
-        <pre id="state" role="status" aria-label="今の状態" tabindex="0"></pre>
+        <pre id="state" role="status" aria-label="今の状態" data-en-label="Current state" tabindex="0"></pre>
         <div id="moves"></div>
         <div class="bar">
-          <button id="step-one" type="button">1ステップ進める</button>
-          <button id="undo" type="button">1つ戻す</button>
-          <button id="clear" type="button">最初から</button>
+          <button id="step-one" type="button" data-en="Advance one step">1ステップ進める</button>
+          <button id="undo" type="button" data-en="Undo one">1つ戻す</button>
+          <button id="clear" type="button" data-en="Start over">最初から</button>
         </div>
-        <p>ボタンを押すと、台本の終わりに1行足して、始めから流し直します。</p>
+        <p data-en="Each button adds a line to the end of the script and runs it again from the start.">ボタンを押すと、台本の終わりに1行足して、始めから流し直します。</p>
       </div>
       <p id="play-error" class="error" role="alert" hidden></p>
       <div class="bar" id="screen-buttons">
-        <button id="restart" type="button">自分で遊ぶ</button>
-        <button id="replay" type="button" disabled>台本を最初から再生</button>
+        <button id="restart" type="button" data-en="Play it yourself">自分で遊ぶ</button>
+        <button id="replay" type="button" disabled data-en="Play the script from the start">台本を最初から再生</button>
         <span id="mode"></span>
       </div>
       <p id="controls"></p>
-      <p id="touch">画面の操作にはキーボードが要ります。台本とログはそのまま試せます。</p>
+      <p id="touch" data-en="The game screen needs a keyboard. You can still try the scripts and the logs.">画面の操作にはキーボードが要ります。台本とログはそのまま試せます。</p>
     </section>
-    <section id="edit" aria-label="台本とルール">
+    <section id="edit" aria-label="台本とルール" data-en-label="Script and rules">
       <div class="bar" role="tablist">
-        <button id="tab-script" type="button" role="tab" aria-selected="true" aria-controls="pane-script">台本</button>
-        <button id="tab-rules" type="button" role="tab" aria-selected="false" aria-controls="pane-rules">ルール<span id="rules-edited" hidden>(書き換え中)</span></button>
-        <button id="tab-core" type="button" role="tab" aria-selected="false" aria-controls="pane-core" hidden>変換後</button>
-        <button id="tab-commands" type="button" role="tab" aria-selected="false" aria-controls="pane-commands">コマンド一覧</button>
+        <button id="tab-script" type="button" role="tab" aria-selected="true" aria-controls="pane-script" data-en="Script">台本</button>
+        <button id="tab-rules" type="button" role="tab" aria-selected="false" aria-controls="pane-rules"><span data-en="Rules">ルール</span><span id="rules-edited" hidden data-en=" (edited)">(書き換え中)</span></button>
+        <button id="tab-core" type="button" role="tab" aria-selected="false" aria-controls="pane-core" hidden data-en="Converted">変換後</button>
+        <button id="tab-commands" type="button" role="tab" aria-selected="false" aria-controls="pane-commands" data-en="Commands">コマンド一覧</button>
         <span class="gap"></span>
         <label id="samples"><span id="samples-name">見本</span> <select id="scenario"></select></label>
       </div>
       <div id="pane-script" role="tabpanel" aria-labelledby="tab-script">
         <div id="line" class="line" aria-hidden="true" hidden></div>
-        <textarea id="script" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="台本の中身"></textarea>
+        <textarea id="script" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="台本の中身" data-en-label="Script text"></textarea>
       </div>
       <div id="pane-rules" role="tabpanel" aria-labelledby="tab-rules" hidden>
-        <p id="about-edit">見本と同じルールを、<a href="https://lovelygenerator.github.io/yomi-lang/" target="_blank" rel="noopener">yomi</a>(スクリプト言語)で書いたものです。書き換えると、ログと画面がこのルールで動きます。<code>game::</code> の型と、元からある <code>fn</code>・状態の名前は変えられません。
-          <button id="reset" type="button">元のルールに戻す</button></p>
+        <p id="about-edit"><span lang="ja">見本と同じルールを、<a href="https://lovelygenerator.github.io/yomi-lang/" target="_blank" rel="noopener">yomi</a>(スクリプト言語)で書いたものです。書き換えると、ログと画面がこのルールで動きます。<code>game::</code> の型と、元からある <code>fn</code>・状態の名前は変えられません。</span>
+          <span lang="en">The same rules as the sample, written in <a href="https://lovelygenerator.github.io/yomi-lang/" target="_blank" rel="noopener">yomi</a> (a scripting language). When you edit them, the log and the screen run with your rules. The types in <code>game::</code> and the names of the existing <code>fn</code> and of the state cannot be changed.</span>
+          <button id="reset" type="button" data-en="Restore the original rules">元のルールに戻す</button></p>
         <details id="about-new" hidden>
-          <summary>書き方(<a href="https://lovelygenerator.github.io/yomi-lang/" target="_blank" rel="noopener">yomi</a> に、ルールの宣言を足したもの)</summary>
-          <dl>
+          <summary><span lang="ja">書き方(<a href="https://lovelygenerator.github.io/yomi-lang/" target="_blank" rel="noopener">yomi</a> に、ルールの宣言を足したもの)</span><span lang="en">How to write it (<a href="https://lovelygenerator.github.io/yomi-lang/" target="_blank" rel="noopener">yomi</a> with declarations for rules)</span></summary>
+          <dl lang="ja">
             <dt><code>state { 名前: 型 = 値 }</code></dt><dd>状態と始めの値。1行に1つ書き、ルールの中では <code>s.名前</code> で読み書きする</dd>
             <dt><code>event { 名前(引数: 型) "文言" }</code></dt><dd>出来事とログの文言。1行に1つ</dd>
             <dt><code>command 名前(引数: 型) { … }</code></dt><dd>台本に書く操作。引数の型は int・bool・str と、値を持たない enum</dd>
@@ -71,31 +74,42 @@
             <dt><code>finish "結果" if 条件</code></dt><dd>決着</dd>
             <dt><code>show { "…" }</code></dt><dd>状態の表示。文字列の行か <code>line 式</code> が1行になる。<code>for</code> なども書ける</dd>
           </dl>
-          <p><code>use</code>・<code>enum</code>・<code>struct</code>・<code>const</code>・<code>fn</code> は、ふつうの yomi としてそのまま書けます。<code>{</code> の後は改行します。書きかけは、このブラウザに保存されます。</p>
+          <p lang="ja"><code>use</code>・<code>enum</code>・<code>struct</code>・<code>const</code>・<code>fn</code> は、ふつうの yomi としてそのまま書けます。<code>{</code> の後は改行します。書きかけは、このブラウザに保存されます。</p>
+          <dl lang="en">
+            <dt><code>state { name: type = value }</code></dt><dd>The state and its initial value, one per line. Rules read and write it as <code>s.name</code></dd>
+            <dt><code>event { name(argument: type) "wording" }</code></dt><dd>What can happen, and its wording in the log, one per line</dd>
+            <dt><code>command name(argument: type) { … }</code></dt><dd>An action to write in scripts. Arguments are int, bool, str or an enum without values</dd>
+            <dt><code>step name { … }</code></dt><dd>A rule for every step. They run in the order written, and not after the game has ended</dd>
+            <dt><code>emit Event(value)</code></dt><dd>Emits an event, inside command or step</dd>
+            <dt><code>require condition else Event</code></dt><dd>If the condition does not hold, emits the event and stops there</dd>
+            <dt><code>finish "result" if condition</code></dt><dd>The ending</dd>
+            <dt><code>show { "…" }</code></dt><dd>How to show the state. A line with a string, or <code>line expression</code>, becomes one line. You can also use <code>for</code> and so on</dd>
+          </dl>
+          <p lang="en"><code>use</code>, <code>enum</code>, <code>struct</code>, <code>const</code> and <code>fn</code> work as in ordinary yomi. Start a new line after <code>{</code>. Your draft is kept in this browser.</p>
         </details>
         <div class="editor">
           <div id="rules-line" class="line error-line" aria-hidden="true" hidden></div>
-          <textarea id="rules" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="ルールの中身"></textarea>
+          <textarea id="rules" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="ルールの中身" data-en-label="Rules text"></textarea>
         </div>
       </div>
       <div id="pane-core" role="tabpanel" aria-labelledby="tab-core" hidden>
-        <p>「ルール」の宣言を、ふつうの yomi に直したものです。これがそのまま動いています。</p>
+        <p data-en="The declarations in “Rules”, converted to ordinary yomi. This is what actually runs.">「ルール」の宣言を、ふつうの yomi に直したものです。これがそのまま動いています。</p>
         <pre id="core" tabindex="0"></pre>
       </div>
       <div id="pane-commands" role="tabpanel" aria-labelledby="tab-commands" hidden></div>
     </section>
-    <section id="log-area" aria-label="ログ">
+    <section id="log-area" aria-label="ログ" data-en-label="Log">
       <div class="bar">
-        <h2>ログ</h2>
-        <label>見る人 <select id="role"></select></label>
-        <label>形式 <select id="format">
-          <option value="">台本の指定</option>
+        <h2 data-en="Log">ログ</h2>
+        <label><span data-en="Seen by">見る人</span> <select id="role"></select></label>
+        <label><span data-en="Format">形式</span> <select id="format">
+          <option value="" data-en="As in the script">台本の指定</option>
           <option value="text">text</option>
           <option value="brief">brief</option>
           <option value="jsonl">jsonl</option>
         </select></label>
         <span id="status" role="status"></span>
-        <button id="wrong" type="button" hidden>誤りの行を見る</button>
+        <button id="wrong" type="button" hidden data-en="Go to the wrong line">誤りの行を見る</button>
       </div>
       <p id="note" hidden></p>
       <pre id="log" tabindex="0"></pre>

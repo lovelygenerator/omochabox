@@ -1,4 +1,4 @@
-// 書き出した dist/ を Chromium で開き、8本の画面が起動して台本を再生できること・ログと共有リンクが働くことを確かめる。
+// 書き出した dist/ を Chromium で開き、12本の画面が起動して台本を再生できること・ログと共有リンクが働くことを確かめる。
 // Playwright が要る(リポジトリの依存には入れない)。SHOTS=<ディレクトリ> を付けると画面を保存する。
 //   npm install --no-save playwright && npx playwright install chromium
 //   node --test playground/tests/browser.test.mjs
@@ -26,15 +26,16 @@ after(async () => {
   server?.close();
 });
 
-const newPage = async () => {
-  const page = await browser.newPage({ viewport: { width: 1400, height: 1000 } });
+// ページの言葉はブラウザに合わせて決まるので、英語の検査のほかは日本語のブラウザで開く
+const newPage = async (locale = "ja-JP") => {
+  const page = await browser.newPage({ locale, viewport: { width: 1400, height: 1000 } });
   page.setDefaultTimeout(20_000);
   return page;
 };
 const mode = (page, text) => page.waitForFunction((t) => document.getElementById("mode").textContent === t, text);
 const logged = (page, text) => page.waitForFunction((t) => document.getElementById("log").textContent.includes(t), text);
 
-test("8本とも起動し、画面のある台本をすべて再生できる", { concurrency: 4 }, async (t) => {
+test("12本とも起動し、画面のある台本をすべて再生できる", { concurrency: 4 }, async (t) => {
   await Promise.all(
     games.filter((g) => g.screen).map((g) =>
       t.test(g.id, async () => {
@@ -266,7 +267,7 @@ test("「新しく作る」で、宣言したコマンドが台本で動き、�
   // 共有リンクは、書きかけのないブラウザでも同じになる
   await page.click("#share");
   await page.waitForFunction(() => location.hash.startsWith("#s="));
-  const context = await browser.newContext();
+  const context = await browser.newContext({ locale: "ja-JP" });
   const other = await context.newPage();
   await other.goto(page.url());
   await logged(other, "ずるをした(30)");
@@ -355,5 +356,57 @@ test("画面が止まると、ページに知らせが届く", async () => {
   await page.click("#restart");
   await mode(page, "自分で遊んでいます");
   assert.equal(await page.isVisible("#play-error"), false);
+  await page.close();
+});
+
+test("ページの言葉はブラウザに合わせて始まり、切り替えると残り、遊んでいる画面と書きかけは変わらない", async () => {
+  const page = await newPage("en-US");
+  const japanese = /[ぁ-んァ-ヶ一-龠]/;
+  const wait = (text) => page.waitForFunction((t) => document.getElementById("log").textContent.includes(t), text);
+  await page.goto(base);
+  await mode(page, "You are playing");
+  await logged(page, "start");
+  for (const tab of ["rules", "commands", "script"]) {
+    await page.click(`#tab-${tab}`);
+    if (tab !== "script") assert.doesNotMatch(await page.innerText(`#pane-${tab}`), japanese, tab);
+  }
+  assert.equal(await page.innerText("#lang"), "日本語");
+  for (const id of ["play", "edit"]) assert.doesNotMatch(await page.innerText(`#${id}`), japanese, id);
+  if (shots) await page.screenshot({ path: join(shots, "english.png") });
+
+  // 英語の誤りでも、行の印が付く
+  await page.click("#tab-rules");
+  await editRules(page, "const LIVES: int = 3", "const LIVES int = 3");
+  await logged(page, "Rules:10:");
+  await page.click("#wrong");
+  await page.waitForSelector("#rules-line:visible");
+  await editRules(page, "const LIVES int = 3", "const LIVES: int = 8");
+  await page.waitForSelector("#replay:enabled");
+
+  // 切り替えても、画面は作り直さず、書き換えたルールも残る
+  await page.evaluate(() => (document.querySelector("#stage iframe").kept = true));
+  await page.click("#lang");
+  await page.waitForFunction(() => document.getElementById("mode").textContent.startsWith("自分で遊んでいます"));
+  assert.equal(await page.evaluate(() => document.querySelector("#stage iframe").kept), true);
+  assert.match(await page.inputValue("#rules"), /const LIVES: int = 8/);
+  assert.equal(await page.evaluate(() => document.documentElement.lang), "ja");
+  assert.equal(await page.innerText("#tab-script"), "台本");
+
+  // 切り替えは残る。「新しく作る」のひな形も、書き換えていなければ切り替わる
+  await page.reload();
+  await mode(page, "自分で遊んでいます");
+  await page.selectOption("#game", "new");
+  await wait("1つ増えた(3)");
+  await page.click("#lang");
+  await wait("one more (3)");
+  assert.doesNotMatch(await page.innerText("#make"), japanese);
+  await page.selectOption("#scenario", { label: "Dice (randomness, and arguments to choose from)" });
+  await wait("■ finished: win");
+  assert.doesNotMatch(await page.innerText("#edit"), japanese);
+  if (shots) await page.screenshot({ path: join(shots, "english-new.png") });
+  await editRules(page, "const GOAL: int = 20", "const GOAL: int = 21");
+  await page.click("#lang");
+  await page.waitForFunction(() => document.getElementById("samples-name").textContent === "ひな形");
+  assert.match(await page.inputValue("#rules"), /const GOAL: int = 21/);
   await page.close();
 });

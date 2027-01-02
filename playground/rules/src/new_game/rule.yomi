@@ -15,7 +15,7 @@ use dialect
 const RESERVED: list<str> = ["step", "turn", "show", "advance", "repeat", "def", "call", "end"]
 // ふつうの yomi としてそのまま写す宣言の、始めの語
 const CORE: list<str> = ["use", "pub", "enum", "struct", "const", "fn", "impl", "trait", "type"]
-const TOP: str = "ここに書けるのは state・event・command・step・finish・show と、yomi の use・enum・struct・const・fn などです"
+const TOP: str = "ここに書けるのは state・event・command・step・finish・show と、yomi の use・enum・struct・const・fn などです␟only state, event, command, step, finish and show can be written here, and use, enum, struct, const, fn and so on of yomi"
 
 // 何の中を読んでいるか。Bad は、宣言の始めの行が誤っている(後の行も読み違えるので、そこで終わる)。
 enum Mode { Top, State, Event, Body, Show, Core, Bad }
@@ -81,7 +81,7 @@ fn lower(input: dialect::Input) -> dialect::Lowered {
         }
         depth += braces(words)
         if depth < 0 {
-            o.b.problem(l.number, l.col, "対になる { がありません")
+            o.b.problem(l.number, l.col, "対になる { がありません␟there is no matching {")
             return o.b.finish()
         }
         if before == 0 {
@@ -92,7 +92,7 @@ fn lower(input: dialect::Input) -> dialect::Lowered {
             }
         } else if depth == 0 && mode != Mode::Body && mode != Mode::Core {
             if words.len() > 1 {
-                o.b.problem(l.number, l.col, "終わりの } は、1行に1つだけ書いてください")
+                o.b.problem(l.number, l.col, "終わりの } は、1行に1つだけ書いてください␟write only one closing } per line")
             }
             if mode == Mode::Show {
                 o.b.line(l.number, "    __out")
@@ -106,7 +106,7 @@ fn lower(input: dialect::Input) -> dialect::Lowered {
                 Mode::Show => show_line(&mut o, l, words),
                 Mode::Core => {
                     if words[0].text == "emit" || words[0].text == "require" {
-                        o.b.problem(l.number, l.col, "${words[0].text} は command か step の中に書いてください")
+                        o.b.problem(l.number, l.col, "${words[0].text} は command か step の中に書いてください␟write ${words[0].text} inside command or step")
                     }
                     copy(&mut o, l)
                 }
@@ -115,10 +115,10 @@ fn lower(input: dialect::Input) -> dialect::Lowered {
         }
     }
     if depth > 0 {
-        o.b.problem(opened.0, opened.1, "ここから始まる { が閉じていません")
+        o.b.problem(opened.0, opened.1, "ここから始まる { が閉じていません␟the { that starts here is not closed")
     }
     if o.state.is_none() && o.b.problems.len() == 0 {
-        o.b.problem(1, 1, "状態を state { 名前: 型 = 始めの値 } の形で書いてください(改行して1行に1つ)")
+        o.b.problem(1, 1, "状態を state { 名前: 型 = 始めの値 } の形で書いてください(改行して1行に1つ)␟declare the state as state { name: type = initial value } (one per line, on lines of their own)")
     }
     tail(&mut o, last)
     o.b.finish()
@@ -130,7 +130,7 @@ fn top(o: &mut Out, l: dialect::Line, words: list<dialect::Lexeme>, depth: int) 
     let word = words[0].text
     if word == "state" || word == "event" || word == "show" {
         if words.len() != 2 || words[1].text != "{" {
-            o.b.problem(l.number, l.col, "「${word} {」だけを書いて改行し、中身は次の行から書いてください")
+            o.b.problem(l.number, l.col, "「${word} {」だけを書いて改行し、中身は次の行から書いてください␟write only `${word} {` on this line, and the contents from the next line")
             return Mode::Bad
         }
         let twice = match word {
@@ -139,7 +139,7 @@ fn top(o: &mut Out, l: dialect::Line, words: list<dialect::Lexeme>, depth: int) 
             _ => o.show,
         }
         if let Some(n) = twice {
-            o.b.problem(l.number, l.col, "${word} は1つだけ書けます(${n} 行目にもあります)")
+            o.b.problem(l.number, l.col, "${word} は1つだけ書けます(${n} 行目にもあります)␟only one ${word} is allowed (there is another on line ${n})")
             return Mode::Bad
         }
         if word == "state" {
@@ -181,16 +181,17 @@ fn rule(o: &mut Out, l: dialect::Line, words: list<dialect::Lexeme>, depth: int)
     }
     if !shape || words[1].kind != dialect::TokenKind::Name || words[stop].text != "{" || depth != 1 {
         let form = if command { "command 名前(引数: 型) {" } else { "step 名前 {" }
-        o.b.problem(l.number, l.col, "「${form}」の形で書き、中身は次の行から書いてください")
+        let form_en = if command { "command name(argument: type) {" } else { "step name {" }
+        o.b.problem(l.number, l.col, "「${form}」の形で書き、中身は次の行から書いてください␟write it as `${form_en}`, and the contents from the next line")
         return Mode::Bad
     }
     let name = words[1].text
     if command && RESERVED.contains(name) {
-        o.b.problem(l.number, words[1].col, "${name} は台本の組み込みの語なので、コマンドの名前にできません")
+        o.b.problem(l.number, words[1].col, "${name} は台本の組み込みの語なので、コマンドの名前にできません␟${name} is a built-in word of scripts and cannot be the name of a command")
         return Mode::Bad
     }
     if o.names.contains(name) {
-        o.b.problem(l.number, words[1].col, "${name} という command か step が、もうあります")
+        o.b.problem(l.number, words[1].col, "${name} という command か step が、もうあります␟there is already a command or step named ${name}")
         return Mode::Bad
     }
     let mut params: list<Param> = []
@@ -243,7 +244,7 @@ fn rule(o: &mut Out, l: dialect::Line, words: list<dialect::Lexeme>, depth: int)
 fn finish_line(o: &mut Out, l: dialect::Line, words: list<dialect::Lexeme>) -> Mode {
     let at = words.iter().position(|w| w.text == "if").unwrap_or(0)
     if at < 2 || at == words.len() - 1 || braces(words) != 0 {
-        o.b.problem(l.number, l.col, "「finish \"結果\" if 条件」の形で書いてください")
+        o.b.problem(l.number, l.col, "「finish \"結果\" if 条件」の形で書いてください␟write it as `finish \"result\" if condition`")
         return Mode::Bad
     }
     let (result, result_col) = span(l, words, 1, at)
@@ -272,7 +273,7 @@ fn state_line(o: &mut Out, l: dialect::Line, words: list<dialect::Lexeme>) {
     }
     let eq = words.iter().position(|w| w.text == "=").unwrap_or(0)
     if eq < 3 || eq == words.len() - 1 || words[0].kind != dialect::TokenKind::Name || words[1].text != ":" {
-        o.b.problem(l.number, l.col, "「名前: 型 = 始めの値」の形で書いてください")
+        o.b.problem(l.number, l.col, "「名前: 型 = 始めの値」の形で書いてください␟write it as `name: type = initial value`")
         return
     }
     let (field, _) = span(l, words, 0, eq)
@@ -283,7 +284,7 @@ fn state_line(o: &mut Out, l: dialect::Line, words: list<dialect::Lexeme>) {
 
 // 名前(引数: 型, ...) "文言"
 fn event_line(o: &mut Out, l: dialect::Line, words: list<dialect::Lexeme>, depth: int) {
-    let form = "「名前(引数: 型) \"文言\"」の形で書いてください(引数と文言は省けます)"
+    let form = "「名前(引数: 型) \"文言\"」の形で書いてください(引数と文言は省けます)␟write it as `name(argument: type) \"wording\"` (the arguments and the wording are optional)"
     if words[0].kind != dialect::TokenKind::Name || depth != 1 {
         o.b.problem(l.number, l.col, form)
         return
@@ -349,7 +350,7 @@ fn body_line(o: &mut Out, l: dialect::Line, words: list<dialect::Lexeme>, before
     let size = words.len()
     if word == "emit" {
         if size < 2 || before != depth || nested(words) != 0 {
-            o.b.problem(l.number, l.col, "「emit イベント(値)」を1行に書いてください")
+            o.b.problem(l.number, l.col, "「emit イベント(値)」を1行に書いてください␟write `emit Event(value)` on one line")
             return
         }
         let (event, _) = span(l, words, 1, size)
@@ -360,7 +361,7 @@ fn body_line(o: &mut Out, l: dialect::Line, words: list<dialect::Lexeme>, before
     if word == "require" {
         let at = words.iter().position(|w| w.text == "else").unwrap_or(0)
         if at < 2 || at == size - 1 || before != depth || words[at + 1].text == "{" || nested(words) != 0 {
-            o.b.problem(l.number, l.col, "「require 条件 else イベント」を1行に書いてください")
+            o.b.problem(l.number, l.col, "「require 条件 else イベント」を1行に書いてください␟write `require condition else Event` on one line")
             return
         }
         let (cond, cond_col) = span(l, words, 1, at)
@@ -371,7 +372,7 @@ fn body_line(o: &mut Out, l: dialect::Line, words: list<dialect::Lexeme>, before
         return
     }
     if let Some(w) = words.iter().find(|w| w.text == "emit" || w.text == "require") {
-        o.b.problem(l.number, w.col, "${w.text} は行の先頭に書いてください")
+        o.b.problem(l.number, w.col, "${w.text} は行の先頭に書いてください␟write ${w.text} at the start of a line")
         return
     }
     copy(&mut o, l)
@@ -402,7 +403,7 @@ fn tail(o: &mut Out, last: int) {
         o.b.line(last, "pub fn __show(s: State) -> list<str> {\n    []\n}")
     }
     o.b.line(last, "")
-    o.b.line(last, "// ---- ここから下は、ページが呼ぶための fn")
+    o.b.line(last, "// ---- ここから下は、ページが呼ぶための fn (called by the page)")
     o.b.line(last, "pub fn __init() -> State {\n    State {")
     put_all(&mut o.b, o.inits)
     o.b.line(last, "    }\n}")
@@ -423,7 +424,7 @@ fn lexer() -> dialect::Lexer {
     let mut x = dialect::Lexer::default()
     x.operators = ["==", "!=", "<=", ">=", "=>", "->", "::", "&&", "||", "..=", ".."]
     x.comment = "//"
-    x.unclosed = "文字列が閉じていません(ここでは、文字列は1行の中で閉じてください)"
+    x.unclosed = "文字列が閉じていません(ここでは、文字列は1行の中で閉じてください)␟the string is not closed (here, a string must end on the line where it starts)"
     x
 }
 
@@ -498,11 +499,11 @@ fn split(l: dialect::Line, words: list<dialect::Lexeme>, from: int, to: int) -> 
                 break
             }
             if i - start < 3 || words[start].kind != dialect::TokenKind::Name || words[start + 1].text != ":" {
-                return Err(dialect::Problem::error(l.number, words[start].col, "引数は「名前: 型」の形で書いてください"))
+                return Err(dialect::Problem::error(l.number, words[start].col, "引数は「名前: 型」の形で書いてください␟write each argument as `name: type`"))
             }
             let name = words[start].text
             if name == "s" {
-                return Err(dialect::Problem::error(l.number, words[start].col, "s は状態の名前なので、引数の名前にできません"))
+                return Err(dialect::Problem::error(l.number, words[start].col, "s は状態の名前なので、引数の名前にできません␟s is the name of the state and cannot be the name of an argument"))
             }
             let (whole, col) = span(l, words, start, i)
             let (ty, _) = span(l, words, start + 2, i)

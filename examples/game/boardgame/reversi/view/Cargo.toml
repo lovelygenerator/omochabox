@@ -1,0 +1,20 @@
+[package]
+name = "game-boardgame-reversi-view"
+description = "見本 reversi の画面(Macroquad)。人と遊び手のどちらでも指せる。台本も再生できる(ルールのクレートは変えない)"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+publish = false
+
+[[bin]]
+name = "reversi-view"
+path = "src/main.rs"
+
+# 描画・入力だけ。ルールは書かない。
+[dependencies]
+game-boardgame-reversi = { path = ".." }
+omochabox.workspace = true
+omochabox-bot.workspace = true
+omochabox-runtime.workspace = true
+macroquad = { version = "0.4", default-features = false }

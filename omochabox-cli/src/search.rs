@@ -1,11 +1,11 @@
-//! カタログの検索。
+//! Searching the catalog.
 
 use crate::catalog::{Mechanic, CATALOG};
 
-/// 語(空白で区切った複数の語はどれも含むもの)に当てはまる項目を、当てはまりのよい順に返す。
+/// Returns the entries that match the query, best match first (several words separated by spaces must all match).
 ///
-/// 当てはまりは、識別子・名前・別名に一致(10)> 目的のタグ(5)> 用語の名前・別名(4)>
-/// 一言の説明・ルールの説明・使う機能に含む(1)の合計。同じならカタログの順。
+/// The score of a match is the sum of: the identifier, name or an alias (10), a purpose tag (5), the name or an alias of a
+/// term (4), and being contained in the description, the rules or the features used (1). Ties are in catalog order.
 pub fn search(query: &str) -> Vec<&'static Mechanic> {
     let words: Vec<String> = query.split_whitespace().map(str::to_lowercase).collect();
     if words.is_empty() {

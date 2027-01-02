@@ -1,6 +1,8 @@
-//! 台本のスナップショットテスト([`assert_snapshots`])。
+//! Snapshot tests of scripts ([`assert_snapshots`]).
 
-/// ディレクトリの台本(`*.scn`)を名前順に返す。ディレクトリがなければ空。
+use omochabox::{__tr as tr, Lang};
+
+/// The scripts (`*.scn`) in a directory, in order of name. Empty if the directory does not exist.
 pub fn scenario_paths(dir: impl AsRef<std::path::Path>) -> Vec<std::path::PathBuf> {
     let Ok(entries) = std::fs::read_dir(dir.as_ref()) else {
         return Vec::new();
@@ -13,17 +15,17 @@ pub fn scenario_paths(dir: impl AsRef<std::path::Path>) -> Vec<std::path::PathBu
     paths
 }
 
-/// 台本のスナップショットテスト: ディレクトリの台本(`*.scn`)ごとに `render(パス, 台本)` のログを作り、
-/// 同じ名前の `*.expected.txt` と比べる。環境変数 `BLESS` があれば、比べずに期待ログを書き出す
-/// (出力を目で確かめてから使う)。ディレクトリがなければ失敗し、あって台本がまだ1つもなければ何もせずに通す
-/// (台本を書く前の実装の段階でテストを置いておける)。
+/// A snapshot test of scripts: for each script (`*.scn`) in the directory it makes the log `render(path, script)` and
+/// compares it with the `*.expected.txt` of the same name. If the environment variable `BLESS` is set, it writes the
+/// expected logs instead of comparing (read the output before you use it). It fails if the directory does not exist, and
+/// passes without doing anything if there are no scripts in it yet, so the test can be in place before you write any.
 ///
-/// 台本ごとの見る人・形式・省き方は、台本の先頭の `#!as` / `#!format` / `#!quiet` に書き、
-/// `Entry::run` で流す。パスで見る人を決める必要はない。
+/// Who sees the log, its format and what to leave out are written at the top of each script with `#!as` / `#!format` /
+/// `#!quiet`, and `Entry::run` follows them. There is no need to decide the viewer from the path.
 ///
 /// ```ignore
 /// #[test]
-/// fn すべてのシナリオのログが期待どおり() {
+/// fn the_log_of_every_scenario_is_as_expected() {
 ///     let dir = concat!(env!("CARGO_MANIFEST_DIR"), "/scenarios");
 ///     assert_snapshots(dir, |path, source| {
 ///         ENTRIES[0].run(source)
@@ -32,11 +34,16 @@ pub fn scenario_paths(dir: impl AsRef<std::path::Path>) -> Vec<std::path::PathBu
 /// }
 /// ```
 ///
-/// 期待ログの改行が CRLF でも(Windows の `core.autocrlf` で clone したときなど)、LF として比べる。
+/// The frame of the log is always in English here, whatever `OMOCHABOX_LANG` says ([`omochabox::Lang`]), so that the same
+/// expected logs work on every machine.
+///
+/// Line endings in the expected log may be CRLF (for example, after cloning on Windows with `core.autocrlf`); they are
+/// compared as LF.
 ///
 /// # Panics
 ///
-/// ディレクトリがない・ファイルを読み書きできない・期待ログがない(`BLESS` なし)・ログが期待と違うとき。
+/// If the directory does not exist, a file cannot be read or written, an expected log is missing (without `BLESS`), or a log
+/// differs from the expected one.
 pub fn assert_snapshots(
     dir: impl AsRef<std::path::Path>,
     mut render: impl FnMut(&std::path::Path, &str) -> String,
@@ -45,40 +52,73 @@ pub fn assert_snapshots(
     // ディレクトリがない(パスの誤り)なら失敗。あって台本がまだないなら、何も比べずに通す
     assert!(
         dir.as_ref().is_dir(),
-        "{} がありません(台本のディレクトリのパスを確かめてください)",
-        dir.as_ref().display()
+        "{}",
+        tr!(
+            "{} does not exist (check the path of the script directory)",
+            "{} がありません(台本のディレクトリのパスを確かめてください)",
+            dir.as_ref().display()
+        )
     );
     let paths = scenario_paths(dir.as_ref());
     if paths.is_empty() {
         eprintln!(
-            "{} に台本(*.scn)がまだありません。比べるものがないので通します",
-            dir.as_ref().display()
+            "{}",
+            tr!(
+                "{} has no scripts (*.scn) yet; passing because there is nothing to compare",
+                "{} に台本(*.scn)がまだありません。比べるものがないので通します",
+                dir.as_ref().display()
+            )
         );
     }
     for path in paths {
-        let source = std::fs::read_to_string(&path)
-            .unwrap_or_else(|e| panic!("{} を読めません: {e}", path.display()));
-        let actual = render(&path, &source);
+        let source = std::fs::read_to_string(&path).unwrap_or_else(|e| {
+            panic!(
+                "{}",
+                tr!(
+                    "cannot read {}: {e}",
+                    "{} を読めません: {e}",
+                    path.display()
+                )
+            )
+        });
+        // 期待ログが環境変数で変わらないように、枠は英語に決める
+        let actual = Lang::En.scope(|| render(&path, &source));
         let expected_path = path.with_extension("expected.txt");
         if bless {
-            std::fs::write(&expected_path, &actual)
-                .unwrap_or_else(|e| panic!("{} を書けません: {e}", expected_path.display()));
+            std::fs::write(&expected_path, &actual).unwrap_or_else(|e| {
+                panic!(
+                    "{}",
+                    tr!(
+                        "cannot write {}: {e}",
+                        "{} を書けません: {e}",
+                        expected_path.display()
+                    )
+                )
+            });
             continue;
         }
         // Windows の `core.autocrlf` で CRLF になった期待ログも同じに扱う
         let expected = std::fs::read_to_string(&expected_path)
             .unwrap_or_else(|_| {
                 panic!(
-                    "{} がありません。BLESS=1 で生成してレビューしてください",
-                    expected_path.display()
+                    "{}",
+                    tr!(
+                        "{} does not exist; generate it with BLESS=1 and review it",
+                        "{} がありません。BLESS=1 で生成してレビューしてください",
+                        expected_path.display()
+                    )
                 )
             })
             .replace("\r\n", "\n");
         assert_eq!(
             actual,
             expected,
-            "{} のログが変わりました。意図した変更なら BLESS=1 で更新してください",
-            path.display()
+            "{}",
+            tr!(
+                "the log of {} has changed; if this is intended, update it with BLESS=1",
+                "{} のログが変わりました。意図した変更なら BLESS=1 で更新してください",
+                path.display()
+            )
         );
     }
 }

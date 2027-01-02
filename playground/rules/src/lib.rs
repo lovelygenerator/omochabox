@@ -15,12 +15,14 @@ mod script;
 
 pub use bomb_game::BombGame;
 pub use frog_game::FrogGame;
+pub use io::set_english;
 pub use new_game::{run_new, NewReport};
 pub use script::{compile, Game, ScriptRuntime};
 
 use std::cell::RefCell;
 use std::rc::Rc;
 
+use io::tr;
 use omochabox::RuleSet;
 use omochabox_runtime::{report, scenario, Narrate};
 
@@ -41,7 +43,10 @@ pub fn run_script(name: &str, format: &str, rules: &str, source: &str) -> Result
     match name {
         "bomb" => report::<BombGame, bomb_text::BombText>(format, rules, source),
         "frog" => report::<FrogGame, tutorial_frog::narration::FrogText>(format, rules, source),
-        other => Err(format!("「{other}」のルールは書き換えられません")),
+        other => Err(tr!(
+            "「{other}」のルールは書き換えられません",
+            "the rules of `{other}` cannot be edited"
+        )),
     }
 }
 
@@ -59,7 +64,10 @@ where
         .role
         .is_some()
     {
-        return Err("このルール集合に役割はありません".to_string());
+        return Err(tr!(
+            "このルール集合に役割はありません",
+            "this rule set has no roles"
+        ));
     }
     let script = Rc::new(compile::<G>(rules)?);
     let failure = Rc::new(RefCell::new(None));
@@ -83,7 +91,11 @@ where
 pub extern "C" fn run_rules() -> u32 {
     io::answer(|input| {
         let mut parts = input.splitn(4, '\0');
-        let mut next = || parts.next().ok_or("入力の項目が足りません");
+        let mut next = || {
+            parts
+                .next()
+                .ok_or_else(|| tr!("入力の項目が足りません", "the input has too few items"))
+        };
         let r = run_script(next()?, next()?, next()?, next()?)?;
         Ok(format!("{}\0{}", r.note, r.log))
     })
@@ -95,7 +107,11 @@ pub extern "C" fn run_rules() -> u32 {
 pub extern "C" fn run_new_rules() -> u32 {
     io::answer(|input| {
         let mut parts = input.splitn(3, '\0');
-        let mut next = || parts.next().ok_or("入力の項目が足りません");
+        let mut next = || {
+            parts
+                .next()
+                .ok_or_else(|| tr!("入力の項目が足りません", "the input has too few items"))
+        };
         let r = run_new(next()?, next()?, next()?);
         let (ok, text) = match r.log {
             Ok(log) => (1, log),

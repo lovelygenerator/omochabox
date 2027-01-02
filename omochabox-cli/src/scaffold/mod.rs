@@ -1,8 +1,10 @@
-//! 足場の生成: カタログの足場(`Kind::Pattern`)を、名前と引数を当てたルール・テスト・台本のファイルにする。
+//! Generating scaffolds: turns a scaffold of the catalog (`Kind::Pattern`) into files of rules, tests and a script, with a
+//! name and parameters applied.
 //!
-//! 生成は一度だけ。生成したファイルは利用者のコードになり、作り直さない(既にあるファイルは上書きしない)。
-//! テンプレートは `{{名前}}` を置き換えるだけの手書きの置換(依存なし)。
+//! Generation happens once. The files become your code and are never regenerated (an existing file is not overwritten).
+//! Templates only replace `{{name}}`, with a handwritten substitution (no dependencies).
 
+use crate::lang::tr;
 use std::fmt;
 
 use crate::catalog::{find, Kind, Mechanic};
@@ -12,31 +14,31 @@ mod state_machine;
 
 pub use names::{camel, is_name};
 
-/// 生成する1ファイル。
+/// One file to generate.
 #[derive(Clone, PartialEq, Eq, Debug)]
 pub struct File {
-    /// ルールのクレートからの相対パス(`src/door.rs` など)
+    /// The path relative to the crate of the rules (such as `src/door.rs`)
     pub path: String,
-    /// 中身
+    /// The contents
     pub body: String,
 }
 
-/// 生成できなかった理由。
+/// Why generation failed.
 #[derive(Clone, PartialEq, Eq, Debug)]
 pub enum Error {
-    /// カタログにない識別子
+    /// An identifier that is not in the catalog
     Unknown(String),
-    /// 足場ではない(部品・機能)
+    /// Not a scaffold (a part or a feature)
     NotPattern(String),
-    /// 名前が snake_case の識別子でない・使えない語
+    /// The name is not a snake_case identifier, or is a word that cannot be used
     BadName(String),
-    /// 知らない引数
+    /// An unknown parameter
     UnknownParam(String),
-    /// 引数の値が読めない
+    /// The value of a parameter cannot be read
     BadParam {
-        /// 引数の名前
+        /// The name of the parameter
         name: String,
-        /// 理由
+        /// The reason
         reason: String,
     },
 }
@@ -44,11 +46,11 @@ pub enum Error {
 impl fmt::Display for Error {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
-            Error::Unknown(id) => write!(f, "カタログに「{id}」はありません(pattern list で一覧)"),
-            Error::NotPattern(id) => write!(f, "「{id}」は足場ではないので生成できません(pattern show で使い方)"),
-            Error::BadName(n) => write!(f, "名前「{n}」は使えません(snake_case の識別子で、Rust の予約語と台本の組み込みの語を除く)"),
-            Error::UnknownParam(n) => write!(f, "引数「{n}」はありません(pattern show で引数の一覧)"),
-            Error::BadParam { name, reason } => write!(f, "引数 {name}: {reason}"),
+            Error::Unknown(id) => write!(f, "{}", tr!("there is no `{id}` in the catalog (see: pattern list)", "カタログに「{id}」はありません(pattern list で一覧)")),
+            Error::NotPattern(id) => write!(f, "{}", tr!("`{id}` is not a scaffold and cannot be generated (see: pattern show)", "「{id}」は足場ではないので生成できません(pattern show で使い方)")),
+            Error::BadName(n) => write!(f, "{}", tr!("the name `{n}` cannot be used (it must be a snake_case identifier, not a keyword of Rust or a built-in word of scripts)", "名前「{n}」は使えません(snake_case の識別子で、Rust の予約語と台本の組み込みの語を除く)")),
+            Error::UnknownParam(n) => write!(f, "{}", tr!("there is no parameter `{n}` (see: pattern show)", "引数「{n}」はありません(pattern show で引数の一覧)")),
+            Error::BadParam { name, reason } => write!(f, "{}", tr!("parameter {name}: {reason}", "引数 {name}: {reason}")),
         }
     }
 }
@@ -82,7 +84,7 @@ const TEMPLATES: &[(&str, [&str; 3])] = &[
     ),
 ];
 
-/// `{{key}}` を置き換える。置き換えなかった `{{…}}` が残っていたら panic する(テンプレートの誤り)。
+/// Replaces each `{{key}}`. Panics if a `{{…}}` is left over (a mistake in the template).
 pub(crate) fn render(template: &str, values: &[(&str, String)]) -> String {
     let mut out = template.to_string();
     for (k, v) in values {
@@ -90,17 +92,21 @@ pub(crate) fn render(template: &str, values: &[(&str, String)]) -> String {
     }
     assert!(
         !out.contains("{{"),
-        "テンプレートに置き換えていない語が残っている:\n{out}"
+        "{}",
+        tr!(
+            "the template has words that were not replaced:\n{out}",
+            "テンプレートに置き換えていない語が残っている:\n{out}"
+        )
     );
     out
 }
 
-/// 足場を生成する。`name` はモジュールの名前(snake_case)、`krate` はルールのクレートの名前
-/// (`-` は `_` にする)、`params` は `(名前, 値)`(ないものは既定の値)。
+/// Generates a scaffold. `name` is the name of the module (snake_case), `krate` the name of the rules crate (`-` becomes
+/// `_`), and `params` a list of `(name, value)` (missing ones take the default).
 ///
 /// # Errors
 ///
-/// カタログにない・足場でない・名前が使えない・引数が読めないとき。
+/// If it is not in the catalog, is not a scaffold, the name cannot be used, or a parameter cannot be read.
 pub fn generate(
     id: &str,
     name: &str,
@@ -153,7 +159,10 @@ pub fn generate(
             if start > max {
                 return Err(Error::BadParam {
                     name: "start".into(),
-                    reason: format!("{start} は上限 {max} を超えています"),
+                    reason: tr!(
+                        "{start} is above the limit {max}",
+                        "{start} は上限 {max} を超えています"
+                    ),
                 });
             }
             values.push(("max", max.to_string()));
@@ -161,7 +170,7 @@ pub fn generate(
             values.push(("over", (max + 2).to_string()));
             values.push(("too_much", (max + 1).to_string()));
         }
-        _ => unreachable!("足場のテンプレートがない: {id}"),
+        _ => unreachable!("no template for the scaffold: {id}"),
     }
     let paths = [
         format!("src/{name}.rs"),
@@ -178,13 +187,13 @@ pub fn generate(
         .collect())
 }
 
-/// 足場のテンプレート(ルール・テスト・台本の順)。
+/// The templates of a scaffold (rules, tests and script, in this order).
 fn templates(id: &str) -> [&'static str; 3] {
     TEMPLATES
         .iter()
         .find(|(t, _)| *t == id)
         .map(|(_, files)| *files)
-        .expect("足場にはテンプレートがある")
+        .expect("every scaffold has templates")
 }
 
 fn number(s: &str, name: &str, min: u32) -> Result<u32, Error> {
@@ -192,15 +201,18 @@ fn number(s: &str, name: &str, min: u32) -> Result<u32, Error> {
         Ok(n) if n >= min => Ok(n),
         _ => Err(Error::BadParam {
             name: name.into(),
-            reason: format!("{min} 以上の整数を書いてください(「{s}」)"),
+            reason: tr!(
+                "write an integer of at least {min} (got `{s}`)",
+                "{min} 以上の整数を書いてください(「{s}」)"
+            ),
         }),
     }
 }
 
-/// 足場の説明(生成した後にすること)。
+/// What to do after generating a scaffold.
 pub fn next_steps(m: &Mechanic, name: &str) -> String {
-    format!(
-        "生成した後に:\n  1. src/lib.rs がなければ作って `pub mod {name};` を書く(あれば足してある)\n  2. Cargo.toml の [dependencies] に omochabox、[dev-dependencies] に omochabox-runtime を足す(なければ)\n  3. cargo test --test {name}\n  ルールの説明: cargo omochabox pattern show {}\n",
+    tr!(
+        "next:\n  1. if there is no src/lib.rs, create it with `pub mod {name};` (otherwise it was already added)\n  2. add omochabox to [dependencies] and omochabox-runtime to [dev-dependencies] in Cargo.toml, if missing\n  3. cargo test --test {name}\n  the rules in words: cargo omochabox pattern show {}\n", "生成した後に:\n  1. src/lib.rs がなければ作って `pub mod {name};` を書く(あれば足してある)\n  2. Cargo.toml の [dependencies] に omochabox、[dev-dependencies] に omochabox-runtime を足す(なければ)\n  3. cargo test --test {name}\n  ルールの説明: cargo omochabox pattern show {}\n",
         m.id
     )
 }

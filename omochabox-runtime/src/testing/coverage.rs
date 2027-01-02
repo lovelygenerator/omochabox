@@ -1,5 +1,6 @@
-//! 全コマンド・イベントの種類・ラベル・決着の結果が出たかの集計([`Coverage`])。
+//! Counts whether every command, kind of event, label and result appeared ([`Coverage`]).
 
+use omochabox::__tr as tr;
 use std::cell::RefCell;
 use std::collections::BTreeMap;
 use std::fmt::{Debug, Write as _};
@@ -14,14 +15,15 @@ use crate::runtime::{Runtime, ValueRuntime};
 use crate::scenario::ScenarioError;
 use crate::DebugText;
 
-/// 全コマンド・イベントの種類(と、利用者が数えたいラベル)が出たかの集計。
+/// Counts whether every command and kind of event (and any label you want to count) appeared.
 ///
-/// 複数の `Fuzz`(ランダムな操作と遊び手など)の実行結果や台本を足し合わせてから確かめる。
-/// 仕込みのコマンド(`staging`)は確かめる対象に入れない。
-/// イベントの種類はラベルの関数がなくても数える(`Debug` 表記の先頭の名前。[`event_kind`])。
+/// Add up the results of several `Fuzz` runs (random commands, bots and so on) and scripts, then check.
+/// Staging commands (`staging`) are not checked.
+/// Kinds of events are counted even without a label function, by the leading name of the `Debug` output
+/// ([`event_kind`]).
 ///
 /// ```ignore
-/// let mut cover = Coverage::<Rules>::new().labeler(|e| ignored_reason(e)); // Ignored の理由などを数える
+/// let mut cover = Coverage::<Rules>::new().labeler(|e| ignored_reason(e)); // count the reasons of Ignored and so on
 /// cover.add_runs(&random_runs).add_runs(&builder_runs);
 /// cover.assert_all_commands();
 /// cover.assert_events(&["Built", "Traded", "Finished"]);
@@ -33,20 +35,20 @@ pub struct Coverage<R: RuleSet> {
     labels: BTreeMap<String, u64>,
     results: BTreeMap<String, u64>,
     labeler: Option<Labeler<R>>,
-    /// イベントと起きた直後の状態からラベルを作る関数(`labeler_in`。台本の実行で使う)
+    /// A function that makes a label from an event and the state right after it (`labeler_in`, used when running scripts)
     labeler_in: Option<LabelerIn<R>>,
-    /// 開始局面(`starts` で登録したときだけ)
+    /// The starting positions (only when registered with `starts`)
     start: Option<(StartFn<R::State>, &'static [&'static str])>,
     _rules: PhantomData<fn() -> R>,
 }
 
-/// イベントからラベルを作る関数(`Coverage::labeler`)。
+/// A function that makes a label from an event (`Coverage::labeler`).
 type Labeler<R> = Box<LabelFn<R>>;
-/// ラベルを作る関数の型(借りて使うとき)。
+/// The type of a function that makes labels (when borrowed).
 type LabelFn<R> = dyn Fn(&<R as RuleSet>::Event) -> Option<String>;
-/// イベントと起きた直後の状態からラベルを作る関数(`Coverage::labeler_in`)。
+/// A function that makes a label from an event and the state right after it (`Coverage::labeler_in`).
 type LabelerIn<R> = Box<LabelInFn<R>>;
-/// 状態も見るラベルの関数の型(借りて使うとき)。
+/// The type of a label function that also looks at the state (when borrowed).
 type LabelInFn<R> = dyn Fn(&<R as RuleSet>::Event, &<R as RuleSet>::State) -> Option<String>;
 
 impl<R: RuleSet> Default for Coverage<R> {
@@ -56,7 +58,7 @@ impl<R: RuleSet> Default for Coverage<R> {
 }
 
 impl<R: RuleSet> Coverage<R> {
-    /// 空の集計。
+    /// An empty count.
     pub fn new() -> Self {
         Self {
             commands: BTreeMap::new(),
@@ -70,13 +72,12 @@ impl<R: RuleSet> Coverage<R> {
         }
     }
 
-    /// イベントからラベルを作る関数を登録する。登録すると、`add_runs` /
-    /// `add_events` / `run_scenario` のどの入口から入ったイベントも、この関数で数える。
-    /// `None` を返したイベントは数えない。
+    /// Registers a function that makes a label from an event. It then counts events from every source: `add_runs`,
+    /// `add_events` and `run_scenario`. Events for which it returns `None` are not counted.
     ///
     /// ```ignore
     /// let mut cover = Coverage::<Rules>::new().labeler(|e| match e {
-    ///     Event::Ignored { reason, .. } => Some(format!("{reason:?}")),   // derive(Arg) の Debug は台本の名前
+    ///     Event::Ignored { reason, .. } => Some(format!("{reason:?}")),   // Debug of derive(Arg) is the script name
     ///     _ => None,
     /// });
     /// ```
@@ -85,12 +86,13 @@ impl<R: RuleSet> Coverage<R> {
         self
     }
 
-    /// イベントと、それが起きた直後の状態からラベルを作る関数を登録する。
-    /// `Ignored` の理由を局面ごとに数えるなど、イベントだけでは決まらないラベルに使う
-    /// ([`Narrate::event_in`](crate::Narrate::event_in) と同じ考え方)。
+    /// Registers a function that makes a label from an event and the state right after it. Use it for labels that the event
+    /// alone does not decide, such as counting the reasons of `Ignored` per phase (the same idea as
+    /// [`Narrate::event_in`](crate::Narrate::event_in)).
     ///
-    /// 使うのは `run_scenario`(台本)だけ。`Fuzz` の実行では同じ関数を [`Fuzz::labeler_in`](super::Fuzz::labeler_in) に
-    /// 渡すと、その実行の [`FuzzRun::labels`] に残り、`add_runs` で数える。`add_events` は状態を持たないので使わない。
+    /// Only `run_scenario` (scripts) uses it. For `Fuzz` runs, pass the same function to
+    /// [`Fuzz::labeler_in`](super::Fuzz::labeler_in); the labels stay in [`FuzzRun::labels`] and `add_runs` counts them.
+    /// `add_events` does not use it, because it has no state.
     ///
     /// ```ignore
     /// fn phase_label(e: &Event, g: &Glint) -> Option<String> {
@@ -111,7 +113,8 @@ impl<R: RuleSet> Coverage<R> {
         self
     }
 
-    /// 名前つきの開始局面(`Starts`)を登録する。`run_scenario` で、台本の先頭の `#!from 名前` の局面から始める。
+    /// Registers named starting positions (`Starts`), so that `run_scenario` starts from `#!from name` at the top of a
+    /// script.
     pub fn starts<N>(mut self) -> Self
     where
         N: Starts<Rules = R>,
@@ -120,7 +123,8 @@ impl<R: RuleSet> Coverage<R> {
         self
     }
 
-    /// イベントの種類と、登録したラベルの関数でラベルを数える(手書きのテストで起こしたイベントなど)。
+    /// Counts the kinds of events, and their labels if a label function is registered (for events from hand-written tests
+    /// and so on).
     pub fn add_events<'e, I>(&mut self, events: I) -> &mut Self
     where
         I: IntoIterator<Item = &'e R::Event>,
@@ -137,21 +141,20 @@ impl<R: RuleSet> Coverage<R> {
         self
     }
 
-    /// 決着の結果のラベル(`Status::Finished::result`)を1回数える。
+    /// Counts a result label (`Status::Finished::result`) once.
     pub fn add_result(&mut self, result: impl Into<String>) -> &mut Self {
         *self.results.entry(result.into()).or_default() += 1;
         self
     }
 
-    /// 台本を初期状態(`Default`。`#!from` があれば `starts` で登録した開始局面)から実行して、
-    /// コマンドと(ラベルの関数で)イベントを数える。
-    /// ルール集合が `#[rule(status)]` を宣言していれば、台本の `advance` が使え、最後に決着していれば
-    /// 結果のラベルも数える。
+    /// Runs a script from the initial state (`Default`, or with `#!from` the position registered with `starts`) and counts
+    /// its commands and events (with the label functions). If the rule set declares `#[rule(status)]`, the script can use
+    /// `advance`, and if the game is over at the end, its result label is counted too.
     ///
     /// # Errors
     ///
-    /// 台本を読めない(書式の誤り・知らないコマンド・引数の誤り・登録にない開始局面など)か、
-    /// 上限つきの進め(`step until … max N`)が上限を超えたとき。エラーは行番号つき。
+    /// If the script cannot be read (a format error, an unknown command, a bad argument, an unregistered starting
+    /// position and so on), or a bounded advance (`step until … max N`) exceeds its limit. Errors have a line number.
     pub fn run_scenario(&mut self, source: &str) -> Result<&mut Self, ScenarioError>
     where
         R::State: Default + Debug,
@@ -190,14 +193,14 @@ impl<R: RuleSet> Coverage<R> {
         Ok(self)
     }
 
-    /// コマンドを1回使ったと数える。
+    /// Counts one use of a command.
     fn add_command(&mut self, command: &R::Command) -> &mut Self {
         *self.commands.entry(R::command_name(command)).or_default() += 1;
         self
     }
 
-    /// 1回の実行で与えたコマンドとイベント(種類と、ラベルの関数を登録していればラベル)を数える。
-    /// 実行が `Fuzz::labeler_in` で残したラベル([`FuzzRun::labels`])も数える。決着していれば結果のラベルも数える。
+    /// Counts the commands and events (kinds, and labels if a label function is registered) of one run.
+    /// It also counts the labels left by `Fuzz::labeler_in` ([`FuzzRun::labels`]), and the result label if the game ended.
     fn add_run(&mut self, run: &FuzzRun<R>) -> &mut Self
     where
         R::Event: Debug,
@@ -215,8 +218,8 @@ impl<R: RuleSet> Coverage<R> {
         self
     }
 
-    /// `Fuzz` の実行結果をまとめて数える: 与えたコマンド、イベントの種類、ラベルの関数を登録していればラベル、
-    /// 決着していれば結果のラベル。
+    /// Counts `Fuzz` runs together: their commands, kinds of events, labels if a label function is registered, and result
+    /// labels if the games ended.
     pub fn add_runs(&mut self, runs: &[FuzzRun<R>]) -> &mut Self
     where
         R::Event: Debug,
@@ -227,24 +230,24 @@ impl<R: RuleSet> Coverage<R> {
         self
     }
 
-    /// コマンドを使った回数。
+    /// How many times a command was used.
     pub fn command_count(&self, name: &str) -> u64 {
         self.commands.get(name).copied().unwrap_or(0)
     }
 
-    /// イベントの種類([`event_kind`]。`Debug` 表記の先頭の名前)が出た回数。
+    /// How many times a kind of event ([`event_kind`], the leading name of the `Debug` output) appeared.
     pub fn event_count(&self, kind: &str) -> u64 {
         self.events.get(kind).copied().unwrap_or(0)
     }
 
-    /// 与えたイベントの種類がどれも1回以上出たこと。足りなければ panic する。
+    /// Checks that each of the given kinds of events appeared at least once. Panics if any is missing.
     ///
-    /// 種類は [`event_kind`] の名前(`Event::Moved { .. }` なら `"Moved"`)。
-    /// 包んだイベントの中身(`Event::Battle(battle::Event::Hit { .. })` の `Hit`)はラベルの関数で数える。
+    /// A kind is the name from [`event_kind`] (`"Moved"` for `Event::Moved { .. }`).
+    /// Count what is inside a wrapped event (`Hit` in `Event::Battle(battle::Event::Hit { .. })`) with a label function.
     ///
     /// # Panics
     ///
-    /// 一度も出なかった種類があるとき。
+    /// If a kind never appeared.
     pub fn assert_events(&self, expected: &[&str]) {
         let missing: Vec<&str> = expected
             .iter()
@@ -253,17 +256,21 @@ impl<R: RuleSet> Coverage<R> {
             .collect();
         assert!(
             missing.is_empty(),
-            "一度も出なかったイベントの種類があります: {missing:?}\n出た種類: {:?}",
-            self.events
+            "{}",
+            tr!(
+                "kinds of events that never appeared: {missing:?}\nkinds that appeared: {:?}",
+                "一度も出なかったイベントの種類があります: {missing:?}\n出た種類: {:?}",
+                self.events
+            )
         );
     }
 
-    /// ラベルを数えた回数。
+    /// How many times a label was counted.
     pub fn label_count(&self, label: &str) -> u64 {
         self.labels.get(label).copied().unwrap_or(0)
     }
 
-    /// 一度も使われなかったコマンド(仕込みを除く。宣言順)。
+    /// The commands that were never used (without the staging ones, in declaration order).
     pub(super) fn missing_commands(&self) -> Vec<&'static str> {
         R::COMMANDS
             .iter()
@@ -272,27 +279,32 @@ impl<R: RuleSet> Coverage<R> {
             .collect()
     }
 
-    /// 仕込みを除く全コマンドが1回以上使われたこと。足りなければ panic する。
+    /// Checks that every command except the staging ones was used at least once. Panics if any is missing.
     ///
     /// # Panics
     ///
-    /// 一度も使われなかったコマンド(仕込みを除く)があるとき。
+    /// If a command (except the staging ones) was never used.
     pub fn assert_all_commands(&self) {
         let missing = self.missing_commands();
         assert!(
             missing.is_empty(),
-            "一度も使われなかったコマンドがあります: {missing:?}\n使ったコマンド: {:?}",
-            self.commands
+            "{}",
+            tr!(
+                "commands that were never used: {missing:?}\ncommands used: {:?}",
+                "一度も使われなかったコマンドがあります: {missing:?}\n使ったコマンド: {:?}",
+                self.commands
+            )
         );
     }
 
-    /// 決着の結果のラベルを数えた回数。
+    /// How many times a result label was counted.
     pub fn result_count(&self, result: &str) -> u64 {
         self.results.get(result).copied().unwrap_or(0)
     }
 
-    /// 値の並び(列挙の `ALL` など)のどれもが、ラベル `label(値)` として1回以上数えられたこと。
-    /// 期待の一覧を手で書かないので、`Ignored` の理由を足したときに確かめ漏れない。足りなければ panic する。
+    /// Checks that every value of a list (such as `ALL` of an enum) was counted at least once as the label `label(value)`.
+    /// You do not write the expected list by hand, so a newly added reason of `Ignored` is not missed. Panics if any is
+    /// missing.
     ///
     /// ```ignore
     /// cover.assert_labels_each(Ignore::ALL, |r| format!("{r:?}"));
@@ -300,7 +312,7 @@ impl<R: RuleSet> Coverage<R> {
     ///
     /// # Panics
     ///
-    /// 一度も数えられなかったラベルがあるとき。
+    /// If a label was never counted.
     pub fn assert_labels_each<T>(
         &self,
         values: impl IntoIterator<Item = T>,
@@ -311,11 +323,11 @@ impl<R: RuleSet> Coverage<R> {
         self.assert_labels(&expected);
     }
 
-    /// 与えた決着の結果のラベルがどれも1回以上数えられたこと。足りなければ panic する。
+    /// Checks that each of the given result labels was counted at least once. Panics if any is missing.
     ///
     /// # Panics
     ///
-    /// 一度も出なかった結果があるとき。
+    /// If a result never appeared.
     pub fn assert_results(&self, expected: &[&str]) {
         let missing: Vec<&str> = expected
             .iter()
@@ -324,16 +336,20 @@ impl<R: RuleSet> Coverage<R> {
             .collect();
         assert!(
             missing.is_empty(),
-            "一度も出なかった決着の結果があります: {missing:?}\n出た結果: {:?}",
-            self.results
+            "{}",
+            tr!(
+                "results that never appeared: {missing:?}\nresults that appeared: {:?}",
+                "一度も出なかった決着の結果があります: {missing:?}\n出た結果: {:?}",
+                self.results
+            )
         );
     }
 
-    /// 与えたラベルがどれも1回以上数えられたこと。足りなければ panic する。
+    /// Checks that each of the given labels was counted at least once. Panics if any is missing.
     ///
     /// # Panics
     ///
-    /// 一度も数えられなかったラベルがあるとき。
+    /// If a label was never counted.
     pub fn assert_labels(&self, expected: &[&str]) {
         let missing: Vec<&str> = expected
             .iter()
@@ -342,13 +358,17 @@ impl<R: RuleSet> Coverage<R> {
             .collect();
         assert!(
             missing.is_empty(),
-            "一度も出なかったラベルがあります: {missing:?}\n出たラベル: {:?}",
-            self.labels
+            "{}",
+            tr!(
+                "labels that never appeared: {missing:?}\nlabels that appeared: {:?}",
+                "一度も出なかったラベルがあります: {missing:?}\n出たラベル: {:?}",
+                self.labels
+            )
         );
     }
 }
 
-/// `Coverage::run_scenario` が数えたもの。
+/// What `Coverage::run_scenario` counted.
 #[derive(Default)]
 struct TapCounts {
     commands: Vec<&'static str>,
@@ -357,7 +377,7 @@ struct TapCounts {
     result: Option<String>,
 }
 
-/// `Coverage::run_scenario` が台本の実行に使う、数えるだけのランタイム(中身は `ValueRuntime`)。
+/// A runtime that only counts, used by `Coverage::run_scenario` to run scripts (a `ValueRuntime` inside).
 struct Tap<'a, R: RuleSet> {
     inner: ValueRuntime<R>,
     labeler: Option<&'a LabelFn<R>>,
@@ -417,8 +437,8 @@ where
     }
 }
 
-/// イベントの種類の名前: `Debug` 表記の先頭の名前(`Moved { to: .. }` なら `Moved`、`Battle(..)` なら `Battle`)。
-/// [`Coverage`] がイベントの種類を数えるときに使う。
+/// The name of a kind of event: the leading name of its `Debug` output (`Moved` for `Moved { to: .. }`, `Battle` for
+/// `Battle(..)`). [`Coverage`] uses it to count kinds of events.
 pub fn event_kind<E: Debug>(event: &E) -> String {
     let mut name = LeadingName(String::new());
     // 名前が終わったところで書き込みを打ち切る(大きなイベントの残りは整形しない)
@@ -426,7 +446,7 @@ pub fn event_kind<E: Debug>(event: &E) -> String {
     name.0
 }
 
-/// 先頭の名前(英数字などと `_`)だけを受け取る書き込み先。ほかの文字が来たら `Err` で打ち切る。
+/// A writer that only accepts the leading name (alphanumerics and `_`) and stops with `Err` at any other character.
 struct LeadingName(String);
 
 impl std::fmt::Write for LeadingName {

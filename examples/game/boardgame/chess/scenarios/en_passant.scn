@@ -1,0 +1,13 @@
+# アンパッサン(SPEC K-02)
+move e2e4
+move a7a6
+move e4e5
+move d7d5
+move e5d6       # d5 のポーンを取る
+show
+# 直後に取らなければ、もう取れない
+setup "4k3/3p4/8/4P3/8/8/8/4K3 b - - 0 1"
+move d7d5
+move e1e2
+move e8e7
+move e5d6

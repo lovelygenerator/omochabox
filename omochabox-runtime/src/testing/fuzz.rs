@@ -1,5 +1,6 @@
-//! ランダムな操作列・遊び手による不変条件テスト([`Fuzz`])。
+//! Invariant tests with random command sequences and bots ([`Fuzz`]).
 
+use omochabox::{__pick as pick, __tr as tr};
 use std::collections::BTreeSet;
 use std::fmt::{self, Debug, Write as _};
 
@@ -19,114 +20,116 @@ type DiagFn<'a, D> = Box<dyn FnMut(&D) -> Result<(), String> + 'a>;
 
 type OutcomeOf<R> = Outcome<<R as RuleSet>::State, <R as RuleSet>::Event>;
 type RuleOf<R> = StepRule<<R as RuleSet>::State, OutcomeOf<R>>;
-/// 操作1つを当てて検査した結果。
+/// The result of applying and checking one operation.
 type Applied<R> = Result<OutcomeOf<R>, Broken<<R as RuleSet>::State>>;
 
-/// 不変条件の検査([`Fuzz::check_op`])に渡す、直前の操作の種類。
+/// The kind of the last operation, passed to the invariant check ([`Fuzz::check_op`]).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 #[non_exhaustive]
 pub enum Op<'a, C> {
-    /// コマンド
+    /// A command
     Command(&'a C),
-    /// `on_step` のルール1つ(`check_each_rule(true)`。既定)。値はルールの名前
+    /// One `on_step` rule (`check_each_rule(true)`, the default). The value is the name of the rule
     Rule(&'static str),
-    /// ステップ全体(`check_each_rule(false)`)
+    /// A whole step (`check_each_rule(false)`)
     Step,
 }
 
-/// 最小化のために記録する操作(コマンドか1ステップ)。
+/// An operation recorded for shrinking (a command or a step).
 #[derive(Clone)]
 enum Replay<C> {
     Command(C),
     Step,
 }
 
-/// 最小化で操作列を流し直す回数の上限(大きな操作列で時間がかかりすぎないように)。
+/// How many times shrinking may replay the sequence (so that long sequences do not take too long).
 const SHRINK_LIMIT: usize = 2_000;
 
-/// 検査で崩れた操作の記録。
+/// A record of the operation that broke a check.
 struct Broken<S> {
-    /// 崩れた検査(`check` なら空、`check_diag` なら「診断値の」)
+    /// The check that broke (empty for `check`, "diagnostic " for `check_diag`)
     what: &'static str,
-    /// 崩れた理由
+    /// Why it broke
     message: String,
-    /// 理由の後に添える値(`check_diag` の診断値)
+    /// A value to add after the reason (the diagnostic value, for `check_diag`)
     detail: String,
-    /// 操作の前の状態
+    /// The state before the operation
     before: S,
 }
 
-/// ランダムな操作列による不変条件テスト。
+/// An invariant test with random command sequences.
 pub struct Fuzz<'a, R: RuleSet> {
     seeds: Vec<u64>,
     steps: usize,
-    /// 指定した確率(`None` なら既定: `command` は 1/2、`policy` は 1/1)
+    /// The given probability (`None` for the default: 1/2 with `command`, 1/1 with `policy`)
     command_chance: Option<(u64, u64)>,
-    /// 遊び手(`policy`)を使うか
+    /// Whether a bot (`policy`) is used
     uses_policy: bool,
     start: StartFn<'a, R::State>,
     command: Option<Box<dyn Policy<R> + 'a>>,
     cover_commands: bool,
-    /// 生成漏れの検査から外すコマンドの名前
+    /// The commands left out of the check for commands that were never generated
     uncovered: Vec<&'static str>,
     check: Option<CheckFn<'a, R::Command, R::State, R::Event>>,
     determinism: bool,
     each_rule: bool,
     no_steps: bool,
     status: Option<fn(&R::State) -> Status>,
-    /// 生成したコマンドが1行の書式で往復できるかを確かめるか
+    /// Whether to check that generated commands round-trip through the one-line format
     round_trip: bool,
-    /// 1ステップの間に出せるコマンドの数の上限
+    /// The maximum number of commands within one step
     per_step: Option<usize>,
-    /// 不変条件が崩れたとき、操作列を最小化するか
+    /// Whether to shrink the sequence when an invariant breaks
     shrink: bool,
-    /// 途中の値を記録する関数(`trace`)
+    /// The function that records values along the way (`trace`)
     trace: Option<TraceFn<'a, R::State>>,
-    /// コマンドを選ぶ局面の有効手の数(`options`)
+    /// The number of options when choosing a command (`options`)
     options: Option<OptionsFn<'a, R::State>>,
-    /// コマンドが無効だったかをイベントから決める関数(`ignored`)
+    /// The function that decides from the events whether a command was rejected (`ignored`)
     ignored: Option<IgnoredFn<'a, R::Event>>,
-    /// 到達した状態の表記(`reach`)
+    /// The label of a reached state (`reach`)
     reach: Option<ReachFn<'a, R::State>>,
-    /// イベントと直後の状態からラベルを作る関数(`labeler_in`)
+    /// The function that makes a label from an event and the state right after it (`labeler_in`)
     labeler_in: Option<LabelInFn<'a, R::Event, R::State>>,
-    /// 診断値の検査(`check_diag`)
+    /// The check of diagnostic values (`check_diag`)
     check_diag: Option<DiagFn<'a, R::Diag>>,
 }
 
-/// 1つのシードでの実行結果。
+/// The result of running one seed.
 #[non_exhaustive]
 pub struct FuzzRun<R: RuleSet> {
-    /// 実行したシード
+    /// The seed
     pub seed: u64,
-    /// 最後の状態
+    /// The final state
     pub state: R::State,
-    /// 最後の進行の状態(`#[rule(status)]` を宣言したとき。`stop_on_finished` の有無によらない)。結果のラベルは [`FuzzRun::result`]、
-    /// 決着の属性・順位(`attributes` / `ranking`)はここから読む
+    /// The final progress (if `#[rule(status)]` is declared, with or without `stop_on_finished`). The result label is
+    /// [`FuzzRun::result`]; read the attributes and ranking of the ending (`attributes` / `ranking`) from here
     pub status: Option<Status>,
-    /// 起きたイベント(順に)
+    /// The events, in order
     pub events: Vec<R::Event>,
-    /// 行った操作の表記(コマンドの Debug 表記、またはステップのルール名)
+    /// The operations as text (the Debug output of a command, or the name of a step rule)
     pub history: Vec<String>,
-    /// 与えたコマンドと、そのときまでに進めたステップ数(台本の `@T`)。古い順
+    /// The commands given, each with the number of steps taken before it (`@T` in a script), oldest first
     pub commands: Vec<(u64, R::Command)>,
-    /// 進めたステップ数の合計
+    /// The total number of steps taken
     pub steps: u64,
-    /// [`Fuzz::trace`] で記録した値の列(開始時と、ステップごと。`no_steps` ならコマンドごと)。
-    /// `trace` を指定しなければ空。展開の推移は [`Swing`](super::Swing) で読む
+    /// The values recorded by [`Fuzz::trace`] (at the start and after each step, or after each command with `no_steps`).
+    /// Empty without `trace`. Read how the game went with [`Swing`](super::Swing)
     pub trace: Vec<Vec<i64>>,
-    /// [`Fuzz::options`] で数えた、各コマンドを選んだ局面の有効手の数(`commands` と同じ順)。指定しなければ空
+    /// The number of options counted by [`Fuzz::options`] when each command was chosen (in the order of `commands`).
+    /// Empty if not requested
     pub options: Vec<usize>,
-    /// [`Fuzz::ignored`] で決めた、各コマンドが無効だったか(`commands` と同じ順)。指定しなければ空。
-    /// コマンドの使われ方は [`Choices`](super::Choices) で数える
+    /// Whether each command was rejected, as decided by [`Fuzz::ignored`] (in the order of `commands`). Empty if not
+    /// requested. Count how commands are used with [`Choices`](super::Choices)
     pub ignored: Vec<bool>,
-    /// [`Fuzz::reach`] で記録した、到達した状態の表記のハッシュ(重複なし・小さい順)。指定しなければ空。
-    /// 状態の広がりは [`Reach`](super::Reach) で数える
+    /// The hashes of the labels of reached states recorded by [`Fuzz::reach`] (without duplicates, ascending). Empty if not
+    /// requested. Count how widely the states spread with [`Reach`](super::Reach)
     pub reached: Vec<u64>,
-    /// [`Fuzz::labeler_in`] で作ったラベル(起きた順)。指定しなければ空。
-    /// [`Coverage::add_runs`](super::Coverage::add_runs) が数える
+    /// The labels made by [`Fuzz::labeler_in`] (in the order they happened). Empty if not requested.
+    /// [`Coverage::add_runs`](super::Coverage::add_runs) counts them
     pub labels: Vec<String>,
-    /// 各コマンドの診断値(`commands` と同じ順)。`Traced` を返さないコマンドは `Diag::default()`
+    /// The diagnostic value of each command (in the order of `commands`). `Diag::default()` for commands that do not return
+    /// `Traced`
     pub diags: Vec<R::Diag>,
 }
 
@@ -147,8 +150,8 @@ where
     R::State: Clone + Debug,
     R::Event: Clone + Debug,
 {
-    /// 既定: シード 1..=100、1シードあたり 100 手、コマンドとステップは半々、
-    /// 初期状態は `R::State::default()`。
+    /// The defaults: seeds 1..=100, 100 moves per seed, commands and steps half and half, and an initial state of
+    /// `R::State::default()`.
     pub fn new() -> Self
     where
         R::State: Default,
@@ -156,7 +159,7 @@ where
         Self::from_start(|_| R::State::default())
     }
 
-    /// 初期状態をシードごとに作る(`Default` が無い状態や、初期状態もばらつかせたいとき)。
+    /// Makes the initial state for each seed (for states without `Default`, or to vary the initial state too).
     pub fn from_start(start: impl FnMut(&mut Rng) -> R::State + 'a) -> Self {
         Self {
             seeds: (1..=100).collect(),
@@ -184,43 +187,50 @@ where
         }
     }
 
-    /// 1手がコマンドになる確率(指定がなければ既定)。
+    /// The probability that a move is a command (the default unless given).
     fn chance(&self) -> (u64, u64) {
         self.command_chance
             .unwrap_or(if self.uses_policy { (1, 1) } else { (1, 2) })
     }
 
-    /// 使うシード。
+    /// The seeds to use.
     pub fn seeds(mut self, seeds: impl IntoIterator<Item = u64>) -> Self {
         self.seeds = seeds.into_iter().collect();
         self
     }
 
-    /// 1シードあたりの手数(1手 = コマンド1つ、または1ステップ)。
+    /// The number of moves per seed (one move is one command or one step).
     ///
-    /// ステップ数(ティック数)ではない。コマンドを選ぶ確率が 1/2 なら、進むステップはおよそ半分になる。
-    /// 進めたステップ数は [`FuzzRun::steps`](FuzzRun) で読める。
+    /// This is not the number of steps (ticks): if commands have a probability of 1/2, about half of the moves are steps.
+    /// Read the number of steps taken from [`FuzzRun::steps`](FuzzRun).
     pub fn steps(mut self, steps: usize) -> Self {
         self.steps = steps;
         self
     }
 
-    /// 1手がコマンドになる確率 `num / den`(残りはステップ)。既定は `command` なら 1/2、
-    /// `policy` なら 1/1(遊び手が `None` を返せばステップになるので)。
+    /// The probability `num / den` that a move is a command (otherwise a step). The default is 1/2 with `command` and 1/1
+    /// with `policy`, where a bot returning `None` makes a step.
     ///
     /// # Panics
     ///
-    /// `num > den` か `den == 0` のとき。
+    /// If `num > den` or `den == 0`.
     pub fn command_chance(mut self, num: u64, den: u64) -> Self {
-        assert!(num <= den && den > 0, "確率は 0 以上 1 以下にしてください");
+        assert!(
+            num <= den && den > 0,
+            "{}",
+            tr!(
+                "the probability must be between 0 and 1",
+                "確率は 0 以上 1 以下にしてください"
+            )
+        );
         self.command_chance = Some((num, den));
         self
     }
 
-    /// ランダムなコマンドを作る関数。現在の状態を見て作れる(存在する id を選ぶなど)。
+    /// A function that makes random commands. It can look at the current state (for example, to choose an existing id).
     ///
-    /// 一度も生成されなかったコマンドがあると `run` が失敗する(足し忘れの検出)。
-    /// 固定の手順や戦略で遊ばせたいときは [`Fuzz::policy`]。
+    /// `run` fails if a command was never generated, which catches commands you forgot to add.
+    /// To play with a fixed procedure or a strategy, use [`Fuzz::policy`].
     pub fn command(mut self, command: impl FnMut(&mut Rng, &R::State) -> R::Command + 'a) -> Self {
         self.command = Some(Box::new(command));
         self.cover_commands = true;
@@ -228,32 +238,36 @@ where
         self
     }
 
-    /// 生成漏れの検査(`command`)から外すコマンドを、台本上の名前で指定する。
+    /// Names the commands (as in scripts) to leave out of the check for commands that were never generated (`command`).
     ///
-    /// 始めの局面([`Fuzz::from_start`])からは出せないコマンド(開始済みの局面での `start` など)に使う。
-    /// 外したコマンドが使われたかは、別の `Fuzz` や台本と合わせて [`super::Coverage`] で確かめる。
-    /// `COMMANDS` にない名前は panic する(打ち間違いの検出)。
+    /// Use it for commands that cannot be issued from the starting position ([`Fuzz::from_start`]), such as `start` in a
+    /// game that has already started. Check that they were used with [`super::Coverage`], together with another `Fuzz` or
+    /// scripts. A name that is not in `COMMANDS` panics, to catch typos.
     ///
     /// # Panics
     ///
-    /// `COMMANDS` にない名前があるとき。
+    /// If a name is not in `COMMANDS`.
     pub fn uncovered(mut self, names: impl IntoIterator<Item = &'static str>) -> Self {
         for name in names {
             assert!(
                 R::COMMANDS.iter().any(|spec| spec.name == name),
-                "uncovered: 「{name}」というコマンドはありません(COMMANDS: {:?})",
-                R::COMMANDS.iter().map(|s| s.name).collect::<Vec<_>>()
+                "{}",
+                tr!(
+                    "uncovered: there is no command `{name}` (COMMANDS: {:?})",
+                    "uncovered: 「{name}」というコマンドはありません(COMMANDS: {:?})",
+                    R::COMMANDS.iter().map(|s| s.name).collect::<Vec<_>>()
+                )
             );
             self.uncovered.push(name);
         }
         self
     }
 
-    /// コマンドを選ぶ遊び手([`Policy`])を差し替える。`command` の代わりに使う(後に呼んだほうが有効)。
+    /// Sets the bot ([`Policy`]) that chooses the commands. It replaces `command` (the last call wins).
     ///
-    /// 毎手、遊び手にコマンドを選ばせる(`command_chance` の既定は 1/1)。遊び手が `None` を返したら、
-    /// その手は1ステップ進める。`command` と違い、全コマンドが生成されたかの検査はしない
-    /// (固定の手順や戦略は、一部のコマンドだけを使うのが普通なので)。
+    /// The bot chooses a command on every move (the default of `command_chance` is 1/1). If it returns `None`, the move is a
+    /// step instead. Unlike `command`, this does not check that every command was generated, because a fixed procedure or a
+    /// strategy normally uses only some of them.
     pub fn policy(mut self, policy: impl Policy<R> + 'a) -> Self {
         self.command = Some(Box::new(policy));
         self.cover_commands = false;
@@ -261,33 +275,40 @@ where
         self
     }
 
-    /// 1ステップの間に出せるコマンドの数を `n` までにする。`n` 個出したら、遊び手・生成関数に
-    /// 聞かずに1ステップ進める(聞かないので、その分の乱数も引かない)。
+    /// Allows at most `n` commands within one step. After `n`, the game advances one step without asking the bot or the
+    /// generating function (so no random numbers are drawn for it either).
     ///
-    /// ティック制のゲームで、遊び手を人の手の速さに近づけるとき(コマンドはステップを挟まずに何度でも入るので、
-    /// 上限がないと1ティックに何手でも打てる)。席ごとの上限が要るときは遊び手の側で数える。
-    /// [`Fuzz::no_steps`] と一緒には使わない(ステップがないので効かない)。
+    /// Use it in tick-based games to bring a bot closer to the speed of a person's hands: commands can come any number of
+    /// times between steps, so without a limit a bot can make any number of moves in one tick. If you need a limit per seat,
+    /// count in the bot. It does not go together with [`Fuzz::no_steps`], where there are no steps.
     ///
     /// # Panics
     ///
-    /// `n == 0` のとき。
+    /// If `n == 0`.
     pub fn commands_per_step(mut self, n: usize) -> Self {
-        assert!(n > 0, "commands_per_step は 1 以上にしてください");
+        assert!(
+            n > 0,
+            "{}",
+            tr!(
+                "commands_per_step must be at least 1",
+                "commands_per_step は 1 以上にしてください"
+            )
+        );
         self.per_step = Some(n);
         self
     }
 
-    /// ステップを使わない(行動駆動のゲーム)。毎手、遊び手にコマンドを選ばせ
-    /// (`command_chance` は使わない)、遊び手が `None` を返したらそのシードを終える。
+    /// Uses no steps, for action-driven games. The bot chooses a command on every move (`command_chance` is not used), and
+    /// the seed ends when it returns `None`.
     ///
-    /// 1コマンドで時間が進み `on_step` を持たないゲームでは、ステップの手が何もしない空の手になるため。
+    /// In a game where a command advances time and there are no `on_step` rules, a step would be an empty move.
     pub fn no_steps(mut self) -> Self {
         self.no_steps = true;
         self
     }
 
-    /// 不変条件。操作の前の状態・後の状態・起きたイベントを受け取り、崩れていたら理由を返す。
-    /// 直前の操作の種類(コマンドかステップか)で検査を変えるときは [`Fuzz::check_op`]。
+    /// An invariant. It receives the state before an operation, the state after it and its events, and returns the reason if
+    /// it is broken. To check differently by the kind of operation (a command or a step), use [`Fuzz::check_op`].
     pub fn check(
         mut self,
         mut check: impl FnMut(&R::State, &R::State, &[R::Event]) -> Result<(), String> + 'a,
@@ -298,9 +319,9 @@ where
         self
     }
 
-    /// 不変条件。[`Fuzz::check`] に、直前の操作の種類([`Op`]。コマンド・ルール1つ・ステップ全体)を
-    /// 足したもの。「入力待ちのステップは状態を変えない」のように、操作によって成り立つ条件が
-    /// 違うときに使う。後に呼んだほうが有効。
+    /// An invariant like [`Fuzz::check`] that also receives the kind of the last operation ([`Op`]: a command, one rule or a
+    /// whole step). Use it when what must hold depends on the operation, such as "a step while waiting for input does not
+    /// change the state". The last call wins.
     pub fn check_op(
         mut self,
         check: impl FnMut(Op<'_, R::Command>, &R::State, &R::State, &[R::Event]) -> Result<(), String>
@@ -310,73 +331,77 @@ where
         self
     }
 
-    /// 各シードを2回実行して結果が一致するかを確かめるか(既定: 確かめる)。
-    /// 計測など、時間を半分にしたいときだけ止める。
+    /// Whether to run each seed twice and check that the results match (on by default).
+    /// Turn it off only when you need to halve the time, such as for measurements.
     pub fn determinism(mut self, on: bool) -> Self {
         self.determinism = on;
         self
     }
 
-    /// 決着(`Status::Finished`)したらそのシードの操作列を打ち切る(進行の状態は `#[rule(status)]` で宣言する)。
-    /// 決着の後も操作を続けると、終わったゲームに無意味な操作を流すことになる。
-    /// 決着の後(`GameOver` など)も確かめたいときは指定しない。どちらでも、最後の状態が決着していれば
-    /// `FuzzRun::result` で結果のラベルを読める。
+    /// Stops a seed's sequence when the game ends (`Status::Finished`; declare the progress with `#[rule(status)]`).
+    /// Going on after the end feeds pointless operations to a finished game. Leave this out if you also want to check what
+    /// happens after the end (`GameOver` and so on). Either way, if the final state is finished, `FuzzRun::result` gives the
+    /// result label.
     ///
     /// # Panics
     ///
-    /// ルール集合が `#[rule(status)]` を宣言していないとき。
+    /// If the rule set does not declare `#[rule(status)]`.
     pub fn stop_on_finished(mut self) -> Self {
         assert!(
             R::HAS_STATUS,
-            "stop_on_finished には、ルール集合で #[rule(status)] を宣言してください"
+            "{}",
+            tr!(
+                "stop_on_finished needs a rule set that declares #[rule(status)]",
+                "stop_on_finished には、ルール集合で #[rule(status)] を宣言してください"
+            )
         );
         self.status = Some(R::status);
         self
     }
 
-    /// 生成・選択したコマンドが、台本・通信の1行の書式で往復できるかを確かめるか(既定: 確かめる)。
+    /// Whether to check that the generated or chosen commands round-trip through the one-line format of scripts and
+    /// networking (on by default).
     ///
-    /// コマンドごとに `R::parse_line(&R::format_command(&c))` を読み直し、`Debug` の表記が元と同じかを比べる。
-    /// 引数の型の `Display` と `FromStr` がずれている(台本に書いた値が別の値に読まれる)と失敗する。
-    /// 計測などで時間を詰めたいときだけ止める。
+    /// It reads back `R::parse_line(&R::format_command(&c))` for each command and compares the `Debug` output with the
+    /// original. It fails when the `Display` and `FromStr` of an argument type disagree, that is, when a value written in a
+    /// script is read as a different one. Turn it off only when you need to save time, such as for measurements.
     pub fn round_trip(mut self, on: bool) -> Self {
         self.round_trip = on;
         self
     }
 
-    /// 不変条件が崩れたとき、操作列を最小化して失敗のメッセージに添えるか(既定: 最小化する)。
+    /// Whether to shrink the sequence and add it to the failure message when an invariant breaks (on by default).
     ///
-    /// 崩れた操作までの操作列(コマンドと1ステップ)から、崩れが再び起きる範囲で操作を取り除き、
-    /// 短い再現手順を台本の形(コマンドの1行と `step N`)で出す。同じシードの初期状態から流し直し、
-    /// 不変条件(`check` / `check_op`)だけを確かめる(遊び手・生成関数は呼ばない)。崩れの理由は
-    /// 元と違ってもよい(どれかの不変条件が崩れれば再現とみなす)。`stop_on_finished` を指定していれば、
-    /// 決着の後の操作は流さない。流し直しは最大 2,000 回。
-    /// 最小化した手順は失敗のときにしか作らないので、通るテストの時間は変わらない。
+    /// From the sequence up to the broken operation (commands and steps), it removes operations as long as a check still
+    /// breaks, and prints the short reproduction as a script (command lines and `step N`). It replays from the initial state
+    /// of the same seed and checks only the invariants (`check` / `check_op`), without calling the bot or the generating
+    /// function. The reason may differ from the original: any broken invariant counts as reproduced. With
+    /// `stop_on_finished`, operations after the end are not replayed. It replays at most 2,000 times.
+    /// The reproduction is made only on failure, so passing tests take no longer.
     pub fn shrink(mut self, on: bool) -> Self {
         self.shrink = on;
         self
     }
 
-    /// 1ステップの不変条件を、`on_step` のルール1つごとに確かめるか(既定: 確かめる)。
+    /// Whether to check the invariant after each `on_step` rule within a step (on by default).
     ///
-    /// `false` にすると、`ON_STEP` 全体を適用した後に1回だけ確かめる(`check` の `before` は
-    /// ステップの前、`events` はステップ全体のイベント、履歴の操作名は `step`)。
-    /// 手番の決定と勝敗の判定のようにルールを細かく分けたとき、ルールの間の中途半端な状態では
-    /// 成り立たない不変条件を、ステップ単位で書きたい場合に使う。
-    /// コマンドは常に1つごとに確かめる。
+    /// With `false`, it is checked once after all of `ON_STEP` is applied: `before` of `check` is the state before the step,
+    /// `events` are those of the whole step, and the operation appears in the history as `step`. Use it when your rules are
+    /// split finely, such as deciding the turn and judging the winner, and you want to write an invariant per step that does
+    /// not hold in the unfinished states between rules. Commands are always checked one by one.
     ///
-    /// ルール1つごとに確かめるときは、ルールごとに状態を複製する。状態が大きいゲーム
-    /// (地形を持つなど)で遅いときは `false` にすると、複製はステップあたり1回になる。
+    /// Checking each rule clones the state for each rule. If that is slow in a game with a large state (one that holds
+    /// terrain, for example), `false` clones it only once per step.
     pub fn check_each_rule(mut self, on: bool) -> Self {
         self.each_rule = on;
         self
     }
 
-    /// 途中の値を記録する(計測用)。開始時と、ステップを1つ進めるごと(`no_steps` ならコマンドごと)に
-    /// `f(&state)` を呼び、[`FuzzRun::trace`] に残す。
+    /// Records values along the way, for measurement. It calls `f(&state)` at the start and after each step (after each
+    /// command with `no_steps`) and keeps the values in [`FuzzRun::trace`].
     ///
-    /// 値は陣営・席ごとの優勢度(体力の合計・得点など。大きいほど優勢)を並べたもの。何を優勢と見なすかは
-    /// 利用者が決める。逆転回数・接戦の割合などは [`Swing`](super::Swing) で数える。
+    /// The values are how far ahead each side or seat is (total health, score and so on; larger is better). What counts as
+    /// being ahead is up to you. Count lead changes, the share of close games and so on with [`Swing`](super::Swing).
     ///
     /// ```ignore
     /// let runs = Fuzz::<Rules>::new()
@@ -391,28 +416,29 @@ where
         self
     }
 
-    /// コマンドを選ぶ局面の有効手の数を記録する(計測用)。遊び手がコマンドを選ぶたびに、選ぶ前の状態で
-    /// `f(&state)` を呼び、[`FuzzRun::options`] に残す。何を有効手と数えるか(ゲームの「選べる操作」の数など)は
-    /// 利用者が決める。分布は [`Choices`](super::Choices) で出す。
+    /// Records the number of options when choosing a command, for measurement. Each time the bot chooses a command, it calls
+    /// `f(&state)` with the state before the choice and keeps the value in [`FuzzRun::options`]. What counts as an option
+    /// (such as the number of possible moves in your game) is up to you. [`Choices`](super::Choices) gives the distribution.
     pub fn options(mut self, f: impl FnMut(&R::State) -> usize + 'a) -> Self {
         self.options = Some(Box::new(f));
         self
     }
 
-    /// コマンドが無効だったかを、そのコマンドが出したイベントから決める(計測用。`Ignored` のイベントが出たか、など)。
-    /// 結果は [`FuzzRun::ignored`] に残り、[`Choices`](super::Choices) が無効操作の割合を出す。
+    /// Decides from the events of a command whether it was rejected, for measurement (for example, whether an `Ignored`
+    /// event came out). The results stay in [`FuzzRun::ignored`], and [`Choices`](super::Choices) gives the share of rejected
+    /// commands.
     pub fn ignored(mut self, f: impl Fn(&[R::Event]) -> bool + 'a) -> Self {
         self.ignored = Some(Box::new(f));
         self
     }
 
-    /// 到達した状態を記録する(計測用)。開始時と、操作(コマンド1つ・1ステップ)のたびに `f(&state)` を呼び、
-    /// その表記のハッシュ(FNV-1a 64bit)を [`FuzzRun::reached`] に重複なしで残す。異なる状態の数・実行を足すごとの
-    /// 増え方は [`Reach`](super::Reach) で数える。
+    /// Records the states that were reached, for measurement. It calls `f(&state)` at the start and after each operation (a
+    /// command or a step) and keeps the hash of the label (FNV-1a, 64 bits) in [`FuzzRun::reached`], without duplicates.
+    /// Count the distinct states and how they grow with each run with [`Reach`](super::Reach).
     ///
-    /// 同じ表記を返す状態は同じ状態と数える。状態の全部を区別するなら `|s| format!("{s:?}")`、
-    /// 遊びに効かない差(タイマー・乱数の内部状態など)を落とすなら、残したい項目だけを書き出す
-    /// ([`Diagram::label`](crate::diagram::Diagram::label) と同じ考え方)。
+    /// States with the same label count as the same state. To tell apart everything, use `|s| format!("{s:?}")`. To drop
+    /// differences that do not matter to play (timers, the inside of the random generator), write out only what you want to
+    /// keep (the same idea as [`Diagram::label`](crate::diagram::Diagram::label)).
     ///
     /// ```ignore
     /// let runs = Fuzz::<Rules>::from_start(start(2))
@@ -426,26 +452,26 @@ where
         self
     }
 
-    /// 起きたイベントごとに、イベントとその直後の状態からラベルを作り、[`FuzzRun::labels`] に残す。
-    /// `None` を返したイベントは残さない。`Ignored` の理由を局面ごとに数えるなど、イベントだけでは決まらない
-    /// ラベルに使う。[`Coverage::add_runs`](super::Coverage::add_runs) が数え、台本は同じ関数を
-    /// [`Coverage::labeler_in`](super::Coverage::labeler_in) に渡して数える。
+    /// Makes a label from each event and the state right after it, and keeps it in [`FuzzRun::labels`]. Events for which it
+    /// returns `None` are skipped. Use it for labels that the event alone does not decide, such as counting the reasons of
+    /// `Ignored` per phase. [`Coverage::add_runs`](super::Coverage::add_runs) counts them; for scripts, pass the same
+    /// function to [`Coverage::labeler_in`](super::Coverage::labeler_in).
     ///
-    /// 記録は実行ごとに残るので、決定論の確認の2回目の実行で数が2倍になることはない
-    /// (外の変数に数える `check_op` の中の集計とは違う)。
+    /// The labels are kept per run, so the second run of the determinism check does not double the counts (unlike counting
+    /// into an outside variable in `check_op`).
     pub fn labeler_in(mut self, f: impl Fn(&R::Event, &R::State) -> Option<String> + 'a) -> Self {
         self.labeler_in = Some(Box::new(f));
         self
     }
 
-    /// コマンドの診断値(`Traced` の `diag`)の不変条件。コマンドのたびに診断値を受け取り、
-    /// 崩れていたら理由を返す。崩れたときは `check` と同じく再現手順を最小化して添える。
-    /// 診断値は [`FuzzRun::diags`] にも残る(計測用)。
+    /// An invariant on the diagnostic value of commands (`diag` of `Traced`). It receives the value after each command and
+    /// returns the reason if it is broken. As with `check`, a shrunk reproduction is added on failure.
+    /// The values also stay in [`FuzzRun::diags`], for measurement.
     ///
     /// ```ignore
     /// Fuzz::<Rules>::new()
     ///     .command(random)
-    ///     .check_diag(|d: &Diag| if d.triggers < LIMIT { Ok(()) } else { Err(format!("きっかけが {}", d.triggers)) })
+    ///     .check_diag(|d: &Diag| if d.triggers < LIMIT { Ok(()) } else { Err(format!("{} triggers", d.triggers)) })
     ///     .run();
     /// ```
     pub fn check_diag(mut self, f: impl FnMut(&R::Diag) -> Result<(), String> + 'a) -> Self {
@@ -453,12 +479,12 @@ where
         self
     }
 
-    /// すべてのシードで実行する。不変条件が崩れたら panic する。
+    /// Runs every seed. Panics if an invariant breaks.
     ///
     /// # Panics
     ///
-    /// 不変条件・決定論・コマンドの往復(`round_trip`)が崩れたとき、`command` の生成関数が
-    /// 一度も作らなかったコマンド(仕込みと `uncovered` を除く)があるとき。
+    /// If an invariant, determinism or the round trip of a command (`round_trip`) breaks, or the generating function of
+    /// `command` never made some command (except the staging ones and those in `uncovered`).
     pub fn run(&mut self) -> Vec<FuzzRun<R>> {
         let mut generated = BTreeSet::new();
         let seeds = self.seeds.clone();
@@ -470,11 +496,14 @@ where
                     let again = self.run_seed(seed, &mut BTreeSet::new());
                     if let Err(message) = same_run(&run, &again) {
                         panic!(
-                            "決定論が崩れました: 同じシード・同じ操作列で結果が変わりました\n\
+                            "{}", tr!("determinism is broken: the same seed and the same sequence gave a different result\n\
+                             seed={seed} {message}\n\
+                             possible causes: the iteration order of HashMap/HashSet, reading the clock, outside randomness, \
+                             mutable state outside the rules, or a command function that depends on more than the generator and the state", "決定論が崩れました: 同じシード・同じ操作列で結果が変わりました\n\
                              seed={seed} {message}\n\
                              原因の候補: HashMap/HashSet の反復順、時刻の取得、外部の乱数、\
                              ルール外の可変な状態、command の生成関数が乱数と状態以外に依存している"
-                        );
+                        ));
                     }
                 }
                 run
@@ -492,18 +521,19 @@ where
                 .collect();
             assert!(
                 missing.is_empty(),
-                "ランダム操作列で一度も生成されなかったコマンドがあります: {missing:?}\n\
+                "{}", tr!("commands that were never generated by the random sequences: {missing:?}\n\
+                 add them to the function passed to command (or leave them out with uncovered if the starting position does not allow them)", "ランダム操作列で一度も生成されなかったコマンドがあります: {missing:?}\n\
                  command に渡した生成関数に足してください(始めの局面から出せないなら uncovered で外す)"
-            );
+            ));
         }
         runs
     }
 
-    /// シードを順に試し、`wanted` を満たした最初の実行を返す(なければ `None`)。
+    /// Tries the seeds in order and returns the first run that satisfies `wanted` (`None` if there is none).
     ///
-    /// 台本の題材に「クリアする」「会心が出る」などの条件を満たすシードを探すとき。
-    /// 各シードは1回だけ流す(決定論の確認と生成漏れの検査はしない)。不変条件は確かめる。
-    /// 見つけた実行は [`FuzzRun::scenario`] で台本にできる。
+    /// Use it to look for a seed for a script, such as one where the game is cleared or a critical hit happens.
+    /// Each seed runs only once: determinism and missing commands are not checked, but invariants are.
+    /// Turn the run into a script with [`FuzzRun::scenario`].
     pub fn find(&mut self, mut wanted: impl FnMut(&FuzzRun<R>) -> bool) -> Option<FuzzRun<R>> {
         let seeds = self.seeds.clone();
         seeds
@@ -518,7 +548,7 @@ where
         }
         let mut rng = Rng::new(seed);
         let mut state = (self.start)(&mut rng);
-        let mut log = Log::new(format!("開始 {state:?}"));
+        let mut log = Log::new(tr!("start {state:?}", "開始 {state:?}"));
         let mut commands: Vec<(u64, R::Command)> = Vec::new();
         let mut steps = 0u64;
         let chance = self.chance();
@@ -601,7 +631,7 @@ where
         }
     }
 
-    /// 不変条件が崩れた実行を、最小化した再現手順を添えて落とす(`shrink` が有効なとき)。
+    /// Fails a run that broke an invariant, with a shrunk reproduction (if `shrink` is on).
     fn fail(&mut self, seed: u64, ops: Vec<Replay<R::Command>>, message: &str) -> ! {
         let shrunk = if self.shrink {
             self.shrink_ops(seed, ops)
@@ -611,8 +641,8 @@ where
         panic!("{message}{shrunk}");
     }
 
-    /// 操作1つの後: ラベルを数え(`labeler_in`)、遊び手に起きたことを渡し(`Policy::observe`。
-    /// 仕込みのコマンドの後なら `observe_staged`)、履歴とイベントに足して、次の状態を返す。
+    /// After an operation: counts labels (`labeler_in`), tells the bot what happened (`Policy::observe`, or
+    /// `observe_staged` after a staging command), adds to the history and the events, and returns the next state.
     fn after_op(
         &mut self,
         log: &mut Log<R>,
@@ -637,22 +667,22 @@ where
         state
     }
 
-    /// 到達した状態を記録する(`reach` を指定したとき)。
+    /// Records the reached state (if `reach` is set).
     fn record_reach(&mut self, log: &mut Log<R>, state: &R::State) {
         if let Some(f) = &mut self.reach {
             log.reached.insert(fnv1a64(f(state).as_bytes()));
         }
     }
 
-    /// 途中の値を記録する(`trace` を指定したとき)。
+    /// Records the values along the way (if `trace` is set).
     fn record_trace(&mut self, log: &mut Log<R>, state: &R::State) {
         if let Some(f) = &mut self.trace {
             log.trace.push(f(state));
         }
     }
 
-    /// コマンドを当て、不変条件(`check_diag`・`check`)を確かめる。`log` があれば、有効手の数(`options`)と
-    /// 無効だったか(`ignored`)と診断値を記録する(最小化の流し直しでは渡さない)。
+    /// Applies a command and checks the invariants (`check_diag`, `check`). With `log`, records the number of options
+    /// (`options`), whether it was rejected (`ignored`) and the diagnostic value (not passed when replaying to shrink).
     fn apply_command(
         &mut self,
         log: Option<&mut Log<R>>,
@@ -670,9 +700,9 @@ where
         if let Some(before) = before {
             if let Some(Err(message)) = self.check_diag.as_mut().map(|f| f(&diag)) {
                 return Err(Broken {
-                    what: "診断値の",
+                    what: pick!("diagnostic ", "診断値の"),
                     message,
-                    detail: format!("\n診断値: {diag:?}"),
+                    detail: tr!("\ndiagnostic value: {diag:?}", "\n診断値: {diag:?}"),
                     before,
                 });
             }
@@ -688,7 +718,7 @@ where
         Ok(outcome)
     }
 
-    /// ステップの1区切りを当て、不変条件(`check`)を確かめる。
+    /// Applies one part of a step and checks the invariant (`check`).
     fn apply_step(&mut self, part: StepPart<R>, state: R::State) -> Applied<R> {
         let before = self.check.is_some().then(|| state.clone());
         let (op, out) = match part {
@@ -701,7 +731,7 @@ where
         Ok(out)
     }
 
-    /// 不変条件(`check`)を確かめる。
+    /// Checks the invariant (`check`).
     fn inspect(
         &mut self,
         op: Op<'_, R::Command>,
@@ -720,8 +750,8 @@ where
     }
 }
 
-/// 1ステップの区切り: `on_step` のルール1つか、ステップ全体(`check_each_rule(false)`)。
-/// 区切りごとに当ててすぐ検査するので、不変条件を崩したルールの次のルールへは進まない。
+/// One part of a step: one `on_step` rule, or the whole step (`check_each_rule(false)`).
+/// Each part is checked as soon as it is applied, so the rule after one that broke the invariant does not run.
 enum StepPart<R: RuleSet> {
     Rule(&'static RuleOf<R>),
     Whole,
@@ -735,14 +765,14 @@ impl<R: RuleSet> Clone for StepPart<R> {
 impl<R: RuleSet> Copy for StepPart<R> {}
 
 impl<R: RuleSet> StepPart<R> {
-    /// 1ステップの区切りを、当てる順に並べる。
+    /// The parts of a step, in the order to apply them.
     fn all(each_rule: bool) -> impl Iterator<Item = StepPart<R>> {
         let rules: &'static [RuleOf<R>] = if each_rule { R::ON_STEP } else { &[] };
         let whole = (!each_rule).then_some(StepPart::Whole);
         rules.iter().map(StepPart::Rule).chain(whole)
     }
 
-    /// 履歴に残す操作の表記
+    /// The operation as shown in the history
     fn label(self) -> &'static str {
         match self {
             StepPart::Rule(rule) => rule.name,
@@ -751,7 +781,7 @@ impl<R: RuleSet> StepPart<R> {
     }
 }
 
-/// 不変条件が崩れたときのメッセージ。`at` は (シード, 手, 操作の表記)。
+/// The message when an invariant breaks. `at` is (seed, move, operation).
 fn failed<S: Debug>(
     broken: Broken<S>,
     (seed, step, label): (u64, usize, &str),
@@ -763,7 +793,11 @@ fn failed<S: Debug>(
         detail,
         before,
     } = broken;
-    format!(
+    tr!(
+        "the {what}invariant is broken: {message}{detail}\n\
+         seed={seed} move={step} operation={label}\n\
+         state before: {before:?}\n\
+         history (oldest first, at most 30):\n{}",
         "{what}不変条件が崩れました: {message}{detail}\n\
          seed={seed} 手={step} 操作={label}\n\
          直前の状態: {before:?}\n\
@@ -772,7 +806,8 @@ fn failed<S: Debug>(
     )
 }
 
-/// 1回の実行の記録(履歴とイベント、計測用の `trace` / `options` / `ignored` / `reach` / `labeler_in`)。
+/// The record of one run (the history and events, and `trace` / `options` / `ignored` / `reach` / `labeler_in` for
+/// measurement).
 struct Log<R: RuleSet> {
     history: Vec<String>,
     events: Vec<R::Event>,
@@ -805,12 +840,16 @@ where
     R::State: Clone + Debug,
     R::Event: Clone + Debug,
 {
-    /// 崩れた操作までの操作列 `ops` を最小化し、失敗のメッセージに添える文を返す。
+    /// Shrinks `ops`, the sequence up to the broken operation, and returns the text to add to the failure message.
     fn shrink_ops(&mut self, seed: u64, ops: Vec<Replay<R::Command>>) -> String {
         let original = ops.len();
         let mut budget = SHRINK_LIMIT;
         let Some((mut best, mut message)) = self.replay(seed, &ops) else {
-            return "\n(最小化: 流し直しても崩れが再現しませんでした)".to_string();
+            return pick!(
+                "\n(shrinking: replaying did not reproduce the failure)",
+                "\n(最小化: 流し直しても崩れが再現しませんでした)"
+            )
+            .to_string();
         };
         // 取り除く幅を半分ずつにしながら、崩れが残る限り取り除く(delta debugging の簡易版)
         let mut chunk = best.len() / 2;
@@ -836,19 +875,24 @@ where
             }
         }
         let note = if budget == 0 {
-            "。流し直しの上限に達したので、まだ縮められるかもしれません"
+            pick!(
+                "; the replay limit was reached, so it may shrink further",
+                "。流し直しの上限に達したので、まだ縮められるかもしれません"
+            )
         } else {
             ""
         };
-        format!(
-            "\n最小化した再現手順({original} 手 → {} 手{note}。seed={seed} の初期状態から):\n{}\
+        tr!(
+            "\nshrunk reproduction ({original} moves → {} moves{note}; from the initial state of seed={seed}):\n{}\
+             failure of the shrunk reproduction: {message}", "\n最小化した再現手順({original} 手 → {} 手{note}。seed={seed} の初期状態から):\n{}\
              最小化した手順での崩れ: {message}",
             best.len(),
             replay_scenario::<R>(&best)
         )
     }
 
-    /// 同じシードの初期状態から `ops` を流し、不変条件が崩れたら崩れた操作までの操作列と理由を返す。
+    /// Replays `ops` from the initial state of the same seed. If an invariant breaks, returns the sequence up to that
+    /// operation and the reason.
     fn replay(
         &mut self,
         seed: u64,
@@ -868,7 +912,7 @@ where
                     Ok(out) => state = out.state,
                     Err(broken) => {
                         let at = R::format_command(command);
-                        let why = format!("{}(操作: {at})", broken.message);
+                        let why = tr!("{} (operation: {at})", "{}(操作: {at})", broken.message);
                         return Some((ops[..=i].to_vec(), why));
                     }
                 },
@@ -879,9 +923,12 @@ where
                             Err(broken) => {
                                 let at = match part {
                                     StepPart::Whole => "step".to_string(),
-                                    StepPart::Rule(rule) => format!("step(ルール {})", rule.name),
+                                    StepPart::Rule(rule) => {
+                                        tr!("step (rule {})", "step(ルール {})", rule.name)
+                                    }
                                 };
-                                let why = format!("{}(操作: {at})", broken.message);
+                                let why =
+                                    tr!("{} (operation: {at})", "{}(操作: {at})", broken.message);
                                 return Some((ops[..=i].to_vec(), why));
                             }
                         };
@@ -893,7 +940,8 @@ where
     }
 }
 
-/// 記録したコマンド(与えたときまでのステップ数つき)と進めたステップ数から、操作列を組み立てる。
+/// Builds the sequence of operations from the recorded commands (with the steps taken before each) and the number of
+/// steps.
 fn replay_ops<C: Clone>(commands: &[(u64, C)], steps: u64) -> Vec<Replay<C>> {
     let mut ops = Vec::new();
     let mut tick = 0;
@@ -906,7 +954,7 @@ fn replay_ops<C: Clone>(commands: &[(u64, C)], steps: u64) -> Vec<Replay<C>> {
     ops
 }
 
-/// 最小化した操作列を台本の形にする(続くステップは `step N` にまとめる)。
+/// Writes a shrunk sequence as a script (consecutive steps become `step N`).
 fn replay_scenario<R: RuleSet>(ops: &[Replay<R::Command>]) -> String {
     let mut out = String::new();
     let mut pending = 0u64;
@@ -930,21 +978,22 @@ fn replay_scenario<R: RuleSet>(ops: &[Replay<R::Command>]) -> String {
 }
 
 impl<R: RuleSet> FuzzRun<R> {
-    /// 決着した結果のラベル(最後の状態が決着していれば。`stop_on_finished` の有無によらない)。勝率などの集計に使う。
-    /// `status` の [`Status::result`] と同じ
+    /// The result label, if the final state is finished (with or without `stop_on_finished`). Use it to count win rates and
+    /// so on. The same as [`Status::result`] of `status`
     pub fn result(&self) -> Option<&str> {
         self.status.as_ref().and_then(Status::result)
     }
 
-    /// 履歴を1行1操作の文字列にする(失敗時のメッセージ用)。
+    /// The history as text, one operation per line (for failure messages).
     pub fn history_text(&self) -> String {
         recent(&self.history, usize::MAX)
     }
 
-    /// 操作列を台本にする。コマンドは `@T <コマンド>`(T はそれまでのステップ数。
-    /// 前の行と同じ T なら `@T` を省く)、最後のコマンドの後に残ったステップは `step N`。
+    /// Writes the sequence as a script. Commands become `@T <command>`, where T is the number of steps before it (`@T` is
+    /// omitted if T is the same as on the line before), and the steps left after the last command become `step N`.
     ///
-    /// 初期状態は台本の既定(`Default`)と同じであること(`from_start` でばらつかせた初期状態は台本に出ない)。
+    /// The initial state must be the default of scripts (`Default`): an initial state varied with `from_start` does not
+    /// appear in the script.
     pub fn scenario(&self) -> String {
         let mut out = String::new();
         let mut tick = 0u64;
@@ -963,21 +1012,28 @@ impl<R: RuleSet> FuzzRun<R> {
     }
 }
 
-/// コマンド(`label` はその `Debug` 表記)が1行の書式で往復できるか。できなければ panic する。
+/// Checks that a command (`label` is its `Debug` output) round-trips through the one-line format. Panics if it does not.
 fn check_round_trip<R: RuleSet>(seed: u64, step: usize, command: &R::Command, label: &str) {
     if let Err(message) = round_trip_error::<R>(command, label) {
-        panic!("{message}\nseed={seed} 手={step}(止めるなら Fuzz::round_trip(false))");
+        panic!(
+            "{}",
+            tr!(
+                "{message}\nseed={seed} move={step} (to turn this off: Fuzz::round_trip(false))",
+                "{message}\nseed={seed} 手={step}(止めるなら Fuzz::round_trip(false))"
+            )
+        );
     }
 }
 
-/// コマンドを1行の書式(`format_command`)にして読み直し(`parse_line`)、元と同じ値になることを確かめる。
+/// Writes a command in the one-line format (`format_command`), reads it back (`parse_line`), and checks that the value
+/// is the same.
 ///
-/// 同じかは `Debug` の表記で比べる。[`Fuzz`] は生成したコマンドで自動で確かめるので、
-/// これは境界の値(負の座標・空白を含む文字列など)を手で確かめるときに使う。
+/// Values are compared by their `Debug` output. [`Fuzz`] does this automatically for the commands it generates, so use
+/// this to check edge cases by hand (negative coordinates, strings with spaces and so on).
 ///
 /// # Panics
 ///
-/// 読み直した値が元と違うか、読み直せないとき。
+/// If the value read back differs from the original, or cannot be read back.
 pub fn assert_round_trip<R: RuleSet>(command: R::Command) {
     if let Err(message) = round_trip_error::<R>(&command, &format!("{command:?}")) {
         panic!("{message}");
@@ -986,24 +1042,27 @@ pub fn assert_round_trip<R: RuleSet>(command: R::Command) {
 
 fn round_trip_error<R: RuleSet>(command: &R::Command, expected: &str) -> Result<(), String> {
     let line = R::format_command(command);
-    let hint = "引数の型の Display と FromStr が対になっているか確かめてください";
+    let hint = pick!(
+        "check that Display and FromStr of the argument types match each other",
+        "引数の型の Display と FromStr が対になっているか確かめてください"
+    );
     match R::parse_line(&line) {
         Ok(parsed) => {
             if shows_as(&parsed, expected) {
                 Ok(())
             } else {
-                Err(format!(
-                    "コマンドが1行の書式で往復できません: 「{line}」を読み直すと別の値になります\n  元: {expected}\n  読み直し: {parsed:?}\n{hint}"
+                Err(tr!(
+                    "the command does not round-trip through the one-line format: reading `{line}` back gives a different value\n  original: {expected}\n  read back: {parsed:?}\n{hint}", "コマンドが1行の書式で往復できません: 「{line}」を読み直すと別の値になります\n  元: {expected}\n  読み直し: {parsed:?}\n{hint}"
                 ))
             }
         }
-        Err(e) => Err(format!(
-            "コマンドが1行の書式で往復できません: 「{line}」を読み直せません: {e}\n  元: {expected}\n{hint}"
+        Err(e) => Err(tr!(
+            "the command does not round-trip through the one-line format: cannot read `{line}` back: {e}\n  original: {expected}\n{hint}", "コマンドが1行の書式で往復できません: 「{line}」を読み直せません: {e}\n  元: {expected}\n{hint}"
         )),
     }
 }
 
-/// 2回の実行結果を比べ、最初に食い違った箇所を返す。
+/// Compares two runs and returns the first place where they differ.
 fn same_run<R>(a: &FuzzRun<R>, b: &FuzzRun<R>) -> Result<(), String>
 where
     R: RuleSet,
@@ -1011,7 +1070,8 @@ where
     R::Event: Debug,
 {
     if let Some(i) = first_diff(&a.history, &b.history) {
-        return Err(format!(
+        return Err(tr!(
+            "operation {i} differs\n  first run: {:?}\n  second run: {:?}",
             "{i}番目の操作が違います\n  1回目: {:?}\n  2回目: {:?}",
             a.history.get(i),
             b.history.get(i)
@@ -1023,13 +1083,14 @@ where
         let (x, y) = (a.events.get(i), b.events.get(i));
         if let (Some(x), Some(y)) = (x, y) {
             shown.clear();
-            write!(shown, "{x:?}").expect("String への書き込みは失敗しない");
+            write!(shown, "{x:?}").expect("writing to a String does not fail");
             if shows_as(y, &shown) {
                 continue;
             }
         }
         let text = |e: Option<&R::Event>| e.map(|e| format!("{e:?}"));
-        return Err(format!(
+        return Err(tr!(
+            "event {i} differs\n  first run: {:?}\n  second run: {:?}",
             "{i}番目のイベントが違います\n  1回目: {:?}\n  2回目: {:?}",
             text(x),
             text(y)
@@ -1037,7 +1098,8 @@ where
     }
     let state = format!("{:?}", a.state);
     if !shows_as(&b.state, &state) {
-        return Err(format!(
+        return Err(tr!(
+            "the final state differs\n  first run: {state}\n  second run: {:?}",
             "最後の状態が違います\n  1回目: {state}\n  2回目: {:?}",
             b.state
         ));
@@ -1045,7 +1107,8 @@ where
     Ok(())
 }
 
-/// 値の `Debug` 表記が `expected` と同じか(文字列を作らずに比べ、違ったところで打ち切る)。
+/// Whether the `Debug` output of a value equals `expected` (compares without building a string and stops at the first
+/// difference).
 fn shows_as<T: Debug>(value: &T, expected: &str) -> bool {
     struct Rest<'a>(&'a str);
     impl fmt::Write for Rest<'_> {

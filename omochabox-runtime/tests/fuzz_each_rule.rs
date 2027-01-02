@@ -42,6 +42,7 @@ use rules::{Command, Rules};
 
 #[test]
 fn 不変条件を崩したルールの名前と再現手順が出る() {
+    omochabox::Lang::En.set();
     let result = catch_unwind(AssertUnwindSafe(|| {
         Fuzz::<Rules>::new()
             .command(|_, _| Command::Fill)
@@ -57,9 +58,9 @@ fn 不変条件を崩したルールの名前と再現手順が出る() {
     let panic = result.unwrap_err();
     let message = panic.downcast_ref::<String>().expect("Fuzz のメッセージ");
     assert!(
-        message.contains("不変条件が崩れました: 水位が 11"),
+        message.contains("the invariant is broken: 水位が 11"),
         "{message}"
     );
-    assert!(message.contains("操作=leak_in"), "{message}");
+    assert!(message.contains("operation=leak_in"), "{message}");
     assert!(message.contains("  fill\n  step 2\n"), "{message}");
 }

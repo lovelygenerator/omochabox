@@ -1,4 +1,4 @@
-//! `#[derive(Arg)]` の展開。列挙(名前で読み書き)と、接頭辞つきの番号。
+//! Expansion of `#[derive(Arg)]`: enums (read and written by name) and prefixed numbers.
 
 use proc_macro2::TokenStream as TokenStream2;
 use quote::quote;
@@ -6,27 +6,27 @@ use syn::ext::IdentExt;
 use syn::spanned::Spanned;
 use syn::{Error, Ident, Result};
 
-/// `#[derive(Arg)]` の入口。列挙か、整数を1つ持つタプル構造体だけを受け付ける。
+/// The entry point of `#[derive(Arg)]`. Accepts only an enum or a tuple struct with one integer.
 pub(crate) fn expand(input: syn::DeriveInput) -> Result<TokenStream2> {
     match &input.data {
         syn::Data::Enum(data) => expand_enum(&input, data),
         syn::Data::Struct(data) => expand_number(&input, data),
         syn::Data::Union(_) => Err(Error::new(
             input.ident.span(),
-            "#[derive(Arg)] は列挙(enum)か、整数を1つ持つタプル構造体にだけ使えます",
+            "#[derive(Arg)] only works on an enum or a tuple struct with one integer",
         )),
     }
 }
 
 // ---- 列挙 ----
 
-/// 列挙子の台本の名前と、読むときだけ受け付ける別名。
+/// The script names of the variants, and the aliases accepted only when reading.
 struct Names {
-    /// (名前, 単位の列挙子)。宣言順
+    /// (name, unit variant), in declaration order
     names: Vec<(String, Ident)>,
-    /// (列挙子, 別名)
+    /// (variant, alias)
     aliases: Vec<(Ident, String)>,
-    /// 値を1つ包む列挙子(`Seat(Seat)`)と中身の型。中身の型の FromStr / Display で読み書きする
+    /// Variants that wrap one value (`Seat(Seat)`) and the inner type, whose FromStr / Display do the reading and writing
     wrapped: Vec<(Ident, syn::Type)>,
 }
 
@@ -35,13 +35,13 @@ fn expand_enum(input: &syn::DeriveInput, data: &syn::DataEnum) -> Result<TokenSt
     if !input.generics.params.is_empty() {
         return Err(Error::new(
             input.generics.span(),
-            "#[derive(Arg)] の列挙にジェネリクスは使えません",
+            "an enum with #[derive(Arg)] cannot have generics",
         ));
     }
     if data.variants.is_empty() {
         return Err(Error::new(
             input.ident.span(),
-            "#[derive(Arg)] の列挙には列挙子が1つ以上要ります",
+            "an enum with #[derive(Arg)] needs at least one variant",
         ));
     }
     let (krate, what) = enum_attrs(input)?;
@@ -97,7 +97,7 @@ fn expand_enum(input: &syn::DeriveInput, data: &syn::DataEnum) -> Result<TokenSt
     })
 }
 
-/// 列挙に付けた `#[arg(what = "…", crate = …)]`。既定は型名と `::omochabox`。
+/// `#[arg(what = "…", crate = …)]` on an enum. The defaults are the type name and `::omochabox`.
 fn enum_attrs(input: &syn::DeriveInput) -> Result<(syn::Path, String)> {
     let mut krate: syn::Path = syn::parse_quote!(::omochabox);
     let mut what = input.ident.unraw().to_string();
@@ -111,16 +111,17 @@ fn enum_attrs(input: &syn::DeriveInput) -> Result<(syn::Path, String)> {
                 krate = meta.value()?.parse()?;
                 Ok(())
             } else if meta.path.is_ident("prefix") {
-                Err(meta.error("prefix は番号(整数を1つ持つタプル構造体)に使う指定です"))
+                Err(meta.error("prefix is for numbers (a tuple struct with one integer)"))
             } else {
-                Err(meta.error("未知の指定です。列挙に使えるのは what = \"…\" / crate = <パス>"))
+                Err(meta.error("unknown option; an enum accepts what = \"…\" / crate = <path>"))
             }
         })?;
     }
     Ok((krate, what))
 }
 
-/// 列挙子ごとの名前(既定は snake_case、`#[arg(name = "…")]` で変える)と別名(`alias`)。名前の重複はエラー。
+/// The name of each variant (snake_case by default, changed with `#[arg(name = "…")]`) and its aliases (`alias`).
+/// Duplicate names are errors.
 fn variant_names(data: &syn::DataEnum) -> Result<Names> {
     let mut names: Vec<(String, Ident)> = Vec::new();
     let mut aliases: Vec<(Ident, String)> = Vec::new();
@@ -132,7 +133,7 @@ fn variant_names(data: &syn::DataEnum) -> Result<Names> {
                 if let Some(attr) = variant.attrs.iter().find(|a| a.path().is_ident("arg")) {
                     return Err(Error::new(
                         attr.span(),
-                        "値を包む列挙子には name / alias を付けられません(中身の型の表記で読み書きします)",
+                        "a variant that wraps a value cannot have name / alias (it is read and written as its inner type)",
                     ));
                 }
                 wrapped.push((variant.ident.clone(), f.unnamed[0].ty.clone()));
@@ -141,7 +142,7 @@ fn variant_names(data: &syn::DataEnum) -> Result<Names> {
             _ => {
                 return Err(Error::new(
                     variant.span(),
-                    "#[derive(Arg)] の列挙子は、単位の列挙子か、値を1つ包む列挙子(`Seat(Seat)`)だけです",
+                    "variants for #[derive(Arg)] must be unit variants or wrap exactly one value (`Seat(Seat)`)",
                 ))
             }
         }
@@ -158,14 +159,14 @@ fn variant_names(data: &syn::DataEnum) -> Result<Names> {
                     Ok(())
                 } else {
                     Err(meta
-                        .error("未知の指定です。列挙子に使えるのは name = \"…\" / alias = \"…\""))
+                        .error("unknown option; a variant accepts name = \"…\" / alias = \"…\""))
                 }
             })?;
         }
         if let Some((_, first)) = names.iter().find(|(n, _)| *n == name) {
             return Err(Error::new(
                 variant.ident.span(),
-                format!("名前 `{name}` が `{first}` と重複しています"),
+                format!("the name `{name}` is already used by `{first}`"),
             ));
         }
         names.push((name, variant.ident.clone()));
@@ -177,7 +178,8 @@ fn variant_names(data: &syn::DataEnum) -> Result<Names> {
     })
 }
 
-/// 値を包む列挙子のある列挙の読み書き。全部の値を並べられないので、`omochabox::Arg`(`ALL`)は実装しない。
+/// Reading and writing for an enum with wrapping variants. Its values cannot all be listed, so `omochabox::Arg`
+/// (`ALL`) is not implemented.
 fn wrapped_enum(ty: &Ident, krate: &syn::Path, what: &str, all: &Names) -> TokenStream2 {
     let variants: Vec<&Ident> = all.names.iter().map(|(_, v)| v).collect();
     let name_strs: Vec<&String> = all.names.iter().map(|(n, _)| n).collect();
@@ -204,7 +206,7 @@ fn wrapped_enum(ty: &Ident, krate: &syn::Path, what: &str, all: &Names) -> Token
 
         impl ::std::str::FromStr for #ty {
             type Err = #krate::rule::ParseKeyError;
-            /// 列挙子の名前・別名を先に見て、合わなければ値を包む列挙子を宣言の順に試す
+            /// Tries the names and aliases of the variants first, then the wrapping variants in declaration order
             fn from_str(s: &str) -> ::std::result::Result<Self, Self::Err> {
                 match s {
                     #( #name_strs => return ::std::result::Result::Ok(#ty::#variants), )*
@@ -225,7 +227,7 @@ fn wrapped_enum(ty: &Ident, krate: &syn::Path, what: &str, all: &Names) -> Token
     }
 }
 
-/// 別名が、ほかの列挙子の名前やほかの別名とぶつからないこと。
+/// Checks that no alias clashes with the name of another variant or another alias.
 fn check_aliases(names: &[(String, Ident)], aliases: &[(Ident, String)]) -> Result<()> {
     for (variant, alias) in aliases {
         let clash = names
@@ -241,7 +243,7 @@ fn check_aliases(names: &[(String, Ident)], aliases: &[(Ident, String)]) -> Resu
         if let Some((_, other)) = clash {
             return Err(Error::new(
                 variant.span(),
-                format!("別名 `{alias}` が `{other}` の名前と重複しています"),
+                format!("the alias `{alias}` is already used by `{other}`"),
             ));
         }
     }
@@ -250,37 +252,37 @@ fn check_aliases(names: &[(String, Ident)], aliases: &[(Ident, String)]) -> Resu
 
 // ---- 番号 ----
 
-/// 番号に付けた `#[arg(...)]`。
+/// `#[arg(...)]` on a number.
 struct NumberAttrs {
     krate: syn::Path,
     what: String,
     prefix: String,
-    /// 表記の番号 = 内部の値 + offset(席 `p1` を内部 0 で持つなど)
+    /// Written number = internal value + offset (for example, seat `p1` is 0 internally)
     offset: u64,
-    /// 表記の番号の範囲(含む)。min の既定は offset
+    /// The range of the written number, inclusive. min defaults to offset
     min: u64,
     max: Option<syn::Expr>,
 }
 
-/// 番号(`#[arg(prefix = "u")]` の付いた、整数を1つ持つタプル構造体)の読み書き。
+/// Reading and writing for a number (a tuple struct with one integer and `#[arg(prefix = "u")]`).
 fn expand_number(input: &syn::DeriveInput, data: &syn::DataStruct) -> Result<TokenStream2> {
     let ty = &input.ident;
     if !input.generics.params.is_empty() {
         return Err(Error::new(
             input.generics.span(),
-            "#[derive(Arg)] の番号にジェネリクスは使えません",
+            "a number with #[derive(Arg)] cannot have generics",
         ));
     }
     let syn::Fields::Unnamed(fields) = &data.fields else {
         return Err(Error::new(
             ty.span(),
-            "#[derive(Arg)] の構造体は、整数を1つ持つタプル構造体(`struct UnitId(u32);`)にしてください",
+            "a struct with #[derive(Arg)] must be a tuple struct with one integer (`struct UnitId(u32);`)",
         ));
     };
     if fields.unnamed.len() != 1 {
         return Err(Error::new(
             fields.span(),
-            "#[derive(Arg)] の番号は値を1つだけ持ちます",
+            "a number with #[derive(Arg)] must hold exactly one value",
         ));
     }
     let inner = &fields.unnamed[0].ty;
@@ -309,7 +311,7 @@ fn expand_number(input: &syn::DeriveInput, data: &syn::DataStruct) -> Result<Tok
 
         impl ::std::str::FromStr for #ty {
             type Err = #krate::rule::ParseKeyError;
-            /// `u3` か `3` から読む(符号・空白・先頭の 0 は受け付けない。範囲の外も読めない)
+            /// Reads `u3` or `3` (no sign, spaces or leading zeros, and nothing outside the range)
             fn from_str(s: &str) -> ::std::result::Result<Self, Self::Err> {
                 let digits = s.strip_prefix(#prefix).unwrap_or(s);
                 let error = || #krate::rule::ParseKeyError {
@@ -334,7 +336,7 @@ fn expand_number(input: &syn::DeriveInput, data: &syn::DataStruct) -> Result<Tok
     })
 }
 
-/// 番号に付けた `#[arg(prefix = "…", offset = N, min = N, max = 式, what = "…", crate = …)]` を読む。
+/// Reads `#[arg(prefix = "…", offset = N, min = N, max = expr, what = "…", crate = …)]` on a number.
 fn number_attrs(input: &syn::DeriveInput) -> Result<NumberAttrs> {
     let ty = &input.ident;
     let mut krate: syn::Path = syn::parse_quote!(::omochabox);
@@ -356,7 +358,7 @@ fn number_attrs(input: &syn::DeriveInput) -> Result<NumberAttrs> {
                 if text.is_empty() || !text.chars().all(|c| c.is_ascii_alphabetic()) {
                     return Err(Error::new(
                         value.span(),
-                        "prefix は英字だけの空でない文字列にしてください(数字と区別できるように)",
+                        "prefix must be a non-empty string of ASCII letters (so that it can be told from the digits)",
                     ));
                 }
                 prefix = Some(text);
@@ -370,7 +372,7 @@ fn number_attrs(input: &syn::DeriveInput) -> Result<NumberAttrs> {
                 max = Some(meta.value()?.parse()?);
             } else {
                 return Err(meta.error(
-                    "未知の指定です。番号に使えるのは prefix = \"…\" / offset = N / min = N / max = 式 / what = \"…\" / crate = <パス>",
+                    "unknown option; a number accepts prefix = \"…\" / offset = N / min = N / max = <expr> / what = \"…\" / crate = <path>",
                 ));
             }
             Ok(())
@@ -379,14 +381,14 @@ fn number_attrs(input: &syn::DeriveInput) -> Result<NumberAttrs> {
     let Some(prefix) = prefix else {
         return Err(Error::new(
             ty.span(),
-            "#[derive(Arg)] の番号には #[arg(prefix = \"…\")] が要ります(例: prefix = \"u\" で u3)",
+            "a number with #[derive(Arg)] needs #[arg(prefix = \"…\")] (for example, prefix = \"u\" for u3)",
         ));
     };
     let min = min.unwrap_or(offset);
     if min < offset {
         return Err(Error::new(
             ty.span(),
-            "min は offset 以上にしてください(表記の番号は 内部の値 + offset)",
+            "min must be at least offset (the written number is the internal value + offset)",
         ));
     }
     Ok(NumberAttrs {
@@ -399,7 +401,8 @@ fn number_attrs(input: &syn::DeriveInput) -> Result<NumberAttrs> {
     })
 }
 
-/// 表記の番号 `n` が範囲の外かを調べる式(min が 0 なら下限は書かない。比べても常に偽になるため)。
+/// The expression that checks whether the written number `n` is out of range (no lower bound when min is 0, because
+/// that comparison would always be false).
 fn out_of_range(min: u64, max: Option<&syn::Expr>) -> TokenStream2 {
     let mut range_checks = Vec::new();
     if min > 0 {
@@ -415,7 +418,7 @@ fn out_of_range(min: u64, max: Option<&syn::Expr>) -> TokenStream2 {
     }
 }
 
-/// `#[arg(name = "…")]` の検査。台本の1語として引用符なしで書ける名前だけ許す。
+/// Checks `#[arg(name = "…")]`: only names that can be written as one unquoted word in a script.
 fn check_arg_name(lit: &syn::LitStr) -> Result<String> {
     let text = lit.value();
     let ok = !text.is_empty()
@@ -427,7 +430,7 @@ fn check_arg_name(lit: &syn::LitStr) -> Result<String> {
     } else {
         Err(Error::new(
             lit.span(),
-            "name は空でなく、空白・\"・\\・# を含まない名前にしてください",
+            "name must be non-empty and contain no whitespace, \", \\ or #",
         ))
     }
 }

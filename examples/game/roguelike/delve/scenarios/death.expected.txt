@@ -1,24 +1,24 @@
-[ターン   0] > start 11  (行2)
+[ターン   0] > start 11  (line 2)
          ・開始(シード 11)
          ・1階に着いた
-[ターン   0] > place drake 9 19  (行3)
+[ターン   0] > place drake 9 19  (line 3)
          ・[仕込み] ほのおとかげ(m4)を (9,19) に置いた
-[ターン   0] > place drake 9 18  (行4)
+[ターン   0] > place drake 9 18  (line 4)
          ・[仕込み] ほのおとかげ(m5)を (9,18) に置いた
-[ターン   0] > place drake 8 18  (行5)
+[ターン   0] > place drake 8 18  (line 5)
          ・[仕込み] ほのおとかげ(m6)を (8,18) に置いた
-[ターン   0] > wait  (行7 1/5)
+[ターン   0] > wait  (line 7, 1/5)
          ・その場で待った
          ・ほのおとかげ(m4) の攻撃が あなた に 10 ダメージ
          ・ほのおとかげ(m5) の炎で 15 ダメージ
          ・倒れた(死因 drake)
-         ■ 終了: dead(floor=1 turn=0 by=drake)
-[ターン   0] > wait  (行7 2/5)
+         ■ finished: dead (floor=1 turn=0 by=drake)
+[ターン   0] > wait  (line 7, 2/5)
          ・(無視: 終了した後)
-         … 同じ行が 3 回(行7 3〜5/5)
-[ターン   0] > wait  (行9)
+         … same line, 3 times (line 7, 3-5 of 5)
+[ターン   0] > wait  (line 9)
          ・(無視: 終了した後)
-[ターン   0] > move e  (行10)
+[ターン   0] > move e  (line 10)
          ・(無視: 終了した後)
-[ターン   0] > start 1  (行11)
+[ターン   0] > start 1  (line 11)
          ・(無視: 終了した後)

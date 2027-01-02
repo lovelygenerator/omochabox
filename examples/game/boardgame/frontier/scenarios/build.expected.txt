@@ -1,106 +1,106 @@
-[手番   0] > camp p1 v13  (行4)
+[手番   0] > camp p1 v13  (line 4)
          ・p1 が v13 に野営地
-[手番   0] > trail p1 e20  (行5)
+[手番   0] > trail p1 e20  (line 5)
          ・p1 が e20 に街道(費用なし)
-[手番   0] > camp p2 v10  (行6)
+[手番   0] > camp p2 v10  (line 6)
          ・p2 が v10 に野営地
-[手番   0] > trail p2 e16  (行7)
+[手番   0] > trail p2 e16  (line 7)
          ・p2 が e16 に街道(費用なし)
-[手番   0] > camp p3 v31  (行8)
+[手番   0] > camp p3 v31  (line 8)
          ・p3 が v31 に野営地
-[手番   0] > trail p3 e45  (行9)
+[手番   0] > trail p3 e45  (line 9)
          ・p3 が e45 に街道(費用なし)
-[手番   0] > camp p4 v42  (行10)
+[手番   0] > camp p4 v42  (line 10)
          ・p4 が v42 に野営地
-[手番   0] > trail p4 e60  (行11)
+[手番   0] > trail p4 e60  (line 11)
          ・p4 が e60 に街道(費用なし)
-[手番   0] > camp p4 v52  (行12)
+[手番   0] > camp p4 v52  (line 12)
          ・p4 が v52 に野営地
          ・p4 が最初の資源 spice=1
-[手番   0] > trail p4 e67  (行13)
+[手番   0] > trail p4 e67  (line 13)
          ・p4 が e67 に街道(費用なし)
-[手番   0] > camp p3 v33  (行14)
+[手番   0] > camp p3 v33  (line 14)
          ・p3 が v33 に野営地
          ・p3 が最初の資源 salt=1
-[手番   0] > trail p3 e49  (行15)
+[手番   0] > trail p3 e49  (line 15)
          ・p3 が e49 に街道(費用なし)
-[手番   0] > camp p2 v21  (行16)
+[手番   0] > camp p2 v21  (line 16)
          ・p2 が v21 に野営地
          ・p2 が最初の資源 salt=1,spice=1
-[手番   0] > trail p2 e32  (行17)
+[手番   0] > trail p2 e32  (line 17)
          ・p2 が e32 に街道(費用なし)
-[手番   0] > camp p1 v4  (行18)
+[手番   0] > camp p1 v4  (line 18)
          ・p1 が v4 に野営地
          ・p1 が最初の資源 copper=1
-[手番   0] > trail p1 e7  (行19)
+[手番   0] > trail p1 e7  (line 19)
          ・p1 が e7 に街道(費用なし)
          ・初期配置を終えた
          ・手番 1 p1
-[手番   1] > rig 1 1  (行22)
+[手番   1] > rig 1 1  (line 22)
          ・[仕込み] 次の目 1+1
-[手番   1] > roll p1  (行23)
+[手番   1] > roll p1  (line 23)
          ・p1 のサイコロ 1+1=2
          ・p4 が生産 spice=1
-[手番   1] > trail p1 e12  (行25)
+[手番   1] > trail p1 e12  (line 25)
          ・(無視: p1 資源が足りない)
-[手番   1] > grant p1 salt=1,spice=1  (行26)
+[手番   1] > grant p1 salt=1,spice=1  (line 26)
          ・[仕込み] p1 に salt=1,spice=1
-[手番   1] > trail p1 e53  (行28)
+[手番   1] > trail p1 e53  (line 28)
          ・(無視: p1 つながっていない)
-[手番   1] > trail p1 e12  (行29)
+[手番   1] > trail p1 e12  (line 29)
          ・p1 が e12 に街道
-[手番   1] > grant p1 salt=2,spice=2,cloth=1,water=1  (行31)
+[手番   1] > grant p1 salt=2,spice=2,cloth=1,water=1  (line 31)
          ・[仕込み] p1 に salt=2,spice=2,cloth=1,water=1
-[手番   1] > camp p1 v12  (行33)
+[手番   1] > camp p1 v12  (line 33)
          ・(無視: p1 つながっていない)
-[手番   1] > trail p1 e11  (行35)
+[手番   1] > trail p1 e11  (line 35)
          ・p1 が e11 に街道
-[手番   1] > camp p1 v8  (行36)
+[手番   1] > camp p1 v8  (line 36)
          ・(無視: p1 隣に建物がある)
-[手番   1] > camp p1 v12  (行37)
+[手番   1] > camp p1 v12  (line 37)
          ・p1 が v12 に野営地
-[手番   1] > town p1 v10  (行40)
+[手番   1] > town p1 v10  (line 40)
          ・(無視: p1 自分の野営地ではない)
-[手番   1] > town p1 v14  (行41)
+[手番   1] > town p1 v14  (line 41)
          ・(無視: p1 自分の野営地ではない)
-[手番   1] > town p1 v13  (行42)
+[手番   1] > town p1 v13  (line 42)
          ・(無視: p1 資源が足りない)
-[手番   1] > grant p1 water=3,copper=1  (行43)
+[手番   1] > grant p1 water=3,copper=1  (line 43)
          ・[仕込み] p1 に water=3,copper=1
-[手番   1] > town p1 v13  (行44)
+[手番   1] > town p1 v13  (line 44)
          ・p1 が v13 を宿場町に
-[手番   1] > buy p1  (行46)
+[手番   1] > buy p1  (line 46)
          ・(無視: p1 資源が足りない)
-[手番   1] > grant p1 cloth=1,water=1,copper=1  (行47)
+[手番   1] > grant p1 cloth=1,water=1,copper=1  (line 47)
          ・[仕込み] p1 に cloth=1,water=1,copper=1
-[手番   1] > buy p1  (行48)
+[手番   1] > buy p1  (line 48)
          ・p1 が計画カード guard を買った
-[手番   1] > grant p1 salt=11,spice=11  (行50)
+[手番   1] > grant p1 salt=11,spice=11  (line 50)
          ・[仕込み] p1 に salt=11,spice=11
-[手番   1] > trail p1 e19  (行51)
+[手番   1] > trail p1 e19  (line 51)
          ・p1 が e19 に街道
-[手番   1] > trail p1 e25  (行52)
+[手番   1] > trail p1 e25  (line 52)
          ・p1 が e25 に街道
          ・隊商路: なし → p1(5)
-[手番   1] > trail p1 e26  (行53)
+[手番   1] > trail p1 e26  (line 53)
          ・p1 が e26 に街道
-[手番   1] > trail p1 e24  (行54)
+[手番   1] > trail p1 e24  (line 54)
          ・p1 が e24 に街道
-[手番   1] > trail p1 e34  (行55)
+[手番   1] > trail p1 e34  (line 55)
          ・p1 が e34 に街道
-[手番   1] > trail p1 e1  (行56)
+[手番   1] > trail p1 e1  (line 56)
          ・p1 が e1 に街道
-[手番   1] > trail p1 e2  (行57)
+[手番   1] > trail p1 e2  (line 57)
          ・p1 が e2 に街道
-[手番   1] > trail p1 e8  (行58)
+[手番   1] > trail p1 e8  (line 58)
          ・p1 が e8 に街道
-[手番   1] > trail p1 e13  (行59)
+[手番   1] > trail p1 e13  (line 59)
          ・p1 が e13 に街道
-[手番   1] > trail p1 e3  (行60)
+[手番   1] > trail p1 e3  (line 60)
          ・p1 が e3 に街道
-[手番   1] > trail p1 e27  (行61)
+[手番   1] > trail p1 e27  (line 61)
          ・(無視: p1 駒が残っていない)
-[手番   1] > show  (行62)
+[手番   1] > show  (line 62)
          → 手番 1 p1(Main)  砂嵐 h10  銀行 salt=17,spice=16,cloth=20,water=20,copper=20  山札 22
          → 盤:
          →          h1 銅10    h2 織 3    h3 塩 9 

@@ -3,6 +3,7 @@
 
 use omochabox::wire::{Reader, Wire, WireError, Writer};
 use omochabox::{Observe, Scope, Status, Visibility};
+use omochabox_bot::{Bot, Sight};
 use omochabox_runtime::net::{Client, Host, HostError, Update};
 use omochabox_runtime::testing::{seen_by, Fuzz, Rng, Seats};
 use omochabox_runtime::Runtime;
@@ -230,8 +231,9 @@ fn 席の遊び手には自分から見た状態と見えたイベントだけ�
 }
 
 #[test]
-#[should_panic(expected = "出してはいけないコマンド")]
+#[should_panic(expected = "which that role may not issue")]
 fn ほかの席のコマンドを選ぶ遊び手は失敗する() {
+    omochabox::Lang::En.set();
     let cheat = |_: &mut Rng, _: &Role, _: &View| {
         Some(Command::Add {
             seat: Seat(1),
@@ -243,6 +245,46 @@ fn ほかの席のコマンドを選ぶ遊び手は失敗する() {
         .steps(5)
         .policy(Seats::new().seat(p(0), cheat))
         .run();
+}
+
+/// 見えた出来事の数を足す対戦相手。`reset` で忘れる。
+struct Counter(u8);
+
+impl Bot<Rules> for Counter {
+    fn choose(&mut self, rng: &mut omochabox::Rng, sight: &Sight<'_, Rules>) -> Option<Command> {
+        let Role::Seat(seat) = *sight.role() else {
+            return None;
+        };
+        self.0 += sight.seen().len() as u8;
+        let number = self.0 + rng.below(3) as u8;
+        Some(Command::Add { seat, number })
+    }
+
+    fn reset(&mut self) {
+        self.0 = 0;
+    }
+}
+
+#[test]
+fn 対戦相手を席に座らせると_見えた出来事が渡り_シードごとに始めからになる() {
+    // 決定論の確認(同じシードを2回流す)が、乱数と `reset` の受け渡しも確かめる
+    let runs = Fuzz::<Rules>::new()
+        .seeds(0..20)
+        .steps(50)
+        .policy(Seats::new().bot(p(0), Counter(0)).bot(p(1), Counter(0)))
+        .stop_on_finished()
+        .run();
+    for run in &runs {
+        assert_eq!(run.result(), Some("over"));
+        let numbers = run.events.iter().filter_map(|e| match e {
+            Event::Added { number, .. } => *number,
+            Event::NotYourTurn { .. } => None,
+        });
+        // n 手目の席は、それまでの n 回を全部見ている
+        for (n, number) in numbers.enumerate() {
+            assert!((n as u8..n as u8 + 3).contains(&number), "{n}: {number}");
+        }
+    }
 }
 
 #[test]

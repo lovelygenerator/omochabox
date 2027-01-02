@@ -1,5 +1,6 @@
-//! 手書きのテストでルールを直接進める進め役([`Driver`])。
+//! Advances the rules directly in hand-written tests ([`Driver`]).
 
+use omochabox::__tr as tr;
 use std::fmt::Debug;
 
 use omochabox::{RuleSet, Status};
@@ -9,19 +10,19 @@ use crate::scenario::{self, Action};
 
 type CheckFn<'a, C, S, E> = Box<dyn FnMut(Op<'_, C>, &S, &S, &[E]) -> Result<(), String> + 'a>;
 
-/// 手書きのテストで、コマンドとステップを1つずつ当てて進める進め役。
+/// Applies commands and steps one at a time in hand-written tests.
 ///
-/// 状態と、それまでに起きたイベントを持つ。不変条件([`Driver::check`])を渡すと、
-/// [`super::Fuzz::check_op`] と同じ形で、操作のたびに前後の状態を確かめる(崩れたら panic)。
-/// 局面を作るために状態を直接書き換えるときは [`Driver::state_mut`] を使う。このときは不変条件を確かめない。
-/// 不変条件を渡さなければ状態を複製しないので、大きな状態を長く進める計測にも使える。
+/// It holds the state and the events so far. With an invariant ([`Driver::check`]) it checks the states before and after
+/// each operation, in the same form as [`super::Fuzz::check_op`], and panics if the invariant is broken.
+/// To change the state directly and set up a position, use [`Driver::state_mut`], which does not check the invariant.
+/// Without an invariant the state is never cloned, so it also suits long measurements with a large state.
 ///
 /// ```ignore
 /// let mut d = Driver::<Rules>::new(World::default()).check(|op, before, after, events| {
 ///     check::transition(op, before, after, events)
 /// });
 /// d.command(Command::Start { seed: 1 });
-/// let events = d.steps(10);           // この10ステップで起きたイベント
+/// let events = d.steps(10);           // the events of these 10 steps
 /// assert!(events.iter().any(|e| matches!(e, Event::Spawned { .. })));
 /// assert_eq!(d.state().tick, 10);
 /// ```
@@ -38,7 +39,7 @@ where
     R: RuleSet,
     R::State: Clone + Debug,
 {
-    /// 状態から始める。
+    /// Starts from a state.
     pub fn new(state: R::State) -> Self {
         Self {
             state: Some(state),
@@ -49,8 +50,9 @@ where
         }
     }
 
-    /// 不変条件。操作のたびに、直前の操作の種類([`Op::Command`] か [`Op::Step`])・前の状態・後の状態・
-    /// その操作で起きたイベントを受け取り、崩れていたら理由を返す。後に呼んだほうが有効。
+    /// An invariant. After each operation it receives the kind of operation ([`Op::Command`] or [`Op::Step`]), the state
+    /// before, the state after and the events of the operation, and returns the reason if it is broken. The last call
+    /// wins.
     pub fn check(
         mut self,
         check: impl FnMut(Op<'_, R::Command>, &R::State, &R::State, &[R::Event]) -> Result<(), String>
@@ -60,7 +62,7 @@ where
         self
     }
 
-    /// コマンドを1つ当て、そのコマンドで起きたイベントを返す。
+    /// Applies one command and returns its events.
     pub fn command(&mut self, command: R::Command) -> &[R::Event] {
         let state = self.take();
         if self.check.is_none() {
@@ -82,26 +84,31 @@ where
         self.put(out)
     }
 
-    /// 台本の1行(`step` か、`format_command` の書式のコマンド)を当て、起きたイベントを返す。
-    /// 読めなければ panic する。`repeat` などの台本の構文は使えない(台本は `report::run` で流す)。
+    /// Applies one line of a script (`step`, or a command in the format of `format_command`) and returns its events.
+    /// Panics if it cannot be read. Script syntax such as `repeat` is not available (run scripts with `report::run`).
     ///
     /// # Panics
     ///
-    /// 行をコマンドとして読めないとき(`step` 以外の台本の語・知らないコマンド・引数の誤り)。
+    /// If the line cannot be read as a command (a script word other than `step`, an unknown command, a bad argument).
     pub fn line(&mut self, line: &str) -> &[R::Event] {
         let line = line.trim();
         if line == "step" {
             return self.step();
         }
-        let command = R::parse_line(line).unwrap_or_else(|e| panic!("「{line}」を読めません: {e}"));
+        let command = R::parse_line(line).unwrap_or_else(|e| {
+            panic!(
+                "{}",
+                tr!("cannot read `{line}`: {e}", "「{line}」を読めません: {e}")
+            )
+        });
         self.command(command)
     }
 
-    /// 台本の行を順に当て([`Driver::line`])、その間に起きたイベントを返す。
+    /// Applies lines of a script in order ([`Driver::line`]) and returns the events that happened.
     ///
     /// # Panics
     ///
-    /// [`Driver::line`] と同じ。
+    /// The same as [`Driver::line`].
     pub fn lines<'l>(&mut self, lines: impl IntoIterator<Item = &'l str>) -> &[R::Event] {
         let start = self.events.len();
         for line in lines {
@@ -110,7 +117,7 @@ where
         &self.events[start..]
     }
 
-    /// 1ステップ進め(`RuleSet::step`)、そのステップで起きたイベントを返す。
+    /// Advances one step (`RuleSet::step`) and returns its events.
     pub fn step(&mut self) -> &[R::Event] {
         let state = self.take();
         self.steps += 1;
@@ -124,7 +131,7 @@ where
         self.put(out)
     }
 
-    /// `n` ステップ進め、その間に起きたイベントを返す。
+    /// Advances `n` steps and returns the events that happened.
     pub fn steps(&mut self, n: u64) -> &[R::Event] {
         let start = self.events.len();
         for _ in 0..n {
@@ -133,8 +140,8 @@ where
         &self.events[start..]
     }
 
-    /// 条件 `done` を満たすまで1ステップずつ進め、進めたステップ数を返す。
-    /// 今すでに満たしていれば進めない。台本の `step until` と同じく、上限 `max` は必須。
+    /// Advances step by step until `done` is true, and returns the number of steps taken.
+    /// If it is already true, no step is taken. As with `step until` in scripts, the limit `max` is required.
     ///
     /// ```ignore
     /// let n = d.step_until(|s| s.room == Room::Hall, 600);
@@ -142,7 +149,7 @@ where
     ///
     /// # Panics
     ///
-    /// `max` ステップ進めても満たさないとき。
+    /// If it is still false after `max` steps.
     pub fn step_until(&mut self, mut done: impl FnMut(&R::State) -> bool, max: u64) -> u64 {
         for n in 0..max {
             if done(self.state()) {
@@ -152,17 +159,23 @@ where
         }
         assert!(
             done(self.state()),
-            "{max} ステップ進めても条件を満たしません(step_until の上限)"
+            "{}",
+            tr!(
+                "the condition is still false after {max} steps (the limit of step_until)",
+                "{max} ステップ進めても条件を満たしません(step_until の上限)"
+            )
         );
         max
     }
 
-    /// 台本を流し、その間に起きたイベントを返す。コマンドと操作のたびに不変条件([`Driver::check`])を確かめる。
+    /// Runs a script and returns the events that happened. The invariant ([`Driver::check`]) is checked after every command
+    /// and operation.
     ///
-    /// 台本の書式は [`crate::scenario`] と同じ(`@T` / `@+N` / `repeat` / `def` / `call` / `step N` / `advance` /
-    /// `step until … max N`)。`@T` は [`Driver::steps_taken`] を外周のステップ数として数える。`show` は何もしない。
-    /// 決着の後の `step N` と `@T` の早送りは、CLI と同じく進めない。
-    /// 先頭の指定(`#!from` / `#!as` など)は使わず、今の状態から流す。ログが要るなら `Entry::run` で流す。
+    /// The format is the one of [`crate::scenario`] (`@T` / `@+N` / `repeat` / `def` / `call` / `step N` / `advance` /
+    /// `step until … max N`). `@T` counts [`Driver::steps_taken`] as the outer step count. `show` does nothing. After the
+    /// game ends, `step N` and the fast-forward of `@T` do not advance, as in the CLI.
+    /// The header (`#!from` / `#!as` and so on) is ignored: the script runs from the current state. If you need a log, use
+    /// `Entry::run`.
     ///
     /// ```ignore
     /// let source = std::fs::read_to_string("scenarios/journey.scn")?;
@@ -173,11 +186,15 @@ where
     ///
     /// # Panics
     ///
-    /// 台本を読めないとき、上限つきの進め(`step until … max N`・`advance`)が上限を超えたとき、
-    /// `advance` / `step until` をルール集合が宣言していない `status` / `clock` で使ったとき。
+    /// If the script cannot be read, a bounded advance (`step until … max N`, `advance`) exceeds its limit, or `advance` /
+    /// `step until` is used although the rule set does not declare the `status` / `clock` it needs.
     pub fn script(&mut self, source: &str) -> &[R::Event] {
-        let lines =
-            scenario::parse::<R>(source).unwrap_or_else(|e| panic!("台本を読めません: {e}"));
+        let lines = scenario::parse::<R>(source).unwrap_or_else(|e| {
+            panic!(
+                "{}",
+                tr!("cannot read the script: {e}", "台本を読めません: {e}")
+            )
+        });
         let start = self.events.len();
         let finished = |s: &R::State| R::HAS_STATUS && R::status(s).is_finished();
         for line in lines {
@@ -204,29 +221,41 @@ where
                 Action::Advance => {
                     assert!(
                         R::HAS_STATUS,
-                        "{number}行目: advance には #[rule(status)] が要ります"
+                        "{}",
+                        tr!(
+                            "line {number}: advance needs #[rule(status)]",
+                            "{number}行目: advance には #[rule(status)] が要ります"
+                        )
                     );
                     self.until_or_panic(number, |s| !running(s), crate::progress::ADVANCE_LIMIT);
                 }
                 Action::StepUntilFinished(max) => {
                     assert!(
                         R::HAS_STATUS,
-                        "{number}行目: step until には #[rule(status)] が要ります"
+                        "{}",
+                        tr!(
+                            "line {number}: step until needs #[rule(status)]",
+                            "{number}行目: step until には #[rule(status)] が要ります"
+                        )
                     );
                     self.until_or_panic(number, |s| R::status(s).is_finished(), max);
                 }
                 Action::StepUntilAwaiting(max) => {
                     assert!(
                         R::HAS_STATUS,
-                        "{number}行目: step until には #[rule(status)] が要ります"
+                        "{}",
+                        tr!(
+                            "line {number}: step until needs #[rule(status)]",
+                            "{number}行目: step until には #[rule(status)] が要ります"
+                        )
                     );
                     self.until_or_panic(number, |s| !running(s), max);
                 }
                 Action::StepUntilClock { clock, max } => {
                     assert!(
                         R::HAS_STATUS && R::HAS_CLOCK,
-                        "{number}行目: step until clock には #[rule(status)] と #[rule(clock)] が要ります"
-                    );
+                        "{}", tr!("line {number}: step until clock needs #[rule(status)] and #[rule(clock)]", "{number}行目: step until clock には #[rule(status)] と #[rule(clock)] が要ります"
+                    ));
                     let reached =
                         |s: &R::State| !running(s) || R::clock(s).is_some_and(|c| c >= clock);
                     self.until_or_panic(number, reached, max);
@@ -236,7 +265,7 @@ where
         &self.events[start..]
     }
 
-    /// `step_until` の、台本の行番号つきの版。
+    /// `step_until` with the line number of a script.
     fn until_or_panic(&mut self, number: usize, done: impl FnMut(&R::State) -> bool, max: u64) {
         let mut done = done;
         for _ in 0..max {
@@ -247,50 +276,50 @@ where
         }
         assert!(
             done(self.state()),
-            "{number}行目: {max} ステップ進めても止まる条件になりません(max を超えました)"
-        );
+            "{}", tr!("line {number}: the condition to stop is still false after {max} steps (max exceeded)", "{number}行目: {max} ステップ進めても止まる条件になりません(max を超えました)"
+        ));
     }
 
-    /// 今の状態。
+    /// The current state.
     #[allow(clippy::missing_panics_doc)] // 状態は常にある(操作の間だけ取り出す)
     pub fn state(&self) -> &R::State {
-        self.state.as_ref().expect("状態は常にある")
+        self.state.as_ref().expect("the state is always present")
     }
 
-    /// 今の状態を直接書き換える(局面づくり用。不変条件は確かめない)。
+    /// Changes the current state directly (to set up a position; the invariant is not checked).
     #[allow(clippy::missing_panics_doc)] // 状態は常にある(操作の間だけ取り出す)
     pub fn state_mut(&mut self) -> &mut R::State {
-        self.state.as_mut().expect("状態は常にある")
+        self.state.as_mut().expect("the state is always present")
     }
 
-    /// 最後に当てたコマンドの診断値(`Traced` の `diag`)。まだコマンドを当てていなければ `None`。
-    /// `Traced` を返さないコマンドは `Diag::default()`。
+    /// The diagnostic value of the last command (`diag` of `Traced`). `None` if no command has been applied yet.
+    /// For commands that do not return `Traced`, it is `Diag::default()`.
     pub fn last_diag(&self) -> Option<&R::Diag> {
         self.last_diag.as_ref()
     }
 
-    /// これまでに起きたイベント(古い順)。
+    /// The events so far, oldest first.
     pub fn events(&self) -> &[R::Event] {
         &self.events
     }
 
-    /// これまでに起きたイベントを取り出し、空にする。
+    /// Takes out the events so far, leaving none.
     pub fn take_events(&mut self) -> Vec<R::Event> {
         std::mem::take(&mut self.events)
     }
 
-    /// 進めたステップ数。
+    /// The number of steps taken.
     pub fn steps_taken(&self) -> u64 {
         self.steps
     }
 
-    /// 状態を取り出して終える。
+    /// Ends and returns the state.
     pub fn into_state(mut self) -> R::State {
         self.take()
     }
 
     fn take(&mut self) -> R::State {
-        self.state.take().expect("状態は常にある")
+        self.state.take().expect("the state is always present")
     }
 
     fn put(&mut self, out: omochabox::Outcome<R::State, R::Event>) -> &[R::Event] {
@@ -310,7 +339,7 @@ where
     ) {
         if let Some(check) = &mut self.check {
             if let Err(message) = check(op, before, after, events) {
-                panic!("不変条件が崩れました: {message}\n操作={label}\n直前の状態: {before:?}");
+                panic!("{}", tr!("the invariant is broken: {message}\noperation={label}\nstate before: {before:?}", "不変条件が崩れました: {message}\n操作={label}\n直前の状態: {before:?}"));
             }
         }
     }

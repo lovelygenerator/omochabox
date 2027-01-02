@@ -1,9 +1,9 @@
-[t   0] > set_code 1234  (行2)
+[t   0] > set_code 1234  (line 2)
          ・番号を決めた
-[t   0] > enter 1111  (行3)
+[t   0] > enter 1111  (line 3)
          ・ちがう(あと2回)
-[t   0] > enter 1234  (行4)
+[t   0] > enter 1234  (line 4)
          ・開いた
-         ■ 終了: opened(misses=1)
-[t   0] > enter 1234  (行5)
+         ■ finished: opened (misses=1)
+[t   0] > enter 1234  (line 5)
          ・(無視: もう終わった)

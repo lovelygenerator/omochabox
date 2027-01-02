@@ -10,7 +10,12 @@
     "height": 596,
     "controls": "Enter 始める / 矢印・WASD 跳ぶ / Space 一時停止 / R 最初から",
     "first": "clear.scn",
-    "rules": "omochabox-yomi/tests/frog/frog.yomi"
+    "rules": "omochabox-yomi/tests/frog/frog.yomi",
+    "en": {
+      "title": "Frog crossing",
+      "about": "Dodge cars and ride logs across the river to fill all four nests. One player, real time.",
+      "controls": "Enter start / arrows, WASD hop / Space pause / R restart"
+    }
   },
   {
     "id": "bomb",
@@ -18,7 +23,11 @@
     "about": "火をつけると導火線が燃えて爆発する。README の「5分で試す」の題材。",
     "dir": "examples/tips/minimal",
     "first": "bomb.scn",
-    "rules": "omochabox-yomi/tests/bomb/bomb.yomi"
+    "rules": "omochabox-yomi/tests/bomb/bomb.yomi",
+    "en": {
+      "title": "Bomb with a fuse (log only)",
+      "about": "Light the fuse; it burns down, and the bomb explodes. The subject of the “Five-minute tour” in the README."
+    }
   },
   {
     "id": "duel",
@@ -30,7 +39,12 @@
     "width": 640,
     "height": 480,
     "controls": "Enter 始める / 1〜8 札を出す / V 見る人 / Space 再生の一時停止 / R 最初から",
-    "first": "round.scn"
+    "first": "round.scn",
+    "en": {
+      "title": "Hidden-number duel",
+      "about": "Both play a card at the same time to win points. Two players, turn-based. Your opponent plays at random.",
+      "controls": "Enter start / 1–8 play a card / V viewer / Space pause the replay / R restart"
+    }
   },
   {
     "id": "auction",
@@ -42,7 +56,12 @@
     "width": 720,
     "height": 520,
     "controls": "Enter 始める・入札 / 数字 額を打つ / Backspace 消す / V 見る人 / R 最初から",
-    "first": "round.scn"
+    "first": "round.scn",
+    "en": {
+      "title": "Sealed-bid auction",
+      "about": "Bid in secret with nothing but your own estimate. Four players, turn-based.",
+      "controls": "Enter start, bid / digits type the amount / Backspace delete / V viewer / R restart"
+    }
   },
   {
     "id": "errand",
@@ -54,7 +73,12 @@
     "width": 560,
     "height": 480,
     "controls": "Enter 始める / 村: T 話す・P 薬・S 剣・I 宿・O 森へ / 森: 矢印・Q 薬 / 戦闘: A 攻撃・D 防御・Q 薬・X 逃げる",
-    "first": "town.scn"
+    "first": "town.scn",
+    "en": {
+      "title": "Errand in the forest",
+      "about": "A small RPG: get ready in the village, then face the master of the forest. One player, action-driven.",
+      "controls": "Enter start / village: T talk, P potion, S sword, I inn, O to the forest / forest: arrows, Q potion / battle: A attack, D defend, Q potion, X run"
+    }
   },
   {
     "id": "paint",
@@ -66,7 +90,12 @@
     "width": 680,
     "height": 544,
     "controls": "Enter 始める / 1人目: WASD・左 Shift / 2人目: 矢印・右 Shift / Space 一時停止 / R 最初から",
-    "first": "move.scn"
+    "first": "move.scn",
+    "en": {
+      "title": "Territory for two",
+      "about": "Paint the floor to claim it. Two players on one keyboard, real time.",
+      "controls": "Enter start / player 1: WASD, left Shift / player 2: arrows, right Shift / Space pause / R restart"
+    }
   },
   {
     "id": "skirmish",
@@ -78,7 +107,12 @@
     "width": 960,
     "height": 728,
     "controls": "左ドラッグ 選ぶ / 右クリック 移動 / A+右クリック 進撃 / S 停止 / 1・2・3 生産 / V 見る人 / Space 一時停止 / R 最初から",
-    "first": "battle.scn"
+    "first": "battle.scn",
+    "en": {
+      "title": "Skirmish",
+      "about": "A small RTS with bases and production, three unit types that counter each other, and fog. A bot plays blue.",
+      "controls": "left drag select / right click move / A + right click attack-move / S stop / 1, 2, 3 produce / V viewer / Space pause / R restart"
+    }
   },
   {
     "id": "frontier",
@@ -90,7 +124,80 @@
     "width": 1240,
     "height": 760,
     "controls": "頂点をクリック 野営地・宿場町 / 辺 街道 / タイル 砂嵐 / 右のボタン サイコロ・買う・交易 / V 見る人 / R 最初から",
-    "first": "play.scn"
+    "first": "play.scn",
+    "en": {
+      "title": "Desert caravans",
+      "about": "A board game: expand your camps and roads, and trade for resources. Three players; bots take the other seats.",
+      "controls": "click a corner: camp, inn town / an edge: road / a tile: sandstorm / buttons on the right: dice, buy, trade / V viewer / R restart"
+    }
+  },
+  {
+    "id": "reversi",
+    "title": "リバーシ",
+    "about": "相手の石を挟んで返す、2人の完全情報のゲーム。始めは黒が自分で、白は遊び手が指す。",
+    "package": "game-boardgame-reversi",
+    "bin": "reversi-view",
+    "dir": "examples/game/boardgame/reversi",
+    "width": 760,
+    "height": 540,
+    "controls": "点のある升をクリック 置く / S 人の席(黒・白・2人とも・眺める) / B 対戦相手(強さと性格) / G 投了 / Space 一時停止 / R 最初から",
+    "first": "match.scn",
+    "en": {
+      "title": "Reversi",
+      "about": "Outflank and flip your opponent's discs. Two players, nothing hidden. You start as black and a bot plays white.",
+      "controls": "click a dotted square: place / S your side (black, white, both, watch) / B opponent (strength and style) / G resign / Space pause / R restart"
+    }
+  },
+  {
+    "id": "chess",
+    "title": "チェス",
+    "about": "キャスリング・アンパッサン・昇格・引き分けの決まりまで入ったチェス。始めは白が自分で、黒は遊び手が指す。",
+    "package": "game-boardgame-chess",
+    "bin": "chess-view",
+    "dir": "examples/game/boardgame/chess",
+    "width": 800,
+    "height": 576,
+    "controls": "駒をクリックして、動く先をクリック / S 人の席(白・黒・2人とも・眺める) / B 対戦相手(強さと性格) / D 引き分け / G 投了 / Space 一時停止 / R 最初から",
+    "first": "opera.scn",
+    "en": {
+      "title": "Chess",
+      "about": "Chess with castling, en passant, promotion and the draw rules. You start as white and a bot plays black.",
+      "controls": "click a piece, then where it goes / S your side (white, black, both, watch) / B opponent (strength and style) / D draw / G resign / Space pause / R restart"
+    }
+  },
+  {
+    "id": "shogi",
+    "title": "将棋",
+    "about": "取った駒を打てる本将棋。打ち歩詰め・千日手・入玉宣言まで入っている。始めは先手が自分で、後手は遊び手が指す。",
+    "package": "game-boardgame-shogi",
+    "bin": "shogi-view",
+    "dir": "examples/game/boardgame/shogi",
+    "width": 930,
+    "height": 540,
+    "controls": "駒か持ち駒をクリックして、先の升をクリック / S 人の席(先手・後手・2人とも・眺める) / B 遊び手の強さ / D 入玉宣言 / G 投了 / Space 一時停止 / R 最初から",
+    "first": "oldest.scn",
+    "en": {
+      "title": "Shogi",
+      "about": "Japanese chess: captured pieces come back as drops. Includes the drop, repetition and entering-king rules. You start as sente (moving first) and a bot plays gote.",
+      "controls": "click a piece or a piece in hand, then a square / S your side (sente, gote, both, watch) / B bot strength / D declare (entering king) / G resign / Space pause / R restart"
+    }
+  },
+  {
+    "id": "gomoku",
+    "title": "五目並べ",
+    "about": "先に5つ並べたら勝ち。黒の禁じ手は設定で切り替えられる。始めは黒が自分で、白は遊び手が指す。",
+    "package": "game-boardgame-gomoku",
+    "bin": "gomoku-view",
+    "dir": "examples/game/boardgame/gomoku",
+    "width": 760,
+    "height": 540,
+    "controls": "交点をクリック 置く / F 黒の禁じ手の有無(最初から) / S 人の席(黒・白・2人とも・眺める) / B 遊び手の強さ / G 投了 / Space 一時停止 / R 最初から",
+    "first": "match.scn",
+    "en": {
+      "title": "Five in a row",
+      "about": "Get five in a row first. Black's forbidden moves can be switched on. You start as black and a bot plays white.",
+      "controls": "click a point: place / F black's forbidden moves on or off (restarts) / S your side (black, white, both, watch) / B bot strength / G resign / Space pause / R restart"
+    }
   },
   {
     "id": "delve",
@@ -102,6 +209,11 @@
     "width": 1260,
     "height": 708,
     "controls": "矢印・hjklyubn 移動 / . 待つ / Enter 降りる / G 使う・Z 振る・T 投げる・D 置く・E 装備 / Tab 任せる / V 見る人 / R 最初から",
-    "first": "play_explore.scn"
+    "first": "play_explore.scn",
+    "en": {
+      "title": "Ten-floor roguelike",
+      "about": "Descend, remembering only what you have seen. One player, action-driven. Press Tab to let a bot play.",
+      "controls": "arrows, hjklyubn move / . wait / Enter descend / G use, Z zap, T throw, D drop, E equip / Tab let the bot play / V viewer / R restart"
+    }
   }
 ]

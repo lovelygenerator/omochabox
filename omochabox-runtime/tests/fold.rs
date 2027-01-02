@@ -42,32 +42,40 @@ const GAME: Entry = Entry::new::<DebugText<rules::Rules>>("count");
 
 #[test]
 fn 同じ中身が続く区間は1回目だけ出して残りを折りたたむ() {
+    omochabox::Lang::En.set();
     let log = GAME
         .render("add 0\nrepeat 7 add 1\n", Format::Text)
         .unwrap();
     // add 1 を7回: n = 1,2,…,7。3 と 6 でイベントが出るので、中身が変わる所で区切れる。
     // 1・2回目のように重なりが1回だけのときは折りたたまない(2回以上続くときだけ)
-    assert!(!log.contains("同じ行が"), "{log}");
-    assert!(log.contains("> add 1  (行2 1/7)"), "{log}");
-    assert!(log.contains("> add 1  (行2 2/7)"), "{log}");
-    assert!(log.contains("> add 1  (行2 3/7)\n         ・3\n"), "{log}");
-    assert!(log.contains("> add 1  (行2 6/7)\n         ・3\n"), "{log}");
+    assert!(!log.contains("same line"), "{log}");
+    assert!(log.contains("> add 1  (line 2, 1/7)"), "{log}");
+    assert!(log.contains("> add 1  (line 2, 2/7)"), "{log}");
+    assert!(
+        log.contains("> add 1  (line 2, 3/7)\n         ・3\n"),
+        "{log}"
+    );
+    assert!(
+        log.contains("> add 1  (line 2, 6/7)\n         ・3\n"),
+        "{log}"
+    );
 }
 
 #[test]
 fn 長い繰り返しは1行に折りたたまれ_ステップ数の幅も出る() {
+    omochabox::Lang::En.set();
     // 何も起きないステップは見出しも出さない
     let log = GAME.render("repeat 50 step\n", Format::Text).unwrap();
     assert_eq!(log, "");
     let log = GAME.render("repeat 50 @+1 add 3\n", Format::Text).unwrap();
     assert_eq!(
         log,
-        "[step   1] > add 3  (行1 1/50)\n         ・3\n         … 同じ行が 49 回(行1 2〜50/50、step 2〜50)\n"
+        "[step   1] > add 3  (line 1, 1/50)\n         ・3\n         … same line, 49 times (line 1, 2-50 of 50, step 2-50)\n"
     );
     let log = GAME.render("repeat 30 add 3\n", Format::Text).unwrap();
     assert_eq!(
         log,
-        "[step   0] > add 3  (行1 1/30)\n         ・3\n         … 同じ行が 29 回(行1 2〜30/30)\n"
+        "[step   0] > add 3  (line 1, 1/30)\n         ・3\n         … same line, 29 times (line 1, 2-30 of 30)\n"
     );
 }
 
@@ -81,16 +89,17 @@ fn jsonl_は折りたたまず_何回目かを持つ() {
         30
     );
     assert!(log.contains(r#""line":1,"iteration":30,"of":30,"#), "{log}");
-    assert!(!log.contains("同じ行が"));
+    assert!(!log.contains("same line"));
 }
 
 #[test]
 fn 数だけが一定の幅で変わる区間は最初と最後を出して間を折りたたむ() {
+    omochabox::Lang::En.set();
     // 連番(1, 2, …, 6)は1回目と最後の回から復元できる
     let log = GAME.render("repeat 6 inc\n", Format::Text).unwrap();
     assert_eq!(
         log,
-        "[step   0] > inc  (行1 1/6)\n         ・1\n         … 数だけが一定の幅で変わる行が 4 回(行1 2〜5/6)\n[step   0] > inc  (行1 6/6)\n         ・6\n"
+        "[step   0] > inc  (line 1, 1/6)\n         ・1\n         … line with steadily changing numbers, 4 times (line 1, 2-5 of 6)\n[step   0] > inc  (line 1, 6/6)\n         ・6\n"
     );
     // 間が1回だけなら折りたたまない
     let log = GAME.render("repeat 3 inc\n", Format::Text).unwrap();
@@ -100,24 +109,29 @@ fn 数だけが一定の幅で変わる区間は最初と最後を出して間�
 
 #[test]
 fn 区間の最後の回と_続く別の行は折りたたまない() {
+    omochabox::Lang::En.set();
     // inc で 1,2,3,4 と増えた後に別の行の add 3
     let log = GAME.render("repeat 4 inc\nadd 3\n", Format::Text).unwrap();
     assert!(
-        log.contains("… 数だけが一定の幅で変わる行が 2 回(行1 2〜3/4)"),
+        log.contains("… line with steadily changing numbers, 2 times (line 1, 2-3 of 4)"),
         "{log}"
     );
-    assert!(log.contains("> inc  (行1 4/4)\n         ・4\n"), "{log}");
-    assert!(log.contains("> add 3  (行2)"), "{log}");
+    assert!(
+        log.contains("> inc  (line 1, 4/4)\n         ・4\n"),
+        "{log}"
+    );
+    assert!(log.contains("> add 3  (line 2)"), "{log}");
 }
 
 #[test]
 fn 時刻だけの行は進めるだけ() {
+    omochabox::Lang::En.set();
     // `@T` / `@+N` だけの行は、そこまで進める(`@T step 0` と同じ)
     let log = GAME
         .render("@5\nadd 3\n@+2\nadd 3\n", Format::Text)
         .unwrap();
-    assert!(log.contains("[step   5] > add 3  (行2)"), "{log}");
-    assert!(log.contains("[step   7] > add 3  (行4)"), "{log}");
+    assert!(log.contains("[step   5] > add 3  (line 2)"), "{log}");
+    assert!(log.contains("[step   7] > add 3  (line 4)"), "{log}");
     let expanded = omochabox_runtime::scenario::expand::<rules::Rules>("@5\n").unwrap();
     assert_eq!(expanded, "@5 step 0\n");
 }
@@ -140,4 +154,22 @@ fn 大きな数が回ごとに変わっても折りたたみの計算があふ�
     let log = game.render("repeat 3 next\n", Format::Text).unwrap();
     assert!(log.ends_with("・5\n"), "{log}");
     assert!(!log.contains("…"), "{log}");
+}
+
+#[test]
+fn 日本語を選ぶと枠と誤りが日本語になり_jsonl_は変わらない() {
+    use omochabox::Lang;
+    let source = "repeat 50 @+1 add 3\n";
+    let ja = |format| Lang::Ja.scope(|| GAME.render(source, format).unwrap());
+    assert_eq!(
+        ja(Format::Text),
+        "[step   1] > add 3  (行1 1/50)\n         ・3\n         … 同じ行が 49 回(行1 2〜50/50、step 2〜50)\n"
+    );
+    let en = Lang::En.scope(|| GAME.render(source, Format::JsonLines).unwrap());
+    assert_eq!(ja(Format::JsonLines), en);
+    let e = GAME.render("add 1\nnope\n", Format::Text).unwrap_err();
+    // 文は作ったときの言葉、行番号は表示するときの言葉で出る
+    assert!(Lang::Ja.scope(|| e.to_string()).starts_with("2行目: "));
+    let e = Lang::Ja.scope(|| GAME.render("nope\n", Format::Text).unwrap_err().to_string());
+    assert_eq!(e, "1行目: コマンド「nope」は不明です");
 }

@@ -1,0 +1,96 @@
+[手   0] > move e2e4  (line 2)
+         ・1. e4  白のポーン e2→e4
+[手   1] > move e7e5  (line 3)
+         ・1... e5  黒のポーン e7→e5
+[手   2] > move g1f3  (line 4)
+         ・2. Nf3  白のナイト g1→f3
+[手   3] > move d7d6  (line 5)
+         ・2... d6  黒のポーン d7→d6
+[手   4] > move d2d4  (line 6)
+         ・3. d4  白のポーン d2→d4
+[手   5] > move c8g4  (line 7)
+         ・3... Bg4  黒のビショップ c8→g4
+[手   6] > move d4e5  (line 8)
+         ・4. dxe5  白のポーン d4→e5
+         ・e5 の黒のポーンを取った
+[手   7] > move g4f3  (line 9)
+         ・4... Bxf3  黒のビショップ g4→f3
+         ・f3 の白のナイトを取った
+[手   8] > move d1f3  (line 10)
+         ・5. Qxf3  白のクイーン d1→f3
+         ・f3 の黒のビショップを取った
+[手   9] > move d6e5  (line 11)
+         ・5... dxe5  黒のポーン d6→e5
+         ・e5 の白のポーンを取った
+[手  10] > move f1c4  (line 12)
+         ・6. Bc4  白のビショップ f1→c4
+[手  11] > move g8f6  (line 13)
+         ・6... Nf6  黒のナイト g8→f6
+[手  12] > move f3b3  (line 14)
+         ・7. Qb3  白のクイーン f3→b3
+[手  13] > move d8e7  (line 15)
+         ・7... Qe7  黒のクイーン d8→e7
+[手  14] > move b1c3  (line 16)
+         ・8. Nc3  白のナイト b1→c3
+[手  15] > move c7c6  (line 17)
+         ・8... c6  黒のポーン c7→c6
+[手  16] > move c1g5  (line 18)
+         ・9. Bg5  白のビショップ c1→g5
+[手  17] > move b7b5  (line 19)
+         ・9... b5  黒のポーン b7→b5
+[手  18] > move c3b5  (line 20)
+         ・10. Nxb5  白のナイト c3→b5
+         ・b5 の黒のポーンを取った
+[手  19] > move c6b5  (line 21)
+         ・10... cxb5  黒のポーン c6→b5
+         ・b5 の白のナイトを取った
+[手  20] > move c4b5  (line 22)
+         ・11. Bxb5+  白のビショップ c4→b5
+         ・b5 の黒のポーンを取った
+         ・黒のキングにチェック
+[手  21] > move b8d7  (line 23)
+         ・11... Nbd7  黒のナイト b8→d7
+[手  22] > move e1c1  (line 24)
+         ・12. O-O-O  白のキング e1→c1
+         ・白がクイーン側にキャスリングした
+[手  23] > move a8d8  (line 25)
+         ・12... Rd8  黒のルーク a8→d8
+[手  24] > move d1d7  (line 26)
+         ・13. Rxd7  白のルーク d1→d7
+         ・d7 の黒のナイトを取った
+[手  25] > move d8d7  (line 27)
+         ・13... Rxd7  黒のルーク d8→d7
+         ・d7 の白のルークを取った
+[手  26] > move h1d1  (line 28)
+         ・14. Rd1  白のルーク h1→d1
+[手  27] > move e7e6  (line 29)
+         ・14... Qe6  黒のクイーン e7→e6
+[手  28] > move b5d7  (line 30)
+         ・15. Bxd7+  白のビショップ b5→d7
+         ・d7 の黒のルークを取った
+         ・黒のキングにチェック
+[手  29] > move f6d7  (line 31)
+         ・15... Nxd7  黒のナイト f6→d7
+         ・d7 の白のビショップを取った
+[手  30] > move b3b8  (line 32)
+         ・16. Qb8+  白のクイーン b3→b8
+         ・黒のキングにチェック
+[手  31] > move d7b8  (line 33)
+         ・16... Nxb8  黒のナイト d7→b8
+         ・b8 の白のクイーンを取った
+[手  32] > move d1d8  (line 34)
+         ・17. Rd8#  白のルーク d1→d8
+         ・白の勝ち(チェックメイト)
+         ■ finished: white_win (reason=checkmate plies=33 rank white>black)
+[手  33] > show  (line 35)
+         → 白の勝ち(チェックメイト)
+         →   a b c d e f g h
+         → 8 . n . R k b . r
+         → 7 p . . . . p p p
+         → 6 . . . . q . . .
+         → 5 . . . . p . B .
+         → 4 . . . . P . . .
+         → 3 . . . . . . . .
+         → 2 P P P . . P P P
+         → 1 . . K . . . . .
+         → FEN 1n1Rkb1r/p4ppp/4q3/4p1B1/4P3/8/PPP2PPP/2K5 b k - 1 17

@@ -1,5 +1,6 @@
-//! 状態の到達数([`Reach`]): 遊び手の実行で到達した異なる状態の数と、実行を足すごとの増え方。
+//! Reached states ([`Reach`]): how many distinct states a bot's runs reached, and how that grows with each run.
 
+use omochabox::__tr as tr;
 use std::collections::BTreeSet;
 use std::fmt;
 
@@ -7,16 +8,17 @@ use omochabox::RuleSet;
 
 use super::{FuzzRun, Stats, Tally};
 
-/// 1回の実行で到達した状態の数の値の名前(内部の集計用)。
+/// The name for the number of states reached in one run (for the internal tally).
 const STATES: &str = "states";
 
-/// 遊び手の実行で到達した状態の広がり: 全実行で到達した異なる状態の数、1回の実行あたりの数の分布、
-/// 実行を足すごとの累計(頭打ちになっているか)。[`Fuzz::reach`](super::Fuzz::reach) で記録した実行から数える。
+/// How widely a bot's runs spread over the states: the number of distinct states over all runs, the distribution per run,
+/// and the running total as runs are added (has it leveled off?). It counts runs recorded with
+/// [`Fuzz::reach`](super::Fuzz::reach).
 ///
-/// 状態の同一性は `reach` に渡した表記のハッシュ(FNV-1a 64bit)で決める。ハッシュの衝突は数に入れない
-/// (異なる状態が 1 億あっても衝突の見込みは 1/3,000 ほど)。
-/// 数えるのは事実だけで、どの値を良しとするかは決めない。小さなルールで到達できる状態を総当たりで
-/// 求めるなら [`Diagram::state_count`](crate::diagram::Diagram::state_count)。
+/// Two states are the same if the hashes of their labels from `reach` are (FNV-1a, 64 bits). Collisions are not accounted
+/// for (even with 100 million distinct states the chance of one is about 1 in 3,000).
+/// It only counts facts and does not decide which values are good. To find the reachable states of small rules
+/// exhaustively, use [`Diagram::state_count`](crate::diagram::Diagram::state_count).
 ///
 /// ```ignore
 /// let runs = Fuzz::<Rules>::from_start(start(2))
@@ -26,7 +28,7 @@ const STATES: &str = "states";
 ///     .stop_on_finished()
 ///     .run();
 /// let reach = Reach::of(&runs);
-/// println!("{reach}");               // 到達した状態 … / 1回あたり … / 最後の 20 回で新しい状態を見つけた実行 …
+/// println!("{reach}");               // reached … states / per run … / of the last 20 runs, … found new states
 /// assert!(reach.distinct() > 1_000);
 /// ```
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -37,7 +39,7 @@ pub struct Reach {
 }
 
 impl Reach {
-    /// 実行の集まりから数える。実行の順(シードの順)に足していき、累計を記録する。
+    /// Counts a set of runs. It adds them in order (the order of the seeds) and records the running total.
     pub fn of<R: RuleSet>(runs: &[FuzzRun<R>]) -> Self {
         let mut seen: BTreeSet<u64> = BTreeSet::new();
         let mut growth = Vec::with_capacity(runs.len());
@@ -54,30 +56,30 @@ impl Reach {
         }
     }
 
-    /// 数えた実行の数。
+    /// The number of runs counted.
     pub fn runs(&self) -> usize {
         self.runs
     }
 
-    /// 全実行で到達した異なる状態の数。
+    /// The number of distinct states reached over all runs.
     pub fn distinct(&self) -> usize {
         self.growth.last().copied().unwrap_or(0)
     }
 
-    /// 1回の実行で到達した異なる状態の数の要約。実行がなければ `None`。
+    /// A summary of the number of distinct states reached in one run. `None` if there are no runs.
     pub fn per_run(&self) -> Option<Stats> {
         self.per_run.stats(STATES)
     }
 
-    /// 実行を1つ足すごとの、異なる状態の数の累計(実行の順)。増え方が鈍れば、遊び手の届く範囲を
-    /// ほぼ見尽くしている。
+    /// The running total of distinct states after each run, in order. When it grows more slowly, the bot has seen almost
+    /// everything within its reach.
     pub fn growth(&self) -> &[usize] {
         &self.growth
     }
 
-    /// 最後の `last` 回の実行のうち、それまでに見ていない状態を1つ以上見つけた実行の千分率(切り捨て)。
-    /// 頭打ちの目安(0 に近いほど、実行を足しても新しい状態が出ない)。`last` は実行の数までに縮め、
-    /// 実行がなければ 0。
+    /// Of the last `last` runs, the share that found at least one state not seen before, in thousandths (rounded down).
+    /// It hints at leveling off: the closer to 0, the fewer new states more runs would bring. `last` is capped at the number
+    /// of runs, and the result is 0 if there are none.
     pub fn new_rate(&self, last: usize) -> i64 {
         let n = last.min(self.growth.len());
         if n == 0 {
@@ -93,30 +95,39 @@ impl Reach {
         (found * 1000 / n) as i64
     }
 
-    /// 表示に使う「最後の何回」(実行の1割。1〜20 回)。
+    /// How many last runs the display uses (a tenth of the runs, from 1 to 20).
     fn tail(&self) -> usize {
         (self.runs / 10).clamp(1, 20)
     }
 }
 
 impl fmt::Display for Reach {
-    /// 到達した状態の数、1回あたりの分布、最後の実行(1割・最大20回)で新しい状態を見つけた実行の割合。
+    /// The number of reached states, the distribution per run, and the share of the last runs (a tenth, at most 20) that found
+    /// new states.
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         write!(
             f,
-            "到達した状態 {}({} 回の実行)",
-            self.distinct(),
-            self.runs
+            "{}",
+            tr!(
+                "reached {} states ({} runs)",
+                "到達した状態 {}({} 回の実行)",
+                self.distinct(),
+                self.runs
+            )
         )?;
         if let Some(stats) = self.per_run() {
-            write!(f, " / 1回あたり {stats}")?;
+            write!(f, "{}", tr!(" / per run: {stats}", " / 1回あたり {stats}"))?;
             let tail = self.tail();
             let rate = self.new_rate(tail);
             write!(
                 f,
-                " / 最後の {tail} 回で新しい状態を見つけた実行 {}.{}%",
-                rate / 10,
-                rate % 10
+                "{}",
+                tr!(
+                    " / of the last {tail} runs, {}.{}% found new states",
+                    " / 最後の {tail} 回で新しい状態を見つけた実行 {}.{}%",
+                    rate / 10,
+                    rate % 10
+                )
             )?;
         }
         Ok(())

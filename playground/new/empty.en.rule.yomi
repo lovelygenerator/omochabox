@@ -1,0 +1,27 @@
+// A game that only counts up. Edit it to make your own rules.
+
+// The state: name: type = initial value
+state {
+    count: int = 0
+}
+
+// Events: name(argument: type) "wording in the log"
+event {
+    Added(total: int) "one more (${total})"
+}
+
+// A command: runs when written in the script. s is the current state
+command add() {
+    s.count += 1
+    emit Added(s.count)
+}
+
+// A rule for every step is written as step name { … }
+
+// The ending: finish "result" if condition
+finish "clear" if s.count >= 3
+
+// The state, as printed by show in the script
+show {
+    "count: ${s.count}"
+}

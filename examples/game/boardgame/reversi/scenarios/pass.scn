@@ -1,0 +1,12 @@
+# 始めの局面から、8手の後に黒が置けなくなる(SPEC R-011)。パスは最も早くてもこの手数の後に起きる(12 章)
+place c4
+place c3
+place e6
+place b4
+place a4
+place a5
+place b2
+place a3       # 白の手の後、黒が置けない
+show
+place f4       # 続けて白が置く
+show

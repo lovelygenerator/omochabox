@@ -55,7 +55,7 @@ omochabox::Status::finished("finished")
 - **属性**は名前と値(整数か文字列)。得点・残機・死因など
 - **順位**は上位からの組の列。同順位は同じ組に入れます。順位のないゲームは付けません
 
-整形ログには `■ 終了: clear(score=1230 lives=2)`、順位があれば `順位 p4>p2=p3=p5>p1` と出ます。jsonl では `attributes` と `ranking` の項目になります。
+整形ログには `■ finished: clear (score=1230 lives=2)`、順位があれば `rank p4>p2=p3=p5>p1` と出ます。jsonl では `attributes` と `ranking` の項目になります。
 
 ラベルに値を詰めない理由は [15.2](15-naming.md#152-結果のラベルに値を詰めない)。
 

@@ -1,0 +1,6 @@
+# 投了と、決着の後の操作(SPEC R-020・4 章)
+place h8
+resign
+place h9       # もう決着した
+start renju
+resign

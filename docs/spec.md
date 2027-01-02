@@ -34,7 +34,8 @@
 |---|---|---|---|
 | `omochabox` | コア | `Outcome`・`RuleSet`・`StepRule` など。`#[rules]` を再公開 | `omochabox-macros` のみ |
 | `omochabox-macros` | コア(ビルド時) | `#[rules]` の proc-macro | syn / quote / proc-macro2 |
-| `omochabox-runtime` | ランタイム | `Runtime`・台本・ログ(`Narrate`)・CLI(`cli`)・テスト補助(`testing`)・状態遷移図(`diagram`)・同期(`sync`)・差分(`delta`)・通信(`net`) | `omochabox` |
+| `omochabox-bot` | 対戦相手 | 共通の形 `Bot`・先読み `search`・強さ `Skill`・対戦相手 `Npc` | `omochabox` |
+| `omochabox-runtime` | ランタイム | `Runtime`・台本・ログ(`Narrate`)・CLI(`cli`)・テスト補助(`testing`)・状態遷移図(`diagram`)・同期(`sync`)・差分(`delta`)・通信(`net`) | `omochabox`・`omochabox-bot` |
 | `omochabox-kit` | 部品 | 格子 `Grid` / `DynGrid`・乱数の流れ `streams::split`・予定表 `Agenda` | `omochabox` |
 | `omochabox-cli` | 道具 | メカニクスのカタログ・足場の生成・用語リンク(`cargo omochabox`) | なし |
 | `omochabox-bevy` / `omochabox-godot` | ブリッジ(workspace の外。crates.io には出さない) | Bevy / Godot の中でルールを動かす | `omochabox`・runtime・各エンジンのクレート |
@@ -49,7 +50,7 @@
 ```
 
 - 依存は一方向である。
-- ルールのファイルは、`omochabox` と部品の `omochabox-kit` だけを使う。見本では、`src/` のうち `main.rs`・`narration.rs` 以外がルールのファイルである。
+- ルールのファイルは、`omochabox` と部品の `omochabox-kit` だけを使う。見本では、`src/` のうち `main.rs`・`narration.rs`・`bot.rs` 以外がルールのファイルである。`bot.rs`(対戦相手)は `omochabox-bot` も使う。
 - ルールのファイルは、runtime・描画・入力・音に依存しない。`examples/misc/purity/tests/purity.rs` がソースを検査する。
 - ルールのクレートの実行時の依存に、外部のクレートはない。syn / quote / proc-macro2 はビルド時だけに使う。
 - ランタイムは、コアと別のクレートである。ブリッジや通信を足しても、ルールの側の依存は増えない。

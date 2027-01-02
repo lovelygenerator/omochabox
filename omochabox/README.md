@@ -1,9 +1,10 @@
-# omochabox(おもちゃ箱)
+# omochabox
 
-**面白さは、ルールにある。** ゲームのルール(メカニクス)だけを純粋関数で書き、
-画面がなくても動かせて、テストできて、再現できるようにする Rust のフレームワークです。
-このクレートはコアで、`Outcome`・`RuleSet`、ルール宣言マクロ `#[rules]` を持ちます。
-描画・入力・音・アセットは含みません。
+English | [日本語](https://github.com/lovelygenerator/omochabox/blob/main/omochabox/README.ja.md)
+
+**The fun is in the rules.** omochabox is a Rust framework for writing game rules (mechanics) as pure functions, so that
+you can run, test and replay them without a screen. This crate is the core: `Outcome`, `RuleSet` and the `#[rules]` macro.
+It has nothing to do with rendering, input, audio or assets.
 
 ```rust
 use omochabox::rules;
@@ -22,13 +23,13 @@ pub type Outcome = omochabox::Outcome<Counter, Event>;
 pub mod rules {
     use super::*;
 
-    /// 外から与える操作(コマンド)
+    /// A command: an action from outside
     #[rule(command)]
     pub fn add(state: Counter, amount: u32) -> Outcome {
         Outcome::only_event(Counter(state.0 + amount), Event::Added(amount))
     }
 
-    /// 毎ステップ order 順に適用されるルール
+    /// A step rule: applied every step, in `order`
     #[rule(on_step, order = 1)]
     pub fn tick(state: Counter) -> Outcome {
         Outcome::unchanged(state)
@@ -36,13 +37,14 @@ pub mod rules {
 }
 ```
 
-ルールの実行・台本・CLI・テスト補助は [`omochabox-runtime`](https://crates.io/crates/omochabox-runtime) にあります。
-使い方の全体(5分で試す)は[リポジトリの README](https://github.com/lovelygenerator/omochabox#readme)を見てください。
+Running the rules, scenario scripts, the CLI and the test helpers are in
+[`omochabox-runtime`](https://crates.io/crates/omochabox-runtime).
+For a walkthrough, see "Five-minute tour" in the [README of the repository](https://github.com/lovelygenerator/omochabox#readme).
 
-## ライセンス
+## License
 
-MIT OR Apache-2.0 のどちらかを選んで利用できます。
+Licensed under either of MIT or Apache-2.0, at your option.
 
-## リポジトリ
+## Repository
 
 https://github.com/lovelygenerator/omochabox

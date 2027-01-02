@@ -1,9 +1,10 @@
-//! 規約に反する宣言がコンパイルエラーになることを、利用者と同じ使い方(`omochabox` 経由)で確かめる
-//! doctest だけのモジュール(`cargo test --doc` のときだけコンパイルされ、ドキュメントには出ない)。
-//! 各例は `fn main` を自分で書く(書かないと全体が `main` に包まれ、`use super::*` が別の理由で失敗してしまう)。
-//! エラーの文言は `omochabox-macros` の単体テストで1件ずつ固定している。
+//! A doctest-only module that checks, the way a user would write it (through `omochabox`), that declarations
+//! breaking the conventions are compile errors. It is compiled only for `cargo test --doc` and does not
+//! appear in the documentation. Each example writes its own `fn main`: without it the whole example is wrapped
+//! in a `main`, and `use super::*` fails for an unrelated reason.
+//! The wording of each error is pinned by the unit tests of `omochabox-macros`.
 //!
-//! 比べる基準(これはコンパイルできる):
+//! The baseline (this one compiles):
 //!
 //! ```
 //! #[derive(Clone, Debug)]
@@ -25,7 +26,7 @@
 //! # fn main() {}
 //! ```
 //!
-//! 状態を参照で受け取る:
+//! Taking the state by reference:
 //!
 //! ```compile_fail
 //! #[derive(Clone, Debug)]
@@ -41,7 +42,7 @@
 //! # fn main() {}
 //! ```
 //!
-//! `on_step` に `order` がない:
+//! `on_step` without `order`:
 //!
 //! ```compile_fail
 //! #[derive(Clone, Debug)]
@@ -57,7 +58,7 @@
 //! # fn main() {}
 //! ```
 //!
-//! 台本の組み込みの語をコマンド名にする:
+//! Using a built-in script word as a command name:
 //!
 //! ```compile_fail
 //! #[derive(Clone, Debug)]
@@ -73,7 +74,7 @@
 //! # fn main() {}
 //! ```
 //!
-//! 番号の `derive(Arg)` に `prefix` がない:
+//! `derive(Arg)` for a numbered id without `prefix`:
 //!
 //! ```compile_fail
 //! #[derive(Clone, Copy, PartialEq, Eq, omochabox::Arg)]

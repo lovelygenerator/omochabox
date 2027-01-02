@@ -1,103 +1,103 @@
-[手番   0] > camp p1 v13  (行5)
+[手番   0] > camp p1 v13  (line 5)
          ・p1 が v13 に野営地
-[手番   0] > trail p1 e20  (行6)
+[手番   0] > trail p1 e20  (line 6)
          ・p1 が e20 に街道(費用なし)
-[手番   0] > camp p2 v10  (行7)
+[手番   0] > camp p2 v10  (line 7)
          ・p2 が v10 に野営地
-[手番   0] > trail p2 e16  (行8)
+[手番   0] > trail p2 e16  (line 8)
          ・p2 が e16 に街道(費用なし)
-[手番   0] > camp p3 v31  (行9)
+[手番   0] > camp p3 v31  (line 9)
          ・p3 が v31 に野営地
-[手番   0] > trail p3 e45  (行10)
+[手番   0] > trail p3 e45  (line 10)
          ・p3 が e45 に街道(費用なし)
-[手番   0] > camp p4 v42  (行11)
+[手番   0] > camp p4 v42  (line 11)
          ・p4 が v42 に野営地
-[手番   0] > trail p4 e60  (行12)
+[手番   0] > trail p4 e60  (line 12)
          ・p4 が e60 に街道(費用なし)
-[手番   0] > camp p4 v52  (行13)
+[手番   0] > camp p4 v52  (line 13)
          ・p4 が v52 に野営地
          ・p4 が最初の資源 spice=1
-[手番   0] > trail p4 e67  (行14)
+[手番   0] > trail p4 e67  (line 14)
          ・p4 が e67 に街道(費用なし)
-[手番   0] > camp p3 v33  (行15)
+[手番   0] > camp p3 v33  (line 15)
          ・p3 が v33 に野営地
          ・p3 が最初の資源 salt=1
-[手番   0] > trail p3 e49  (行16)
+[手番   0] > trail p3 e49  (line 16)
          ・p3 が e49 に街道(費用なし)
-[手番   0] > camp p2 v21  (行17)
+[手番   0] > camp p2 v21  (line 17)
          ・p2 が v21 に野営地
          ・p2 が最初の資源 salt=1,spice=1
-[手番   0] > trail p2 e32  (行18)
+[手番   0] > trail p2 e32  (line 18)
          ・p2 が e32 に街道(費用なし)
-[手番   0] > camp p1 v4  (行19)
+[手番   0] > camp p1 v4  (line 19)
          ・p1 が v4 に野営地
          ・p1 が最初の資源 copper=1
-[手番   0] > trail p1 e7  (行20)
+[手番   0] > trail p1 e7  (line 20)
          ・p1 が e7 に街道(費用なし)
          ・初期配置を終えた
          ・手番 1 p1
-[手番   1] > rig 1 1  (行24)
+[手番   1] > rig 1 1  (line 24)
          ・[仕込み] 次の目 1+1
-[手番   1] > roll p1  (行25)
+[手番   1] > roll p1  (line 25)
          ・p1 のサイコロ 1+1=2
          ・p4 が生産 spice=1
-[手番   1] > grant p1 salt=3,copper=1  (行26)
+[手番   1] > grant p1 salt=3,copper=1  (line 26)
          ・[仕込み] p1 に salt=3,copper=1
-[手番   1] > bank p1 copper copper  (行28)
+[手番   1] > bank p1 copper copper  (line 28)
          ・(無視: p1 交易の条件が誤り)
-[手番   1] > bank p1 salt water  (行30)
+[手番   1] > bank p1 salt water  (line 30)
          ・(無視: p1 資源が足りない)
-[手番   1] > grant p1 salt=1  (行31)
+[手番   1] > grant p1 salt=1  (line 31)
          ・[仕込み] p1 に salt=1
-[手番   1] > bank p1 salt water  (行32)
+[手番   1] > bank p1 salt water  (line 32)
          ・p1 の市場の交易: salt 4 枚 → water 1 枚
-[手番   1] > bank p1 copper cloth  (行34)
+[手番   1] > bank p1 copper cloth  (line 34)
          ・p1 の市場の交易: copper 2 枚 → cloth 1 枚
-[手番   1] > bank p1 water spice  (行36)
+[手番   1] > bank p1 water spice  (line 36)
          ・(無視: p1 資源が足りない)
-[手番   1] > pass p1  (行37)
+[手番   1] > pass p1  (line 37)
          ・p1 が手番 1 を終えた
          ・手番 2 p2
-[手番   2] > rig 1 1  (行39)
+[手番   2] > rig 1 1  (line 39)
          ・[仕込み] 次の目 1+1
-[手番   2] > roll p2  (行40)
+[手番   2] > roll p2  (line 40)
          ・p2 のサイコロ 1+1=2
          ・p4 が生産 spice=1
-[手番   2] > grant p2 salt=2  (行41)
+[手番   2] > grant p2 salt=2  (line 41)
          ・[仕込み] p2 に salt=2
-[手番   2] > bank p2 salt copper  (行42)
+[手番   2] > bank p2 salt copper  (line 42)
          ・p2 の市場の交易: salt 3 枚 → copper 1 枚
-[手番   2] > bank p2 spice cloth  (行44)
+[手番   2] > bank p2 spice cloth  (line 44)
          ・(無視: p2 資源が足りない)
-[手番   2] > pass p2  (行45)
+[手番   2] > pass p2  (line 45)
          ・p2 が手番 2 を終えた
          ・手番 3 p3
-[手番   3] > rig 1 1  (行47)
+[手番   3] > rig 1 1  (line 47)
          ・[仕込み] 次の目 1+1
-[手番   3] > roll p3  (行48)
+[手番   3] > roll p3  (line 48)
          ・p3 のサイコロ 1+1=2
          ・p4 が生産 spice=1
-[手番   3] > grant p3 spice=2,salt=2  (行49)
+[手番   3] > grant p3 spice=2,salt=2  (line 49)
          ・[仕込み] p3 に salt=2,spice=2
-[手番   3] > bank p3 salt water  (行50)
+[手番   3] > bank p3 salt water  (line 50)
          ・(無視: p3 資源が足りない)
-[手番   3] > bank p3 spice cloth  (行51)
+[手番   3] > bank p3 spice cloth  (line 51)
          ・p3 の市場の交易: spice 2 枚 → cloth 1 枚
-[手番   3] > pass p3  (行52)
+[手番   3] > pass p3  (line 52)
          ・p3 が手番 3 を終えた
          ・手番 4 p4
-[手番   4] > rig 1 1  (行54)
+[手番   4] > rig 1 1  (line 54)
          ・[仕込み] 次の目 1+1
-[手番   4] > roll p4  (行55)
+[手番   4] > roll p4  (line 55)
          ・p4 のサイコロ 1+1=2
          ・p4 が生産 spice=1
-[手番   4] > grant p4 cloth=18,water=3  (行56)
+[手番   4] > grant p4 cloth=18,water=3  (line 56)
          ・[仕込み] p4 に cloth=18,water=3
-[手番   4] > bank p4 water cloth  (行57)
+[手番   4] > bank p4 water cloth  (line 57)
          ・(無視: p4 銀行に足りない)
-[手番   4] > bank p4 water copper  (行58)
+[手番   4] > bank p4 water copper  (line 58)
          ・p4 の市場の交易: water 3 枚 → copper 1 枚
-[手番   4] > show  (行59)
+[手番   4] > show  (line 59)
          → 手番 4 p4(Main)  砂嵐 h10  銀行 salt=17,spice=14,water=19,copper=18  山札 23
          → 盤:
          →          h1 銅10    h2 織 3    h3 塩 9 

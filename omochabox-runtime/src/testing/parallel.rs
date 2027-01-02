@@ -1,4 +1,4 @@
-//! シードを分けて `Fuzz` を並列に流す([`parallel`])。
+//! Splits the seeds and runs `Fuzz` in parallel ([`parallel`]).
 
 use std::num::NonZeroUsize;
 use std::thread;
@@ -7,27 +7,27 @@ use omochabox::RuleSet;
 
 use super::FuzzRun;
 
-/// シードの列を `threads` 個のまとまりに分け、まとまりごとに `make`(`Fuzz` を組んで流す関数)を別のスレッドで呼ぶ。
-/// 結果はシードの順につなげて返すので、`Fuzz::seeds(seeds).run()` を1つのスレッドで流したのと同じ列になる
-/// (各シードの実行は互いに独立で、シードだけで決まるため)。
+/// Splits the seeds into `threads` groups and calls `make` (a function that builds and runs a `Fuzz`) for each group on its
+/// own thread. The results are joined in the order of the seeds, so they equal those of `Fuzz::seeds(seeds).run()` on one
+/// thread (each seed runs independently and is decided by the seed alone).
 ///
-/// `threads` が 0 なら、使えるコアの数(`std::thread::available_parallelism`)にする。
-/// `Fuzz` は遊び手や関数を借りて持てるのでスレッドをまたいで渡せない。そのため `Fuzz` そのものではなく、
-/// まとまりのシードを受け取って `Fuzz` を組み立てる関数を渡す。
+/// With `threads` = 0, it uses the number of available cores (`std::thread::available_parallelism`).
+/// A `Fuzz` can borrow bots and functions, so it cannot be passed across threads. That is why you pass a function that
+/// takes the seeds of a group and builds a `Fuzz`, and not the `Fuzz` itself.
 ///
-/// 注意: `Fuzz::command` の生成漏れの検査はまとまりごとに行う。まとまりが小さいと、別のまとまりでは
-/// 出たコマンドを「生成されない」と判定しうる。遊び手(`Fuzz::policy`)はこの検査をしない。
+/// Note: the check of `Fuzz::command` for commands that were never generated runs per group. With small groups, it may
+/// report a command that did appear in another group. Bots (`Fuzz::policy`) do not have this check.
 ///
 /// ```ignore
 /// let runs = testing::parallel(1..=1000, 0, |seeds| {
 ///     Fuzz::<Rules>::from_start(start).seeds(seeds).policy(Builders).run()
 /// });
-/// let tally = Tally::of(&runs); // 1つのスレッドで流したときと同じ集計
+/// let tally = Tally::of(&runs); // the same tally as on one thread
 /// ```
 ///
 /// # Panics
 ///
-/// `make` が panic したとき(不変条件が崩れたときなど)、そのまま panic する。
+/// If `make` panics (for example, because an invariant broke), this panics too.
 pub fn parallel<R, F>(
     seeds: impl IntoIterator<Item = u64>,
     threads: usize,
@@ -65,7 +65,7 @@ where
     })
 }
 
-/// シードを順を保ったまま `n` 個以下のまとまりに分ける(大きさの差は 1 以内。空のまとまりは作らない)。
+/// Splits the seeds, in order, into at most `n` groups (sizes differ by at most 1; no group is empty).
 fn chunk(seeds: &[u64], n: usize) -> Vec<Vec<u64>> {
     let n = n.clamp(1, seeds.len().max(1));
     let base = seeds.len() / n;

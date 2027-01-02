@@ -1,26 +1,26 @@
-[t   0] > train blue infantry  (行4)
+[t   0] > train blue infantry  (line 4)
          ・青が歩兵の生産を頼んだ
-[t   1] > train red infantry  (行5)
+[t   1] > train red infantry  (line 5)
          ・赤が歩兵の生産を頼んだ
-[t   8] > train blue archer  (行6)
+[t   8] > train blue archer  (line 6)
          ・青が弓兵の生産を頼んだ
-[t   8] > train red archer  (行7)
+[t   8] > train red archer  (line 7)
          ・赤が弓兵の生産を頼んだ
 [t  90]
          ・u1(青の歩兵)が(840,320)に現れた
 [t  91]
          ・u2(赤の歩兵)が(120,320)に現れた
-[t 120] > train blue cavalry  (行8)
+[t 120] > train blue cavalry  (line 8)
          ・青が騎兵の生産を頼んだ
-[t 120] > train red cavalry  (行9)
+[t 120] > train red cavalry  (line 9)
          ・赤が騎兵の生産を頼んだ
 [t 210]
          ・u3(青の弓兵)が(840,320)に現れた
 [t 211]
          ・u4(赤の弓兵)が(120,320)に現れた
-[t 276] > train blue infantry  (行10)
+[t 276] > train blue infantry  (line 10)
          ・青が歩兵の生産を頼んだ
-[t 282] > train red infantry  (行11)
+[t 282] > train red infantry  (line 11)
          ・赤が歩兵の生産を頼んだ
 [t 360]
          ・u5(青の騎兵)が(840,320)に現れた
@@ -30,21 +30,21 @@
          ・u7(青の歩兵)が(840,320)に現れた
 [t 451]
          ・u8(赤の歩兵)が(120,320)に現れた
-[t 452] > train red archer  (行12)
+[t 452] > train red archer  (line 12)
          ・赤が弓兵の生産を頼んだ
-[t 454] > train blue archer  (行13)
+[t 454] > train blue archer  (line 13)
          ・青が弓兵の生産を頼んだ
 [t 572]
          ・u9(赤の弓兵)が(120,320)に現れた
 [t 574]
          ・u10(青の弓兵)が(840,320)に現れた
-[t 693] > train blue cavalry  (行14)
+[t 693] > train blue cavalry  (line 14)
          ・青が騎兵の生産を頼んだ
-[t 704] > train red cavalry  (行15)
+[t 704] > train red cavalry  (line 15)
          ・赤が騎兵の生産を頼んだ
-[t 841] > train red infantry  (行16)
+[t 841] > train red infantry  (line 16)
          ・赤が歩兵の生産を頼んだ
-[t 842] > train blue infantry  (行17)
+[t 842] > train blue infantry  (line 17)
          ・青が歩兵の生産を頼んだ
 [t 843]
          ・u11(青の騎兵)が(840,320)に現れた
@@ -60,9 +60,9 @@
          ・u11(青の騎兵)は倒れた
 [t1027]
          ・u6(赤の騎兵)は倒れた
-[t1030] > train red archer  (行24)
+[t1030] > train red archer  (line 24)
          ・赤が弓兵の生産を頼んだ
-[t1032] > train blue archer  (行25)
+[t1032] > train blue archer  (line 25)
          ・青が弓兵の生産を頼んだ
 [t1052]
          ・u1(青の歩兵)は倒れた
@@ -76,41 +76,41 @@
          ・u15(赤の弓兵)が(120,320)に現れた
 [t1152]
          ・u16(青の弓兵)が(840,320)に現れた
-[t1261] > train red cavalry  (行26)
+[t1261] > train red cavalry  (line 26)
          ・赤が騎兵の生産を頼んだ
-[t1263] > train blue cavalry  (行27)
+[t1263] > train blue cavalry  (line 27)
          ・青が騎兵の生産を頼んだ
 [t1411]
          ・u17(赤の騎兵)が(120,320)に現れた
 [t1413]
          ・u18(青の騎兵)が(840,320)に現れた
-[t1414] > train blue infantry  (行28)
+[t1414] > train blue infantry  (line 28)
          ・青が歩兵の生産を頼んだ
-[t1417] > train red infantry  (行29)
+[t1417] > train red infantry  (line 29)
          ・赤が歩兵の生産を頼んだ
 [t1504]
          ・u19(青の歩兵)が(840,320)に現れた
 [t1507]
          ・u20(赤の歩兵)が(120,320)に現れた
-[t1592] > train blue archer  (行30)
+[t1592] > train blue archer  (line 30)
          ・青が弓兵の生産を頼んだ
-[t1595] > train red archer  (行31)
+[t1595] > train red archer  (line 31)
          ・赤が弓兵の生産を頼んだ
 [t1712]
          ・u21(青の弓兵)が(840,320)に現れた
 [t1715]
          ・u22(赤の弓兵)が(120,320)に現れた
-[t1832] > train red cavalry  (行32)
+[t1832] > train red cavalry  (line 32)
          ・赤が騎兵の生産を頼んだ
-[t1834] > train blue cavalry  (行33)
+[t1834] > train blue cavalry  (line 33)
          ・青が騎兵の生産を頼んだ
-[t1980] > train red infantry  (行34)
+[t1980] > train red infantry  (line 34)
          ・赤が歩兵の生産を頼んだ
 [t1982]
          ・u23(赤の騎兵)が(120,320)に現れた
 [t1984]
          ・u24(青の騎兵)が(840,320)に現れた
-[t1985] > train blue infantry  (行35)
+[t1985] > train blue infantry  (line 35)
          ・青が歩兵の生産を頼んだ
 [t2063]
          ・u12(赤の騎兵)は倒れた
@@ -126,9 +126,9 @@
          ・u2(赤の歩兵)は倒れた
 [t2145]
          ・u8(赤の歩兵)は倒れた
-[t2162] > train red archer  (行42)
+[t2162] > train red archer  (line 42)
          ・赤が弓兵の生産を頼んだ
-[t2164] > train blue archer  (行43)
+[t2164] > train blue archer  (line 43)
          ・青が弓兵の生産を頼んだ
 [t2185]
          ・u14(赤の歩兵)は倒れた
@@ -147,15 +147,15 @@
          ・u16(青の弓兵)は倒れた
 [t2373]
          ・u21(青の弓兵)は倒れた
-[t2401] > train red cavalry  (行44)
+[t2401] > train red cavalry  (line 44)
          ・赤が騎兵の生産を頼んだ
-[t2406] > train blue cavalry  (行45)
+[t2406] > train blue cavalry  (line 45)
          ・青が騎兵の生産を頼んだ
 [t2551]
          ・u29(赤の騎兵)が(120,320)に現れた
-[t2552] > train blue infantry  (行46)
+[t2552] > train blue infantry  (line 46)
          ・青が歩兵の生産を頼んだ
-[t2552] > train red infantry  (行47)
+[t2552] > train red infantry  (line 47)
          ・赤が歩兵の生産を頼んだ
 [t2556]
          ・u30(青の騎兵)が(840,320)に現れた
@@ -163,23 +163,23 @@
          ・u31(赤の歩兵)が(120,320)に現れた
 [t2646]
          ・u32(青の歩兵)が(840,320)に現れた
-[t2731] > train blue archer  (行48)
+[t2731] > train blue archer  (line 48)
          ・青が弓兵の生産を頼んだ
-[t2731] > train red archer  (行49)
+[t2731] > train red archer  (line 49)
          ・赤が弓兵の生産を頼んだ
 [t2851]
          ・u33(赤の弓兵)が(120,320)に現れた
          ・u34(青の弓兵)が(840,320)に現れた
-[t2970] > train red cavalry  (行50)
+[t2970] > train red cavalry  (line 50)
          ・赤が騎兵の生産を頼んだ
-[t2970] > train blue cavalry  (行51)
+[t2970] > train blue cavalry  (line 51)
          ・青が騎兵の生産を頼んだ
 [t3120]
          ・u35(赤の騎兵)が(120,320)に現れた
          ・u36(青の騎兵)が(840,320)に現れた
-[t3122] > train blue infantry  (行52)
+[t3122] > train blue infantry  (line 52)
          ・青が歩兵の生産を頼んだ
-[t3126] > train red infantry  (行53)
+[t3126] > train red infantry  (line 53)
          ・赤が歩兵の生産を頼んだ
 [t3212]
          ・u37(青の歩兵)が(840,320)に現れた
@@ -193,9 +193,9 @@
          ・u36(青の騎兵)は倒れた
 [t3292]
          ・u23(赤の騎兵)は倒れた
-[t3305] > train red archer  (行60)
+[t3305] > train red archer  (line 60)
          ・赤が弓兵の生産を頼んだ
-[t3307] > train blue archer  (行61)
+[t3307] > train blue archer  (line 61)
          ・青が弓兵の生産を頼んだ
 [t3332]
          ・u20(赤の歩兵)は倒れた
@@ -213,15 +213,15 @@
          ・u28(青の弓兵)は倒れた
 [t3475]
          ・u34(青の弓兵)は倒れた
-[t3541] > train red cavalry  (行62)
+[t3541] > train red cavalry  (line 62)
          ・赤が騎兵の生産を頼んだ
-[t3544] > train blue cavalry  (行63)
+[t3544] > train blue cavalry  (line 63)
          ・青が騎兵の生産を頼んだ
-[t3690] > train blue infantry  (行64)
+[t3690] > train blue infantry  (line 64)
          ・青が歩兵の生産を頼んだ
 [t3691]
          ・u41(赤の騎兵)が(120,320)に現れた
-[t3692] > train red infantry  (行65)
+[t3692] > train red infantry  (line 65)
          ・赤が歩兵の生産を頼んだ
 [t3694]
          ・u42(青の騎兵)が(840,320)に現れた
@@ -229,25 +229,25 @@
          ・u43(赤の歩兵)が(120,320)に現れた
 [t3784]
          ・u44(青の歩兵)が(840,320)に現れた
-[t3873] > train blue archer  (行66)
+[t3873] > train blue archer  (line 66)
          ・青が弓兵の生産を頼んだ
-[t3880] > train red archer  (行67)
+[t3880] > train red archer  (line 67)
          ・赤が弓兵の生産を頼んだ
 [t3993]
          ・u45(青の弓兵)が(840,320)に現れた
 [t4000]
          ・u46(赤の弓兵)が(120,320)に現れた
-[t4113] > train blue cavalry  (行68)
+[t4113] > train blue cavalry  (line 68)
          ・青が騎兵の生産を頼んだ
-[t4119] > train red cavalry  (行69)
+[t4119] > train red cavalry  (line 69)
          ・赤が騎兵の生産を頼んだ
 [t4263]
          ・u47(青の騎兵)が(840,320)に現れた
-[t4268] > train red infantry  (行70)
+[t4268] > train red infantry  (line 70)
          ・赤が歩兵の生産を頼んだ
 [t4269]
          ・u48(赤の騎兵)が(120,320)に現れた
-[t4271] > train blue infantry  (行71)
+[t4271] > train blue infantry  (line 71)
          ・青が歩兵の生産を頼んだ
 [t4354]
          ・u29(赤の騎兵)は倒れた
@@ -261,9 +261,9 @@
          ・u47(青の騎兵)は倒れた
 [t4414]
          ・u35(赤の騎兵)は倒れた
-[t4440] > train red archer  (行78)
+[t4440] > train red archer  (line 78)
          ・赤が弓兵の生産を頼んだ
-[t4442] > train blue archer  (行79)
+[t4442] > train blue archer  (line 79)
          ・青が弓兵の生産を頼んだ
 [t4454]
          ・u31(赤の歩兵)は倒れた
@@ -281,15 +281,15 @@
          ・u40(青の弓兵)は倒れた
 [t4582]
          ・u45(青の弓兵)は倒れた
-[t4680] > train blue cavalry  (行80)
+[t4680] > train blue cavalry  (line 80)
          ・青が騎兵の生産を頼んだ
-[t4695] > train red cavalry  (行81)
+[t4695] > train red cavalry  (line 81)
          ・赤が騎兵の生産を頼んだ
 [t4830]
          ・u53(青の騎兵)が(840,320)に現れた
-[t4831] > train red infantry  (行82)
+[t4831] > train red infantry  (line 82)
          ・赤が歩兵の生産を頼んだ
-[t4836] > train blue infantry  (行83)
+[t4836] > train blue infantry  (line 83)
          ・青が歩兵の生産を頼んだ
 [t4845]
          ・u54(赤の騎兵)が(120,320)に現れた
@@ -297,25 +297,25 @@
          ・u55(青の歩兵)が(840,320)に現れた
 [t4935]
          ・u56(赤の歩兵)が(120,320)に現れた
-[t5011] > train red archer  (行84)
+[t5011] > train red archer  (line 84)
          ・赤が弓兵の生産を頼んだ
-[t5012] > train blue archer  (行85)
+[t5012] > train blue archer  (line 85)
          ・青が弓兵の生産を頼んだ
 [t5131]
          ・u57(赤の弓兵)が(120,320)に現れた
 [t5132]
          ・u58(青の弓兵)が(840,320)に現れた
-[t5250] > train blue cavalry  (行86)
+[t5250] > train blue cavalry  (line 86)
          ・青が騎兵の生産を頼んだ
-[t5251] > train red cavalry  (行87)
+[t5251] > train red cavalry  (line 87)
          ・赤が騎兵の生産を頼んだ
 [t5400]
          ・u59(青の騎兵)が(840,320)に現れた
 [t5401]
          ・u60(赤の騎兵)が(120,320)に現れた
-[t5402] > train red infantry  (行88)
+[t5402] > train red infantry  (line 88)
          ・赤が歩兵の生産を頼んだ
-[t5407] > train blue infantry  (行89)
+[t5407] > train blue infantry  (line 89)
          ・青が歩兵の生産を頼んだ
 [t5490]
          ・u41(赤の騎兵)は倒れた
@@ -327,7 +327,7 @@
          ・u48(赤の騎兵)は倒れた
 [t5548]
          ・u53(青の騎兵)は倒れた
-[t5556] > train red infantry  (行96)
+[t5556] > train red infantry  (line 96)
          ・赤が歩兵の生産を頼んだ
 [t5565]
          ・u15(赤の弓兵)は倒れた
@@ -335,7 +335,7 @@
          ・u59(青の騎兵)は倒れた
 [t5578]
          ・u50(青の歩兵)は倒れた
-[t5582] > train blue archer  (行97)
+[t5582] > train blue archer  (line 97)
          ・青が弓兵の生産を頼んだ
 [t5608]
          ・u55(青の歩兵)は倒れた
@@ -347,39 +347,39 @@
          ・u63(赤の歩兵)が(120,320)に現れた
 [t5702]
          ・u64(青の弓兵)が(840,320)に現れた
-[t5794] > train red cavalry  (行98)
+[t5794] > train red cavalry  (line 98)
          ・赤が騎兵の生産を頼んだ
-[t5822] > train blue cavalry  (行99)
+[t5822] > train blue cavalry  (line 99)
          ・青が騎兵の生産を頼んだ
-[t5940] > train red infantry  (行100)
+[t5940] > train red infantry  (line 100)
          ・赤が歩兵の生産を頼んだ
 [t5944]
          ・u65(赤の騎兵)が(120,320)に現れた
 [t5972]
          ・u66(青の騎兵)が(840,320)に現れた
-[t5974] > train blue infantry  (行101)
+[t5974] > train blue infantry  (line 101)
          ・青が歩兵の生産を頼んだ
 [t6034]
          ・u67(赤の歩兵)が(120,320)に現れた
 [t6064]
          ・u68(青の歩兵)が(840,320)に現れた
-[t6120] > train red archer  (行102)
+[t6120] > train red archer  (line 102)
          ・赤が弓兵の生産を頼んだ
-[t6151] > train blue archer  (行103)
+[t6151] > train blue archer  (line 103)
          ・青が弓兵の生産を頼んだ
 [t6240]
          ・u69(赤の弓兵)が(120,320)に現れた
 [t6271]
          ・u70(青の弓兵)が(840,320)に現れた
-[t6366] > train red cavalry  (行104)
+[t6366] > train red cavalry  (line 104)
          ・赤が騎兵の生産を頼んだ
-[t6408] > train blue cavalry  (行105)
+[t6408] > train blue cavalry  (line 105)
          ・青が騎兵の生産を頼んだ
 [t6516]
          ・u71(赤の騎兵)が(120,320)に現れた
-[t6523] > train red infantry  (行106)
+[t6523] > train red infantry  (line 106)
          ・赤が歩兵の生産を頼んだ
-[t6544] > train blue infantry  (行107)
+[t6544] > train blue infantry  (line 107)
          ・青が歩兵の生産を頼んだ
 [t6558]
          ・u72(青の騎兵)が(840,320)に現れた
@@ -395,11 +395,11 @@
          ・u72(青の騎兵)は倒れた
 [t6687]
          ・u60(赤の騎兵)は倒れた
-[t6690] > train red archer  (行114)
+[t6690] > train red archer  (line 114)
          ・赤が弓兵の生産を頼んだ
 [t6727]
          ・u43(赤の歩兵)は倒れた
-[t6727] > train blue archer  (行115)
+[t6727] > train blue archer  (line 115)
          ・青が弓兵の生産を頼んだ
 [t6758]
          ・u49(赤の歩兵)は倒れた
@@ -415,43 +415,43 @@
          ・u76(青の弓兵)が(840,320)に現れた
 [t6871]
          ・u64(青の弓兵)は倒れた
-[t6930] > train red cavalry  (行116)
+[t6930] > train red cavalry  (line 116)
          ・赤が騎兵の生産を頼んだ
 [t6931]
          ・u70(青の弓兵)は倒れた
-[t6960] > train blue cavalry  (行117)
+[t6960] > train blue cavalry  (line 117)
          ・青が騎兵の生産を頼んだ
 [t7080]
          ・u77(赤の騎兵)が(120,320)に現れた
-[t7080] > train red infantry  (行118)
+[t7080] > train red infantry  (line 118)
          ・赤が歩兵の生産を頼んだ
 [t7110]
          ・u78(青の騎兵)が(840,320)に現れた
-[t7114] > train blue infantry  (行119)
+[t7114] > train blue infantry  (line 119)
          ・青が歩兵の生産を頼んだ
 [t7170]
          ・u79(赤の歩兵)が(120,320)に現れた
 [t7204]
          ・u80(青の歩兵)が(840,320)に現れた
-[t7262] > train red archer  (行120)
+[t7262] > train red archer  (line 120)
          ・赤が弓兵の生産を頼んだ
-[t7309] > train blue archer  (行121)
+[t7309] > train blue archer  (line 121)
          ・青が弓兵の生産を頼んだ
 [t7382]
          ・u81(赤の弓兵)が(120,320)に現れた
 [t7429]
          ・u82(青の弓兵)が(840,320)に現れた
-[t7502] > train red cavalry  (行122)
+[t7502] > train red cavalry  (line 122)
          ・赤が騎兵の生産を頼んだ
-[t7532] > train blue cavalry  (行123)
+[t7532] > train blue cavalry  (line 123)
          ・青が騎兵の生産を頼んだ
 [t7652]
          ・u83(赤の騎兵)が(120,320)に現れた
-[t7654] > train red infantry  (行124)
+[t7654] > train red infantry  (line 124)
          ・赤が歩兵の生産を頼んだ
 [t7682]
          ・u84(青の騎兵)が(840,320)に現れた
-[t7684] > train blue infantry  (行125)
+[t7684] > train blue infantry  (line 125)
          ・青が歩兵の生産を頼んだ
 [t7744]
          ・u85(赤の歩兵)が(120,320)に現れた
@@ -463,13 +463,13 @@
          ・u84(青の騎兵)は倒れた
 [t7816]
          ・u65(赤の騎兵)は倒れた
-[t7833] > train red archer  (行144)
+[t7833] > train red archer  (line 144)
          ・赤が弓兵の生産を頼んだ
 [t7839]
          ・u74(青の歩兵)は倒れた
 [t7852]
          ・u80(青の歩兵)は倒れた
-[t7863] > train blue archer  (行145)
+[t7863] > train blue archer  (line 145)
          ・青が弓兵の生産を頼んだ
 [t7866]
          ・u71(赤の騎兵)は倒れた
@@ -485,14 +485,14 @@
          ・u77(赤の騎兵)は倒れた
 [t7990]
          ・u88(青の弓兵)は倒れた
-[t8072] > train red cavalry  (行146)
+[t8072] > train red cavalry  (line 146)
          ・赤が騎兵の生産を頼んだ
-[t8102] > train blue cavalry  (行147)
+[t8102] > train blue cavalry  (line 147)
          ・青が騎兵の生産を頼んだ
 [t8130]
          ・決着: 赤の勝ち(拠点 赤 400 / 青 0)
-         ■ 終了: red_win(red=400 blue=0 tick=8130 順位 red>blue)
-[t8130] > show  (行149)
+         ■ finished: red_win (red=400 blue=0 tick=8130 rank red>blue)
+[t8130] > show  (line 149)
          → 赤の拠点 400/400 お金 20 生産 騎兵(58)
          → 青の拠点 0/400 お金 10 生産 騎兵(28)
          → u27(赤の弓兵) (288,320) 体力 3/35 待機 待ち 0

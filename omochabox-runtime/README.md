@@ -1,19 +1,23 @@
 # omochabox-runtime
 
-[`omochabox`](https://crates.io/crates/omochabox) で書いたルールを実行し、外周を組むクレートです。ルールは書きません。
+English | [日本語](https://github.com/lovelygenerator/omochabox/blob/main/omochabox-runtime/README.ja.md)
 
-- `Runtime`: ルールを実行して状態を保存するアダプタ(標準は `ValueRuntime`)。`Recorded` と `replay` でコマンド列から再現できる
-- 台本(`.scn`)・実行ログ(テキスト / JSON Lines)・CLI(`cli::main`)
-- `testing::Fuzz`: 固定シードのランダム操作列で不変条件と決定論を確かめるテスト補助
-- `diagram::Diagram`: ルールから状態遷移図(Mermaid)を生成
-- `sync`: オンライン対応の土台(コマンドの並び順規則・状態ハッシュ・スナップショット)
+Runs rules written with [`omochabox`](https://crates.io/crates/omochabox) and builds everything around them. It contains no
+rules of its own.
 
-使い方の全体(5分で試す)は[リポジトリの README](https://github.com/lovelygenerator/omochabox#readme)を見てください。
+- `Runtime`: an adapter that runs the rules and stores the state (`ValueRuntime` by default). `Recorded` and `replay`
+  reproduce a game from its commands
+- Scenario scripts (`.scn`), logs (text and JSON Lines) and a CLI (`cli::main`)
+- `testing::Fuzz`: checks invariants and determinism with random command sequences from fixed seeds
+- `diagram::Diagram`: generates a state diagram (Mermaid) from the rules
+- `sync`: the basis for online play (ordering of commands, state hashes, snapshots)
 
-## ライセンス
+For a walkthrough, see "Five-minute tour" in the [README of the repository](https://github.com/lovelygenerator/omochabox#readme).
 
-MIT OR Apache-2.0 のどちらかを選んで利用できます。
+## License
 
-## リポジトリ
+Licensed under either of MIT or Apache-2.0, at your option.
+
+## Repository
 
 https://github.com/lovelygenerator/omochabox

@@ -1,64 +1,64 @@
-[手番   0] > setup p1 5 1 fixed 10 0  (行4)
+[手番   0] > setup p1 5 1 fixed 10 0  (line 4)
          ・(無視: p1 設定が範囲の外)
-[手番   0] > setup p1 4 1 fixed 2 0  (行5)
+[手番   0] > setup p1 4 1 fixed 2 0  (line 5)
          ・(無視: p1 設定が範囲の外)
-[手番   0] > setup p3 4 1 fixed 10 0  (行6)
+[手番   0] > setup p3 4 1 fixed 10 0  (line 6)
          ・卓を設定: 4人 シード1 盤 fixed 目標 10点 上限なし
-[手番   0] > camp p2 v10  (行8)
+[手番   0] > camp p2 v10  (line 8)
          ・(無視: p2 手番ではない)
-[手番   0] > trail p1 e20  (行10)
+[手番   0] > trail p1 e20  (line 10)
          ・(無視: p1 今の局面では受け付けない)
-[手番   0] > camp p1 v13  (行11)
+[手番   0] > camp p1 v13  (line 11)
          ・p1 が v13 に野営地
-[手番   0] > trail p1 e1  (行13)
+[手番   0] > trail p1 e1  (line 13)
          ・(無視: p1 つながっていない)
-[手番   0] > camp p1 v9  (行15)
+[手番   0] > camp p1 v9  (line 15)
          ・(無視: p1 今の局面では受け付けない)
-[手番   0] > trail p1 e20  (行16)
+[手番   0] > trail p1 e20  (line 16)
          ・p1 が e20 に街道(費用なし)
-[手番   0] > camp p2 v9  (行18)
+[手番   0] > camp p2 v9  (line 18)
          ・(無視: p2 隣に建物がある)
-[手番   0] > camp p2 v13  (行19)
+[手番   0] > camp p2 v13  (line 19)
          ・(無視: p2 もう置いてある)
-[手番   0] > camp p2 v10  (行20)
+[手番   0] > camp p2 v10  (line 20)
          ・p2 が v10 に野営地
-[手番   0] > trail p2 e16  (行21)
+[手番   0] > trail p2 e16  (line 21)
          ・p2 が e16 に街道(費用なし)
-[手番   0] > camp p3 v31  (行22)
+[手番   0] > camp p3 v31  (line 22)
          ・p3 が v31 に野営地
-[手番   0] > trail p3 e45  (行23)
+[手番   0] > trail p3 e45  (line 23)
          ・p3 が e45 に街道(費用なし)
-[手番   0] > camp p4 v42  (行24)
+[手番   0] > camp p4 v42  (line 24)
          ・p4 が v42 に野営地
-[手番   0] > trail p4 e60  (行25)
+[手番   0] > trail p4 e60  (line 25)
          ・p4 が e60 に街道(費用なし)
-[手番   0] > camp p3 v33  (行27)
+[手番   0] > camp p3 v33  (line 27)
          ・(無視: p3 手番ではない)
-[手番   0] > camp p4 v52  (行28)
+[手番   0] > camp p4 v52  (line 28)
          ・p4 が v52 に野営地
          ・p4 が最初の資源 spice=1
-[手番   0] > trail p4 e67  (行29)
+[手番   0] > trail p4 e67  (line 29)
          ・p4 が e67 に街道(費用なし)
-[手番   0] > camp p3 v33  (行30)
+[手番   0] > camp p3 v33  (line 30)
          ・p3 が v33 に野営地
          ・p3 が最初の資源 salt=1
-[手番   0] > trail p3 e49  (行31)
+[手番   0] > trail p3 e49  (line 31)
          ・p3 が e49 に街道(費用なし)
-[手番   0] > camp p2 v21  (行32)
+[手番   0] > camp p2 v21  (line 32)
          ・p2 が v21 に野営地
          ・p2 が最初の資源 salt=1,spice=1
-[手番   0] > trail p2 e32  (行33)
+[手番   0] > trail p2 e32  (line 33)
          ・p2 が e32 に街道(費用なし)
-[手番   0] > setup p1 3 9 fixed 10 0  (行35)
+[手番   0] > setup p1 3 9 fixed 10 0  (line 35)
          ・(無視: p1 もう配置を始めている)
-[手番   0] > camp p1 v4  (行36)
+[手番   0] > camp p1 v4  (line 36)
          ・p1 が v4 に野営地
          ・p1 が最初の資源 copper=1
-[手番   0] > trail p1 e7  (行37)
+[手番   0] > trail p1 e7  (line 37)
          ・p1 が e7 に街道(費用なし)
          ・初期配置を終えた
          ・手番 1 p1
-[手番   1] > show  (行38)
+[手番   1] > show  (line 38)
          → 手番 1 p1(BeforeRoll)  砂嵐 h10  銀行 salt=18,spice=18,cloth=20,water=20,copper=19  山札 23
          → 盤:
          →          h1 銅10    h2 織 3    h3 塩 9 

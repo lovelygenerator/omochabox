@@ -1,6 +1,6 @@
 [package]
 name = "omochabox-macros"
-description = "The #[rules] and derive(Arg) macros for omochabox; use them through the omochabox crate. omochabox のルール宣言マクロ"
+description = "The #[rules] and derive(Arg) macros for omochabox; use them through the omochabox crate"
 version.workspace = true
 edition.workspace = true
 license.workspace = true

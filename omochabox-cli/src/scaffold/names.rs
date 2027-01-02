@@ -1,6 +1,6 @@
-//! 生成する識別子の名前: 使える名前の判定と、表記の変換。
+//! Names of generated identifiers: checking whether a name can be used, and converting between styles.
 
-/// Rust の予約語(識別子にできない語)
+/// The keywords of Rust (words that cannot be identifiers)
 const KEYWORDS: &[&str] = &[
     "as", "async", "await", "break", "const", "continue", "crate", "dyn", "else", "enum", "extern",
     "false", "fn", "for", "if", "impl", "in", "let", "loop", "match", "mod", "move", "mut", "pub",
@@ -9,12 +9,13 @@ const KEYWORDS: &[&str] = &[
     "try", "typeof", "unsized", "virtual", "yield",
 ];
 
-/// 台本の組み込みの語(コマンド名にできない)
+/// The built-in words of scripts (they cannot be command names)
 const SCRIPT_WORDS: &[&str] = &[
     "step", "turn", "show", "advance", "repeat", "def", "call", "end",
 ];
 
-/// snake_case の識別子か(英小文字で始まり、英小文字・数字・`_`)。予約語と台本の語は除く。
+/// Whether it is a snake_case identifier (starts with a lowercase letter; only lowercase letters, digits and `_`), and not
+/// a keyword or a word of scripts.
 pub fn is_name(s: &str) -> bool {
     let mut chars = s.chars();
     matches!(chars.next(), Some('a'..='z'))
@@ -24,7 +25,7 @@ pub fn is_name(s: &str) -> bool {
         && camel(s) != "Self" // `self_` などは列挙子にできない
 }
 
-/// snake_case を CamelCase にする(`closed_door` → `ClosedDoor`)。
+/// Turns snake_case into CamelCase (`closed_door` → `ClosedDoor`).
 pub fn camel(s: &str) -> String {
     s.split('_')
         .filter(|p| !p.is_empty())

@@ -1,147 +1,147 @@
-[手番   0] > setup p1 2 7 fixed 10 0  (行3)
+[手番   0] > setup p1 2 7 fixed 10 0  (line 3)
          ・卓を設定: 2人 シード7 盤 fixed 目標 10点 上限なし
-[手番   0] > camp p3 v1  (行5)
+[手番   0] > camp p3 v1  (line 5)
          ・(無視: p3 その席はない)
-[手番   0] > grant p4 salt=1  (行6)
+[手番   0] > grant p4 salt=1  (line 6)
          ・(無視: p4 その席はない)
-[手番   0] > camp p1 v99  (行8)
+[手番   0] > camp p1 v99  (line 8)
          ・(無視: p1 その場所はない)
-[手番   0] > camp p1 v13  (行9)
+[手番   0] > camp p1 v13  (line 9)
          ・p1 が v13 に野営地
-[手番   0] > trail p1 e99  (行10)
+[手番   0] > trail p1 e99  (line 10)
          ・(無視: p1 その場所はない)
-[手番   0] > trail p1 e20  (行11)
+[手番   0] > trail p1 e20  (line 11)
          ・p1 が e20 に街道(費用なし)
-[手番   0] > camp p2 v10  (行12)
+[手番   0] > camp p2 v10  (line 12)
          ・p2 が v10 に野営地
-[手番   0] > trail p2 e16  (行13)
+[手番   0] > trail p2 e16  (line 13)
          ・p2 が e16 に街道(費用なし)
-[手番   0] > camp p2 v21  (行14)
+[手番   0] > camp p2 v21  (line 14)
          ・p2 が v21 に野営地
          ・p2 が最初の資源 salt=1,spice=1
-[手番   0] > trail p2 e32  (行15)
+[手番   0] > trail p2 e32  (line 15)
          ・p2 が e32 に街道(費用なし)
-[手番   0] > camp p1 v4  (行16)
+[手番   0] > camp p1 v4  (line 16)
          ・p1 が v4 に野営地
          ・p1 が最初の資源 copper=1
-[手番   0] > trail p1 e7  (行17)
+[手番   0] > trail p1 e7  (line 17)
          ・p1 が e7 に街道(費用なし)
          ・初期配置を終えた
          ・手番 1 p1
-[手番   1] > pass p3  (行19)
+[手番   1] > pass p3  (line 19)
          ・(無視: p3 その席はない)
-[手番   1] > rig 5 6  (行20)
+[手番   1] > rig 5 6  (line 20)
          ・[仕込み] 次の目 5+6
-[手番   1] > roll p1  (行21)
+[手番   1] > roll p1  (line 21)
          ・p1 のサイコロ 5+6=11
-[手番   1] > grant p1 cloth=1,water=1,copper=1  (行23)
+[手番   1] > grant p1 cloth=1,water=1,copper=1  (line 23)
          ・[仕込み] p1 に cloth=1,water=1,copper=1
-[手番   1] > stack plenty  (行24)
+[手番   1] > stack plenty  (line 24)
          ・[仕込み] 山札の先頭を plenty に
-[手番   1] > buy p1  (行25)
+[手番   1] > buy p1  (line 25)
          ・p1 が計画カード plenty を買った
-[手番   1] > pass p1  (行26)
+[手番   1] > pass p1  (line 26)
          ・p1 が手番 1 を終えた
          ・手番 2 p2
-[手番   2] > rig 5 6  (行27)
+[手番   2] > rig 5 6  (line 27)
          ・[仕込み] 次の目 5+6
-[手番   2] > roll p2  (行28)
+[手番   2] > roll p2  (line 28)
          ・p2 のサイコロ 5+6=11
-[手番   2] > pass p2  (行29)
+[手番   2] > pass p2  (line 29)
          ・p2 が手番 2 を終えた
          ・手番 3 p1
-[手番   3] > rig 5 6  (行30)
+[手番   3] > rig 5 6  (line 30)
          ・[仕込み] 次の目 5+6
-[手番   3] > roll p1  (行31)
+[手番   3] > roll p1  (line 31)
          ・p1 のサイコロ 5+6=11
-[手番   3] > grant p2 spice=18  (行33)
+[手番   3] > grant p2 spice=18  (line 33)
          ・[仕込み] p2 に spice=18
-[手番   3] > plenty p1 spice=2  (行35)
+[手番   3] > plenty p1 spice=2  (line 35)
          ・(無視: p1 銀行に足りない)
-[手番   3] > grant p2 spice=2  (行37)
+[手番   3] > grant p2 spice=2  (line 37)
          ・(無視: p2 銀行に足りない)
-[手番   3] > plenty p1 spice=1,salt=1  (行38)
+[手番   3] > plenty p1 spice=1,salt=1  (line 38)
          ・p1 が豊作で salt=1,spice=1
-[手番   3] > grant p1 cloth=1,water=1,copper=1  (行41 1/22)
+[手番   3] > grant p1 cloth=1,water=1,copper=1  (line 41, 1/22)
          ・[仕込み] p1 に cloth=1,water=1,copper=1
-[手番   3] > buy p1  (行42 1/22)
+[手番   3] > buy p1  (line 42, 1/22)
          ・p1 が計画カード monument を買った
-[手番   3] > grant p1 cloth=1,water=1,copper=1  (行41 2/22)
+[手番   3] > grant p1 cloth=1,water=1,copper=1  (line 41, 2/22)
          ・[仕込み] p1 に cloth=1,water=1,copper=1
-[手番   3] > buy p1  (行42 2/22)
+[手番   3] > buy p1  (line 42, 2/22)
          ・p1 が計画カード guard を買った
-[手番   3] > grant p1 cloth=1,water=1,copper=1  (行41 3/22)
+[手番   3] > grant p1 cloth=1,water=1,copper=1  (line 41, 3/22)
          ・[仕込み] p1 に cloth=1,water=1,copper=1
-[手番   3] > buy p1  (行42 3/22)
+[手番   3] > buy p1  (line 42, 3/22)
          ・p1 が計画カード guard を買った
-[手番   3] > grant p1 cloth=1,water=1,copper=1  (行41 4/22)
+[手番   3] > grant p1 cloth=1,water=1,copper=1  (line 41, 4/22)
          ・[仕込み] p1 に cloth=1,water=1,copper=1
-[手番   3] > buy p1  (行42 4/22)
+[手番   3] > buy p1  (line 42, 4/22)
          ・p1 が計画カード monument を買った
-[手番   3] > grant p1 cloth=1,water=1,copper=1  (行41 5/22)
+[手番   3] > grant p1 cloth=1,water=1,copper=1  (line 41, 5/22)
          ・[仕込み] p1 に cloth=1,water=1,copper=1
-[手番   3] > buy p1  (行42 5/22)
+[手番   3] > buy p1  (line 42, 5/22)
          ・p1 が計画カード guard を買った
-         … 同じ2行の組が 4 回(行41〜42 6〜9/22)
-[手番   3] > grant p1 cloth=1,water=1,copper=1  (行41 10/22)
+         … same 2 lines, 4 times (lines 41-42, 6-9 of 22)
+[手番   3] > grant p1 cloth=1,water=1,copper=1  (line 41, 10/22)
          ・[仕込み] p1 に cloth=1,water=1,copper=1
-[手番   3] > buy p1  (行42 10/22)
+[手番   3] > buy p1  (line 42, 10/22)
          ・p1 が計画カード hoard を買った
-[手番   3] > grant p1 cloth=1,water=1,copper=1  (行41 11/22)
+[手番   3] > grant p1 cloth=1,water=1,copper=1  (line 41, 11/22)
          ・[仕込み] p1 に cloth=1,water=1,copper=1
-[手番   3] > buy p1  (行42 11/22)
+[手番   3] > buy p1  (line 42, 11/22)
          ・p1 が計画カード hoard を買った
-[手番   3] > grant p1 cloth=1,water=1,copper=1  (行41 12/22)
+[手番   3] > grant p1 cloth=1,water=1,copper=1  (line 41, 12/22)
          ・[仕込み] p1 に cloth=1,water=1,copper=1
-[手番   3] > buy p1  (行42 12/22)
+[手番   3] > buy p1  (line 42, 12/22)
          ・p1 が計画カード guard を買った
-[手番   3] > grant p1 cloth=1,water=1,copper=1  (行41 13/22)
+[手番   3] > grant p1 cloth=1,water=1,copper=1  (line 41, 13/22)
          ・[仕込み] p1 に cloth=1,water=1,copper=1
-[手番   3] > buy p1  (行42 13/22)
+[手番   3] > buy p1  (line 42, 13/22)
          ・p1 が計画カード paving を買った
-[手番   3] > grant p1 cloth=1,water=1,copper=1  (行41 14/22)
+[手番   3] > grant p1 cloth=1,water=1,copper=1  (line 41, 14/22)
          ・[仕込み] p1 に cloth=1,water=1,copper=1
-[手番   3] > buy p1  (行42 14/22)
+[手番   3] > buy p1  (line 42, 14/22)
          ・p1 が計画カード monument を買った
-[手番   3] > grant p1 cloth=1,water=1,copper=1  (行41 15/22)
+[手番   3] > grant p1 cloth=1,water=1,copper=1  (line 41, 15/22)
          ・[仕込み] p1 に cloth=1,water=1,copper=1
-[手番   3] > buy p1  (行42 15/22)
+[手番   3] > buy p1  (line 42, 15/22)
          ・p1 が計画カード guard を買った
-[手番   3] > grant p1 cloth=1,water=1,copper=1  (行41 16/22)
+[手番   3] > grant p1 cloth=1,water=1,copper=1  (line 41, 16/22)
          ・[仕込み] p1 に cloth=1,water=1,copper=1
-[手番   3] > buy p1  (行42 16/22)
+[手番   3] > buy p1  (line 42, 16/22)
          ・p1 が計画カード paving を買った
-[手番   3] > grant p1 cloth=1,water=1,copper=1  (行41 17/22)
+[手番   3] > grant p1 cloth=1,water=1,copper=1  (line 41, 17/22)
          ・[仕込み] p1 に cloth=1,water=1,copper=1
-[手番   3] > buy p1  (行42 17/22)
+[手番   3] > buy p1  (line 42, 17/22)
          ・p1 が計画カード monument を買った
-[手番   3] > grant p1 cloth=1,water=1,copper=1  (行41 18/22)
+[手番   3] > grant p1 cloth=1,water=1,copper=1  (line 41, 18/22)
          ・[仕込み] p1 に cloth=1,water=1,copper=1
-[手番   3] > buy p1  (行42 18/22)
+[手番   3] > buy p1  (line 42, 18/22)
          ・p1 が計画カード monument を買った
-[手番   3] > grant p1 cloth=1,water=1,copper=1  (行41 19/22)
+[手番   3] > grant p1 cloth=1,water=1,copper=1  (line 41, 19/22)
          ・[仕込み] p1 に cloth=1,water=1,copper=1
-[手番   3] > buy p1  (行42 19/22)
+[手番   3] > buy p1  (line 42, 19/22)
          ・p1 が計画カード guard を買った
-[手番   3] > grant p1 cloth=1,water=1,copper=1  (行41 20/22)
+[手番   3] > grant p1 cloth=1,water=1,copper=1  (line 41, 20/22)
          ・[仕込み] p1 に cloth=1,water=1,copper=1
-[手番   3] > buy p1  (行42 20/22)
+[手番   3] > buy p1  (line 42, 20/22)
          ・p1 が計画カード plenty を買った
-[手番   3] > grant p1 cloth=1,water=1,copper=1  (行41 21/22)
+[手番   3] > grant p1 cloth=1,water=1,copper=1  (line 41, 21/22)
          ・[仕込み] p1 に cloth=1,water=1,copper=1
-[手番   3] > buy p1  (行42 21/22)
+[手番   3] > buy p1  (line 42, 21/22)
          ・p1 が計画カード guard を買った
-[手番   3] > grant p1 cloth=1,water=1,copper=1  (行41 22/22)
+[手番   3] > grant p1 cloth=1,water=1,copper=1  (line 41, 22/22)
          ・[仕込み] p1 に cloth=1,water=1,copper=1
-[手番   3] > buy p1  (行42 22/22)
+[手番   3] > buy p1  (line 42, 22/22)
          ・p1 が計画カード guard を買った
-[手番   3] > grant p1 cloth=1,water=1,copper=1  (行44)
+[手番   3] > grant p1 cloth=1,water=1,copper=1  (line 44)
          ・[仕込み] p1 に cloth=1,water=1,copper=1
-[手番   3] > buy p1  (行45)
+[手番   3] > buy p1  (line 45)
          ・(無視: p1 山札が空)
-[手番   3] > stack guard  (行47)
+[手番   3] > stack guard  (line 47)
          ・(無視: 使える計画カードがない)
-[手番   3] > show  (行48)
+[手番   3] > show  (line 48)
          → 手番 3 p1(Main)  砂嵐 h10  銀行 salt=18,cloth=19,water=19,copper=18  山札 0
          → 盤:
          →          h1 銅10    h2 織 3    h3 塩 9 

@@ -43,16 +43,17 @@ type Text = DebugText<rules::Rules>;
 
 #[test]
 fn 時計があればログの見出しはゲームの時刻になる() {
+    omochabox::Lang::En.set();
     let entry = Entry::new::<Text>("walk");
     let log = entry
         .render("walk\nwalk\nwarp 40\nwalk\n", Format::Text)
         .unwrap();
     assert_eq!(
         log,
-        "[step   0] > walk  (行1)\n         ・1\n\
-         [step   1] > walk  (行2)\n         ・2\n\
-         [step   2] > warp 40  (行3)\n\
-         [step  40] > walk  (行4)\n         ・41\n"
+        "[step   0] > walk  (line 1)\n         ・1\n\
+         [step   1] > walk  (line 2)\n         ・2\n\
+         [step   2] > warp 40  (line 3)\n\
+         [step  40] > walk  (line 4)\n         ・41\n"
     );
 }
 
@@ -88,8 +89,9 @@ fn 時計を宣言しなければ従来どおりステップ数を出す() {
 
 #[test]
 fn コマンドの一覧では仕込みを分けて出す() {
+    omochabox::Lang::En.set();
     assert_eq!(
         describe::<Text>(),
-        "コマンド:\n  walk\n仕込みのコマンド(台本・テストの局面づくり用):\n  warp turn\n毎ステップ(step)のルール:\n"
+        "commands:\n  walk\nstaging commands (to build positions for scripts and tests):\n  warp turn\nrules applied every step (step):\n"
     );
 }

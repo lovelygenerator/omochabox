@@ -1,0 +1,21 @@
+[手   0] > move g1f3  (line 3)
+         ・1. Nf3  白のナイト g1→f3
+[手   1] > move g8f6  (line 4)
+         ・1... Nf6  黒のナイト g8→f6
+[手   2] > move f3g1  (line 5)
+         ・2. Ng1  白のナイト f3→g1
+[手   3] > move f6g8  (line 6)
+         ・2... Ng8  黒のナイト f6→g8
+[手   4] > claim_draw  (line 9)
+         ・(無視: 引き分けを請求できる条件を満たしていない)
+[手   4] > move g1f3  (line 3)
+         ・3. Nf3  白のナイト g1→f3
+[手   5] > move g8f6  (line 4)
+         ・3... Nf6  黒のナイト g8→f6
+[手   6] > move f3g1  (line 5)
+         ・4. Ng1  白のナイト f3→g1
+[手   7] > move f6g8  (line 6)
+         ・4... Ng8  黒のナイト f6→g8
+[手   8] > claim_draw  (line 11)
+         ・引き分け(同じ局面が3回(請求))
+         ■ finished: draw (reason=threefold plies=8 rank white=black)

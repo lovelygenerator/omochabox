@@ -90,8 +90,9 @@ fn 手書きのイベントと遊び手の実行と台本を足し合わせて_�
 }
 
 #[test]
-#[should_panic(expected = "一度も出なかったラベル")]
+#[should_panic(expected = "labels that never appeared")]
 fn 列挙の値が出なければ教える() {
+    omochabox::Lang::En.set();
     let mut cover = colors();
     cover.run_scenario("pick red\n").unwrap();
     cover.assert_labels_each(Color::ALL, |c| c.arg_name().to_string());

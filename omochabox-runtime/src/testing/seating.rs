@@ -1,26 +1,28 @@
-//! 3人以上の作戦の総当たり([`Seating`]): 席ごとに作戦を割り当てた卓を流し、作戦ごとの1位率・平均順位、
-//! 席ごとの1位率(席順の偏り)、2人ずつの比べ([`Matchup`])を数える。
+//! Strategy matchups for three or more players ([`Seating`]): plays tables with a strategy assigned to each seat, and counts
+//! the first-place rate and mean place of each strategy, the first-place rate of each seat (the advantage of a seat), and
+//! pairwise comparisons ([`Matchup`]).
 
+use omochabox::__tr as tr;
 use std::fmt;
 
 use omochabox::{RuleSet, Status};
 
 use super::{FuzzRun, Matchup, Side};
 
-/// 1回の卓の順位: 上位から並べた席の番号(0始まり)の組。同順位は同じ組。
+/// The places at one table: groups of seat numbers (from 0), best first, with ties in the same group.
 pub type Placing = Vec<Vec<usize>>;
 
-/// 1位の分け合いを整数で数える単位(1〜16 人の同順位で割り切れる)。
+/// The unit for splitting a first place in integers (divisible by ties of 1 to 16 players).
 const SHARE: u64 = 720_720;
 
-/// 作戦ごと・席ごとの集計。
+/// The counts of one strategy or one seat.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 struct Count {
-    /// 出た回数
+    /// How many times it appeared
     games: u64,
-    /// 1位の数(同順位は分け合う。`SHARE` 単位)
+    /// First places (ties split them; in units of `SHARE`)
     wins: u64,
-    /// 順位の合計の2倍(同順位は平均の順位。1位 = 1)
+    /// Twice the sum of its places (ties get the mean place; first place = 1)
     places2: u64,
 }
 
@@ -34,14 +36,17 @@ impl Count {
     }
 }
 
-/// 3人以上の卓での作戦の総当たり。席ごとに作戦を割り当てた並び(lineup)で卓を流し、順位を足していく。
+/// Strategy matchups at tables of three or more. It plays tables with a strategy assigned to each seat (a lineup) and adds
+/// up the places.
 ///
-/// - 作戦ごとの1位率(同順位は分け合う)と平均順位。公平なら1位率は 1/席の数
-/// - 席ごとの1位率(作戦によらない席順の偏り)
-/// - 2人ずつの比べ: 同じ卓の2つの席の順位を比べた [`Matchup`](行 = 前の席の作戦。順位が上なら勝ち)。
-///   支配される作戦・三すくみはこれで見る
+/// - The first-place rate (ties split it) and mean place of each strategy. If all is fair, the rate is 1 / the number of
+///   seats
+/// - The first-place rate of each seat (the advantage of a seat, whatever the strategy)
+/// - Pairwise comparisons: a [`Matchup`] that compares the places of two seats at the same table (row = the strategy in the
+///   earlier seat; the better place wins). Use it to see dominated strategies and cycles
 ///
-/// 数えるのは事実だけで、どの値を良しとするかは決めない。2つの陣営の対戦は [`Matchup`] を直接使う。`pairwise` の表示の「先の陣営の勝率」は、前の席が後の席より上だった割合。
+/// It only counts facts and does not decide which values are good. For games between two sides, use [`Matchup`] directly.
+/// In the display of `pairwise`, "win rate of the first side" is how often the earlier seat placed above the later one.
 ///
 /// ```ignore
 /// let names = ["builder", "random"];
@@ -67,7 +72,7 @@ pub struct Seating {
 }
 
 impl Seating {
-    /// 空の集計(作戦の名前の並びと席の数)。
+    /// An empty count (from the names of the strategies and the number of seats).
     pub fn new<S: AsRef<str>>(names: &[S], seats: usize) -> Self {
         Seating {
             names: names.iter().map(|s| s.as_ref().to_string()).collect(),
@@ -78,7 +83,7 @@ impl Seating {
         }
     }
 
-    /// 並び `lineups` のそれぞれで `play(並び)` を流し、返った順位を足す。並びは席ごとの作戦の番号。
+    /// Calls `play(lineup)` for each of `lineups` and adds the places it returns. A lineup has a strategy number per seat.
     pub fn play<S, I>(
         names: &[S],
         seats: usize,
@@ -98,7 +103,7 @@ impl Seating {
         table
     }
 
-    /// 作戦 `strategies` 個を席 `seats` 個に割り当てるすべての並び(重複あり。作戦の数の席の数乗)。
+    /// Every lineup that assigns `strategies` strategies to `seats` seats, with repetition (strategies to the power of seats).
     pub fn every_lineup(strategies: usize, seats: usize) -> Vec<Vec<usize>> {
         let mut all = vec![Vec::new()];
         for _ in 0..seats {
@@ -116,8 +121,8 @@ impl Seating {
         all
     }
 
-    /// 基準の作戦 `baseline` だけの並びと、ほかの作戦を1人だけ各席に置いた並び(残りは基準)。
-    /// 並びの数が少ない(1 + (作戦の数 − 1) × 席の数)。
+    /// The lineup with only the strategy `baseline`, and the lineups with one other strategy in one seat and the baseline in
+    /// the rest. There are few of them: 1 + (strategies − 1) × seats.
     pub fn against(strategies: usize, seats: usize, baseline: usize) -> Vec<Vec<usize>> {
         let mut all = vec![vec![baseline; seats]];
         for s in (0..strategies).filter(|s| *s != baseline) {
@@ -130,8 +135,8 @@ impl Seating {
         all
     }
 
-    /// 決着の順位([`Status::ranked`])から順位を作る。`seats` は席の役割の名前(席の順)。
-    /// 順位にない席は最後の組にまとめ、決着していなければ全員同順位。
+    /// Makes the places from the ranking of the ending ([`Status::ranked`]). `seats` are the role names, in seat order.
+    /// Seats missing from the ranking go into one last group, and if the game did not end everyone ties.
     pub fn placing_of(status: Option<&Status>, seats: &[&str]) -> Placing {
         let ranking = match status {
             Some(Status::Finished { ranking, .. }) => ranking.as_slice(),
@@ -156,12 +161,12 @@ impl Seating {
         placing
     }
 
-    /// [`Seating::placing_of`] を実行の最後の進行の状態に当てる。
+    /// Applies [`Seating::placing_of`] to the final progress of a run.
     pub fn placing<R: RuleSet>(run: &FuzzRun<R>, seats: &[&str]) -> Placing {
         Seating::placing_of(run.status.as_ref(), seats)
     }
 
-    /// 1回の卓を足す。`lineup` は席ごとの作戦の番号、`placing` はその卓の順位。
+    /// Adds one table. `lineup` has the strategy number of each seat, and `placing` the places.
     pub fn add(&mut self, lineup: &[usize], placing: &Placing) -> &mut Self {
         self.games += 1;
         let mut rank = vec![usize::MAX; lineup.len()];
@@ -194,37 +199,37 @@ impl Seating {
         self
     }
 
-    /// 卓の数。
+    /// The number of tables.
     pub fn games(&self) -> u64 {
         self.games
     }
 
-    /// 作戦の名前。
+    /// The names of the strategies.
     pub fn names(&self) -> &[String] {
         &self.names
     }
 
-    /// 作戦 `s` が出た回数(席の数で数える。1つの卓に2人いれば2)。
+    /// How many times strategy `s` appeared, counted by seats (2 if it took two seats at one table).
     pub fn appearances(&self, s: usize) -> u64 {
         self.strategies[s].games
     }
 
-    /// 作戦 `s` の1位率(千分率。同順位は分け合う)。出ていなければ `None`。
+    /// The first-place rate of strategy `s`, in thousandths (ties split it). `None` if it never appeared.
     pub fn win_rate(&self, s: usize) -> Option<i64> {
         self.strategies[s].win_rate()
     }
 
-    /// 作戦 `s` の平均順位の 100 倍(1位 = 100。同順位は平均の順位)。出ていなければ `None`。
+    /// 100 times the mean place of strategy `s` (first place = 100; ties get the mean place). `None` if it never appeared.
     pub fn mean_place_x100(&self, s: usize) -> Option<i64> {
         self.strategies[s].mean_place_x100()
     }
 
-    /// 席 `seat`(0始まり)の1位率(千分率。作戦によらない席順の偏り)。
+    /// The first-place rate of `seat` (from 0), in thousandths: the advantage of a seat, whatever the strategy.
     pub fn seat_rate(&self, seat: usize) -> Option<i64> {
         self.seats[seat].win_rate()
     }
 
-    /// 2人ずつの比べ(行 = 前の席の作戦。順位が上なら勝ち、同順位は引き分け)。
+    /// Pairwise comparisons (row = the strategy in the earlier seat; the better place wins, and ties are draws).
     pub fn pairwise(&self) -> &Matchup {
         &self.pairwise
     }
@@ -242,15 +247,20 @@ fn place(x100: Option<i64>) -> String {
 }
 
 impl fmt::Display for Seating {
-    /// 作戦ごとの出場・1位率・平均順位、席ごとの1位率、2人ずつの比べ。
+    /// The appearances, first-place rate and mean place of each strategy, the first-place rate of each seat, and the pairwise
+    /// comparisons.
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         let n = self.seats.len();
         let fair = (n > 0).then(|| 1000 / n as i64);
         writeln!(
             f,
-            "{} 卓・{n} 席(公平なら1位率 {})",
-            self.games,
-            percent(fair)
+            "{}",
+            tr!(
+                "{} tables, {n} seats (a fair first-place rate is {})",
+                "{} 卓・{n} 席(公平なら1位率 {})",
+                self.games,
+                percent(fair)
+            )
         )?;
         let width = self
             .names
@@ -262,17 +272,36 @@ impl fmt::Display for Seating {
         for (s, name) in self.names.iter().enumerate() {
             writeln!(
                 f,
-                "{name:width$} 出場 {:>6} / 1位率 {:>6} / 平均順位 {}",
-                self.appearances(s),
-                percent(self.win_rate(s)),
-                place(self.mean_place_x100(s))
+                "{}",
+                tr!(
+                    "{name:width$} seats {:>6} / first place {:>6} / mean place {}",
+                    "{name:width$} 出場 {:>6} / 1位率 {:>6} / 平均順位 {}",
+                    self.appearances(s),
+                    percent(self.win_rate(s)),
+                    place(self.mean_place_x100(s))
+                )
             )?;
         }
         let seats: Vec<String> = (0..n)
             .map(|i| format!("{} {}", i + 1, percent(self.seat_rate(i))))
             .collect();
-        writeln!(f, "席ごとの1位率: {}", seats.join(" / "))?;
-        writeln!(f, "2人ずつの比べ(行 = 前の席の作戦。順位が上なら勝ち):")?;
+        writeln!(
+            f,
+            "{}",
+            tr!(
+                "first-place rate per seat: {}",
+                "席ごとの1位率: {}",
+                seats.join(" / ")
+            )
+        )?;
+        writeln!(
+            f,
+            "{}",
+            tr!(
+                "pairwise (row = the strategy in the earlier seat; the better place wins):",
+                "2人ずつの比べ(行 = 前の席の作戦。順位が上なら勝ち):"
+            )
+        )?;
         write!(f, "{}", self.pairwise)
     }
 }
@@ -345,6 +374,7 @@ mod tests {
 
     #[test]
     fn 表は作戦と席と二人ずつの比べを出す() {
+        omochabox::Lang::En.set();
         let t = Seating::play(&["strong", "weak"], 3, Seating::every_lineup(2, 3), |l| {
             // strong が先の席ほど上、weak はその後(同じ作戦どうしは席の順)
             let mut order: Vec<usize> = (0..l.len()).collect();
@@ -352,8 +382,14 @@ mod tests {
             vec![order.into_iter().map(|i| vec![i]).collect::<Placing>()]
         });
         let text = t.to_string();
-        assert!(text.contains("8 卓・3 席(公平なら1位率 33.3%)"), "{text}");
-        assert!(text.contains("支配される戦略: weak < strong"), "{text}");
+        assert!(
+            text.contains("8 tables, 3 seats (a fair first-place rate is 33.3%)"),
+            "{text}"
+        );
+        assert!(
+            text.contains("dominated strategies: weak < strong"),
+            "{text}"
+        );
         assert!(t.win_rate(0) > t.win_rate(1));
         assert!(t.seat_rate(0) > t.seat_rate(2));
     }

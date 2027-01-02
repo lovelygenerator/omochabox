@@ -1,10 +1,11 @@
-//! 実行ログ(人間向けテキスト / AI・ツール向け JSON Lines)。
-//! 表示用の日本語は、ルール集合ごとの `Narrate` 実装(見本では各題材の `narration.rs`)に置く。//!
-//! 中身はファイルに分けているが、公開するパスは `omochabox_runtime::report::…` のまま。
-//! - `narrate`: 表示のトレイト(`Narrate` / `NarrateAs`)と既定の表示
-//! - `record`: ログのレコード(台本の実行と出力の間の形)
-//! - `exec`: 台本を実行してレコードにする
-//! - `render`: レコードを整形ログ・jsonl にする
+//! Execution logs: text for people, JSON Lines for AI and tools.
+//! The wording lives in each rule set's implementation of `Narrate`.
+//!
+//! The contents are split into files, but the public paths stay `omochabox_runtime::report::…`.
+//! - `narrate`: the display traits (`Narrate` / `NarrateAs`) and the default display
+//! - `record`: log records (the form between running a script and printing it)
+//! - `exec`: runs a script and makes records
+//! - `render`: turns records into text logs and jsonl
 
 use omochabox::Visibility;
 
@@ -25,31 +26,31 @@ pub(crate) use render::json_str;
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 #[non_exhaustive]
-/// ログの出力形式
+/// The output format of a log
 pub enum Format {
-    /// 人が読む整形ログ
+    /// A formatted log for people
     Text,
-    /// AI などが機械的に読む JSON Lines(1行1レコード)
+    /// JSON Lines for AI and tools (one record per line)
     JsonLines,
-    /// 整形ログから、(見せる)イベントを出さなかった操作の行を省いたもの。
-    /// 遊び手の操作列を書き出した長い台本の期待ログ用。`show` の行と決着は省かない
+    /// The text log without the operations that produced no (visible) events. For the expected logs of long scripts
+    /// exported from a bot's commands. `show` lines and the ending are kept
     Brief,
 }
 
-/// シナリオを、与えたランタイムで実行してログにする。ランタイムは差し替えられる。
+/// Runs a script on the given runtime, which can be swapped, and returns the log.
 ///
-/// ルール集合が `#[rule(status)]` を宣言していれば、進行の状態(入力待ち・決着)を使う:
-/// - 台本の `advance` / `step until finished` で、入力待ちか決着まで進められる
-///   (宣言していなければ、これらの行は読み込みのときにエラー)
-/// - 決着したら、ログに結果を1度だけ出す(`finished`)。決着の後の `step` と `@T` の早送りは何もしない
-///   (コマンドは決着の後も適用する)
+/// If the rule set declares `#[rule(status)]`, the progress of the game (waiting for input, finished) is used:
+/// - `advance` / `step until finished` in a script can run until input is needed or the game ends
+///   (without the declaration, these lines are errors when the script is read)
+/// - When the game ends, the result is logged once (`finished`). After that, `step` and the fast-forward of `@T` do
+///   nothing, but commands are still applied
 ///
-/// `#[rule(clock)]` を宣言していれば、ログの見出しはゲームの時刻になる。
+/// If it declares `#[rule(clock)]`, the headings of the log show the in-game time.
 ///
 /// # Errors
 ///
-/// 台本を読めない(書式の誤り・知らないコマンド・引数の誤り・登録にない開始局面など)か、
-/// 上限つきの進め(`step until … max N`)が上限を超えたとき。エラーは行番号つき。
+/// If the script cannot be read (a format error, an unknown command, a bad argument, an unregistered starting
+/// position and so on), or a bounded advance (`step until … max N`) exceeds its limit. Errors have a line number.
 pub fn run<N: Narrate, B: Runtime<N::Rules>>(
     source: &str,
     runtime: B,
@@ -61,15 +62,15 @@ where
     run_inner::<N, B>(source, runtime, format, None)
 }
 
-/// `run` を、役割 `role`(`None` は審判)から見たログにする。
+/// `run`, with the log as `role` sees it (`None` is the referee).
 ///
-/// イベントとコマンドは `Visibility::event_scope` / `command_scope` に従って伏せ、`show` は
-/// `NarrateAs::state_as` で出す。決着の行(`finished`)は全員に出る。
+/// Events and commands are hidden according to `Visibility::event_scope` / `command_scope`, and `show` uses
+/// `NarrateAs::state_as`. Everyone sees the ending (`finished`).
 ///
 /// # Errors
 ///
-/// 台本を読めない(書式の誤り・知らないコマンド・引数の誤り・登録にない開始局面など)か、
-/// 上限つきの進め(`step until … max N`)が上限を超えたとき。エラーは行番号つき。
+/// If the script cannot be read (a format error, an unknown command, a bad argument, an unregistered starting
+/// position and so on), or a bounded advance (`step until … max N`) exceeds its limit. Errors have a line number.
 pub fn run_as<N: NarrateAs, B: Runtime<N::Rules>>(
     source: &str,
     runtime: B,

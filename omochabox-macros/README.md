@@ -1,18 +1,20 @@
 # omochabox-macros
 
-[`omochabox`](https://crates.io/crates/omochabox) のルール宣言マクロ `#[rules]` の実装です。
-直接は使わず、`omochabox` クレート経由(`omochabox::rules`)で使います。
+English | [日本語](https://github.com/lovelygenerator/omochabox/blob/main/omochabox-macros/README.ja.md)
 
-`#[rules]` を付けたモジュールの `#[rule(command)]` / `#[rule(on_step, order = N)]` 関数から、
-`Command`(enum)・`handle`・`COMMANDS`・`ON_STEP`・`parse_command`・`format_command`・`Rules` を生成します。
-シグネチャが規約に合わなければコンパイルエラーになります。
+The implementation of `#[rules]`, the macro that declares the rules of [`omochabox`](https://crates.io/crates/omochabox).
+Do not use it directly; use it through the `omochabox` crate (`omochabox::rules`).
 
-使い方は[リポジトリの README](https://github.com/lovelygenerator/omochabox#readme)を見てください。
+From the functions marked `#[rule(command)]` or `#[rule(on_step, order = N)]` in a module with `#[rules]`, it generates
+`Command` (an enum), `handle`, `COMMANDS`, `ON_STEP`, `parse_command`, `format_command` and `Rules`.
+A signature that breaks the conventions is a compile error.
 
-## ライセンス
+For how to use it, see the [README of the repository](https://github.com/lovelygenerator/omochabox#readme).
 
-MIT OR Apache-2.0 のどちらかを選んで利用できます。
+## License
 
-## リポジトリ
+Licensed under either of MIT or Apache-2.0, at your option.
+
+## Repository
 
 https://github.com/lovelygenerator/omochabox

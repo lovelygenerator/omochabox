@@ -1,15 +1,15 @@
-[t   0] > start 1  (行3)
+[t   0] > start 1  (line 3)
          ・開始: シード 1
-[t   0] > steer p2 up  (行4)
+[t   0] > steer p2 up  (line 4)
          ・p2 は次に上へ
-[t   0] > steer p1 up  (行5)
+[t   0] > steer p1 up  (line 5)
          ・p1 は次に上へ
-[t   0] > steer p1 down  (行6)
+[t   0] > steer p1 down  (line 6)
          ・p1 は次に下へ
 [t   3]
          ・p1 が (2,4) を塗った
          ・p2 が (13,7) を塗った
-[t   3] > show  (行7)
+[t   3] > show  (line 7)
          → 対戦中 t3 / p1 2 マス・p2 2 マス / p1 (2,4)下 / p2 (13,7)上
          →   11|................|
          →   10|...............#|

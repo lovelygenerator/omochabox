@@ -1,21 +1,23 @@
-//! 差分で状態を追うランタイム。
+//! A runtime that follows the state through differences.
 //!
-//! - [`Tracked`] : 別のランタイムを包み、コマンド・ステップのたびに「状態がどう変わったか」(差分)を溜める
-//! - [`Replica`] : 差分だけを受け取って状態を再現する写し。ルールを持たず、`Runtime` でもない
+//! - [`Tracked`]: wraps another runtime and collects how the state changed (a difference) on every command and step
+//! - [`Replica`]: a copy that rebuilds the state from differences alone. It has no rules and is not a `Runtime`
 //!
-//! 使いどころ: 大きな状態の全体を毎回送る・投影する代わりに、変わった部分だけを渡したいとき
-//! (通信の差分更新、ECS・描画側の写しの更新)。
-//! ルールの実行そのものは従来どおり「状態を値で受けて値で返す」ので、通常の `ValueRuntime` には影響しない。
+//! Use it to pass on only what changed instead of sending or projecting a large state every time (differential
+//! updates over a network, updating the copy in an ECS or a renderer). Rules still take the state by value and return
+//! it by value, so a plain `ValueRuntime` is not affected.
 //!
-//! 状態の型に [`omochabox::Diff`] を実装する。差分の求め方(どの粒度で比べるか)は状態ごとに決める。
+//! Implement [`omochabox::Diff`] for the state type. How to compute a difference, and at what granularity to
+//! compare, is up to each state.
 
 use crate::runtime::Runtime;
 use omochabox::{Diff, RuleSet};
 use std::marker::PhantomData;
 
-/// 別のランタイムを包み、状態の変化を差分として溜めるランタイム。
+/// A runtime that wraps another one and collects the changes of the state as differences.
 ///
-/// 内部に「前回の状態の写し」を1つ持つ(初期化と、`Diff::apply` による更新のみ。毎回の複製はしない)。
+/// It holds one copy of the previous state, which is only created once and then updated with `Diff::apply`
+/// (the state is not copied every time).
 pub struct Tracked<R: RuleSet, B>
 where
     R::State: Diff + Clone,
@@ -30,7 +32,7 @@ impl<R: RuleSet, B: Runtime<R>> Tracked<R, B>
 where
     R::State: Diff + Clone,
 {
-    /// `inner` を包む。差分は現在の状態からの変化だけを溜める。
+    /// Wraps `inner`. Only changes from the current state are collected.
     pub fn new(inner: B) -> Self {
         let shadow = inner.state().clone();
         Self {
@@ -41,7 +43,7 @@ where
         }
     }
 
-    /// 溜まった差分を古い順に取り出す(取り出すと空になる)。
+    /// Takes out the collected differences, oldest first, leaving none.
     pub fn drain_deltas(&mut self) -> Vec<<R::State as Diff>::Delta> {
         std::mem::take(&mut self.deltas)
     }
@@ -79,7 +81,7 @@ where
     }
 }
 
-/// 差分だけを受け取って状態を再現する写し(クライアント側・描画側用)。ルールは実行しない。
+/// A copy that rebuilds the state from differences alone, for a client or a renderer. It does not run rules.
 #[derive(Clone, Debug)]
 pub struct Replica<S> {
     state: S,
@@ -87,17 +89,17 @@ pub struct Replica<S> {
 }
 
 impl<S: Diff> Replica<S> {
-    /// 写しの元になる状態とティックから作る(途中参加ではスナップショットから)。
+    /// Creates a copy from a state and its tick (from a snapshot, when joining late).
     pub fn new(state: S, tick: u64) -> Self {
         Self { state, tick }
     }
 
-    /// 差分を当てる。
+    /// Applies a difference.
     pub fn apply(&mut self, delta: &S::Delta) {
         self.state.apply(delta);
     }
 
-    /// 差分をまとめて当て、ティックを `tick` にする(1ステップ分の更新を受け取ったとき)。
+    /// Applies several differences and sets the tick to `tick` (when an update for one step arrives).
     pub fn apply_frame(&mut self, tick: u64, deltas: &[S::Delta]) {
         for delta in deltas {
             self.state.apply(delta);
@@ -105,12 +107,12 @@ impl<S: Diff> Replica<S> {
         self.tick = tick;
     }
 
-    /// 現在の状態(読み取り専用)。
+    /// The current state (read-only).
     pub fn state(&self) -> &S {
         &self.state
     }
 
-    /// 反映済みのティック。
+    /// The tick that has been applied.
     pub fn tick(&self) -> u64 {
         self.tick
     }

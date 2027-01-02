@@ -1,61 +1,64 @@
-//! 表示のトレイト(`Narrate` / `NarrateAs`)と、既定の表示 `DebugText`。
+//! The display traits (`Narrate` / `NarrateAs`) and the default display, `DebugText`.
 
 use omochabox::{RuleSet, Visibility};
 
-/// ルール集合の表示(ルールの外に置く。ルールのクレートには持ち込まない)。
+/// The display of a rule set. It lives outside the rules, never in the rule modules.
 ///
-/// 表示を書くクレートで型を1つ作り、それに実装する(ルール集合の型 `Rules` は別クレートにあるので、
-/// そちらに直接は実装できない)。
+/// Make a type in the crate that writes the display and implement this for it. (The rule set type `Rules` may be in
+/// another crate, where it cannot be implemented directly.)
 ///
 /// ```ignore
 /// pub struct GameText;
 /// impl Narrate for GameText {
 ///     type Rules = my_game::rules::Rules;
-///     const STEP: &'static str = "ターン";
+///     const STEP: &'static str = "turn";
 ///     fn event(event: &my_game::Event) -> String { ... }
 ///     fn state(state: &my_game::State) -> Vec<String> { ... }
 /// }
 /// ```
 pub trait Narrate {
-    /// 表示するルール集合
+    /// The rule set to display
     type Rules: RuleSet;
-    /// ステップの呼び名(「ターン」「t」など)
+    /// What a step is called ("turn", "t" and so on)
     const STEP: &'static str;
-    /// イベント1件を表示する文言にする
+    /// Turns one event into text
     fn event(event: &EventOf<Self>) -> String;
-    /// 状態を表示する文言(複数行)にする
+    /// Turns the state into text (several lines)
     fn state(state: &StateOf<Self>) -> Vec<String>;
 
-    /// イベントを、それが起きた直後の状態と一緒に表示する文言にする。既定は [`Narrate::event`]。
+    /// Turns an event into text, together with the state right after it happened. By default this is
+    /// [`Narrate::event`].
     ///
-    /// 表示のための文脈(今の面の番号から台詞を引く、など)が状態にあるときに上書きする。
-    /// イベントを表示のために太らせずに済む。状態は、そのコマンド・ステップを適用した**後**の状態。
+    /// Override it when the state has context the display needs, such as looking up a line of dialogue by the current
+    /// stage number. That way events do not grow for the sake of the display. The state is the one **after** the command
+    /// or step was applied.
     fn event_in(event: &EventOf<Self>, state: &StateOf<Self>) -> String {
         let _ = state;
         Self::event(event)
     }
 
-    /// 細かい出来事か。既定は `false`(どれも細かくない)。
+    /// Whether the event is a minor one. The default is `false`: no event is minor.
     ///
-    /// 台本の先頭に `#!quiet` を書くと、真を返したイベントをログ(text・brief・jsonl)から省く。
-    /// 毎ステップ起きて筋に関わらないもの(雑魚の移動・経験値・時間の経過など)を真にして、
-    /// 長い台本の期待ログを人が読める長さにする。省いた結果、何も残らないステップは見出しも出ない。
-    /// 状態は [`Narrate::event_in`] と同じく、そのコマンド・ステップを適用した**後**の状態。
-    /// 網羅の集計(`Coverage`)と `Fuzz` は省かずに数える。
+    /// With `#!quiet` at the top of a script, events that return true are left out of the log (text, brief and jsonl).
+    /// Return true for what happens every step and does not matter to the story (small enemies moving, experience
+    /// points, time passing) to keep the expected logs of long scripts readable. A step with nothing left gets no
+    /// heading either. As with [`Narrate::event_in`], the state is the one **after** the command or step was applied.
+    /// Coverage (`Coverage`) and `Fuzz` still count these events.
     fn minor(event: &EventOf<Self>, state: &StateOf<Self>) -> bool {
         let _ = (event, state);
         false
     }
 }
 
-/// 名前から開始局面を作る関数(`Starts::start`。`Coverage::starts` が持つ)。
+/// A function that creates a starting position from a name (`Starts::start`, held by `Coverage::starts`).
 pub type StartFn<S> = fn(&str) -> Option<S>;
 
-/// 名前つきの開始局面。台本の先頭の `#!from 名前` と CLI の `--from 名前` で選ぶ。
+/// Named starting positions. Choose one with `#!from name` at the top of a script, or `--from name` of the CLI.
 ///
-/// 表示の型(`Narrate` を実装した型。runtime を使ってよい側)に実装し、`Entry::starts` / `Coverage::starts` で登録する。
-/// 局面はゲーム側の関数で作る(遊び手で進めた局面、仕込みのコマンドを並べた局面など)。
-/// 同じ名前からは毎回同じ局面を作ること(期待ログを固定するため)。
+/// Implement it for the display type (the one that implements `Narrate`, on the side that may use the runtime) and
+/// register it with `Entry::starts` / `Coverage::starts`. Build each position with a function of the game: one
+/// advanced by a bot, one made from a series of staging commands and so on. The same name must always give the same
+/// position, because expected logs depend on it.
 ///
 /// ```ignore
 /// impl Starts for ErrandText {
@@ -69,15 +72,15 @@ pub type StartFn<S> = fn(&str) -> Option<S>;
 /// }
 /// ```
 pub trait Starts: Narrate {
-    /// 開始局面の名前の一覧(`--commands` とエラーの案内に出す)
+    /// The names of the starting positions (shown by `--commands` and in errors)
     const STARTS: &'static [&'static str];
-    /// 名前から開始局面を作る。知らない名前は `None`
+    /// Creates a starting position from a name. `None` for unknown names
     fn start(name: &str) -> Option<StateOf<Self>>;
 }
 
-/// 表示文言を書かなくても使える既定の表示。イベントと状態を `Debug` の表記で出す。
+/// The default display, usable before you write any wording. It prints events and states as `Debug` output.
 ///
-/// まず動かして確かめたいときに使い、文言が欲しくなったら自分の型に `Narrate` を実装して差し替える。
+/// Use it to get something running first. When you want wording, implement `Narrate` for your own type and replace it.
 ///
 /// ```ignore
 /// cli::main(&[cli::Entry::new::<DebugText<my_game::rules::Rules>>("my_game")])
@@ -101,24 +104,24 @@ where
     }
 }
 
-/// 表示 `N` が扱うルール集合のイベントの型。
+/// The event type of the rule set that the display `N` handles.
 pub type EventOf<N> = <<N as Narrate>::Rules as RuleSet>::Event;
-/// 表示 `N` が扱うルール集合の状態の型。
+/// The state type of the rule set that the display `N` handles.
 pub type StateOf<N> = <<N as Narrate>::Rules as RuleSet>::State;
-/// 表示 `N` のルール集合のコマンドの型
+/// The command type of the rule set of the display `N`
 pub type CommandOf<N> = <<N as Narrate>::Rules as RuleSet>::Command;
-/// 表示 `N` のルール集合の役割の型(`Visibility`)
+/// The role type of the rule set of the display `N` (`Visibility`)
 pub type RoleOf<N> = <<N as Narrate>::Rules as Visibility>::Role;
 
-/// 役割ごとの状態の表示(台本の `show` を役割から見たとき)。ルール集合が [`Visibility`] を実装し、
-/// CLI の `--as` で役割を選べるようにするとき(`Entry::with_roles`)に、表示の型に実装する。
+/// The display of the state per role (`show` in a script as a role sees it). Implement it for the display type when
+/// the rule set implements [`Visibility`] and `--as` of the CLI should choose a role (`Entry::with_roles`).
 ///
-/// 既定の実装は持たない(既定で [`Narrate::state`] を返すと、役割から見えない値が `show` に出るため)。
-/// 審判の `show` は今までどおり [`Narrate::state`]。
+/// There is no default implementation, because falling back to [`Narrate::state`] would put values the role cannot see
+/// into `show`. The referee's `show` still uses [`Narrate::state`].
 pub trait NarrateAs: Narrate
 where
     Self::Rules: Visibility,
 {
-    /// 役割 `role` から見た状態を表示する文言(複数行)にする。
+    /// Turns the state as `role` sees it into text (several lines).
     fn state_as(state: &StateOf<Self>, role: &RoleOf<Self>) -> Vec<String>;
 }

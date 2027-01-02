@@ -1,0 +1,11 @@
+# ルールのクレートで決定論を守るための clippy 設定(Q6)。
+# 同じコマンド列から必ず同じ状態・イベントになるよう、実行ごとに結果が変わりうるものを禁止する。
+# 自分のルールのクレートにも、このファイルをそのまま置くとよい。
+disallowed-types = [
+    { path = "std::collections::HashMap", reason = "反復順が実行ごとに変わり、決定論が崩れる。BTreeMap を使う" },
+    { path = "std::collections::HashSet", reason = "反復順が実行ごとに変わり、決定論が崩れる。BTreeSet を使う" },
+]
+disallowed-methods = [
+    { path = "std::time::Instant::now", reason = "時刻はルールの入力にしない。経過はステップ数で数える" },
+    { path = "std::time::SystemTime::now", reason = "時刻はルールの入力にしない。経過はステップ数で数える" },
+]

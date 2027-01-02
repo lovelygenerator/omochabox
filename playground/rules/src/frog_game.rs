@@ -9,6 +9,7 @@ use tutorial_frog::frog::data::{LaneKind, GOAL_Y, H, LANES, NESTS, W};
 use tutorial_frog::frog::rules::{Command, Rules};
 use tutorial_frog::frog::{self, Crossing};
 
+use crate::io::tr;
 use crate::script::{compile, number, Game};
 
 /// かえるの川わたりのルールを yomi で動かす。
@@ -123,8 +124,9 @@ impl Package for Types {
 fn within(what: &str, value: i64, size: usize) -> Result<u8, String> {
     match u8::try_from(value) {
         Ok(v) if usize::from(v) < size => Ok(v),
-        _ => Err(format!(
+        _ => Err(tr!(
             "{what} が {value} になりました(0〜{} にしてください)",
+            "{what} became {value} (it must be 0 to {})",
             size - 1
         )),
     }
@@ -132,13 +134,13 @@ fn within(what: &str, value: i64, size: usize) -> Result<u8, String> {
 
 fn pos(p: host::Pos) -> Result<frog::Pos, String> {
     Ok(frog::Pos {
-        x: within("かえるの x", p.x, W.into())?,
-        y: within("かえるの y", p.y, H.into())?,
+        x: within(&tr!("かえるの x", "x of the frog"), p.x, W.into())?,
+        y: within(&tr!("かえるの y", "y of the frog"), p.y, H.into())?,
     })
 }
 
 fn nest(n: i64) -> Result<u8, String> {
-    within("巣の番号", n, NESTS.len())
+    within(&tr!("巣の番号", "the nest number"), n, NESTS.len())
 }
 
 /// 絵に使う定数を読む `fn`。ルールの後ろに足してコンパイルし、見本の定数と比べる(定数は非公開なので、別のモジュールからは読めない)。
@@ -181,13 +183,14 @@ impl Game for FrogGame {
     }
 
     fn state(value: &Value) -> Result<Crossing, String> {
-        let s = host::State::from_value(value).ok_or(
+        let s = host::State::from_value(value).ok_or_else(|| tr!(
             "状態の形が違います。struct Crossing に元からあるフィールドの名前と型は変えないでください(足すのは自由です)",
-        )?;
+            "the state has the wrong shape; do not change the names or types of the original fields of struct Crossing (you may add fields)",
+        ))?;
         let offsets = s
             .offsets
             .iter()
-            .map(|&o| within("offsets の値", o, W.into()))
+            .map(|&o| within(&tr!("offsets の値", "a value of offsets"), o, W.into()))
             .collect::<Result<Vec<_>, _>>()?;
         Ok(Crossing {
             phase: match s.phase {
@@ -196,21 +199,28 @@ impl Game for FrogGame {
                 host::Phase::Finished(end) => frog::Phase::Finished(end.into()),
             },
             tick: number("tick", s.tick)?,
-            offsets: offsets
-                .try_into()
-                .map_err(|_| format!("offsets は {} 個にしてください", LANES.len()))?,
+            offsets: offsets.try_into().map_err(|_| {
+                tr!(
+                    "offsets は {} 個にしてください",
+                    "offsets must have {} items",
+                    LANES.len()
+                )
+            })?,
             frog: pos(s.frog)?,
             best_y: number("best_y", s.best_y)?,
             lives: number("lives", s.lives)?,
             time_left: number("time_left", s.time_left)?,
-            nests: s
-                .nests
-                .try_into()
-                .map_err(|_| format!("nests は {} 個にしてください", NESTS.len()))?,
+            nests: s.nests.try_into().map_err(|_| {
+                tr!(
+                    "nests は {} 個にしてください",
+                    "nests must have {} items",
+                    NESTS.len()
+                )
+            })?,
             dragonfly: match s.dragonfly {
                 Some(f) => Some(frog::Fly {
                     nest: nest(f.nest)?,
-                    left: number("dragonfly の left", f.left)?,
+                    left: number(&tr!("dragonfly の left", "left of the dragonfly"), f.left)?,
                 }),
                 None => None,
             },
@@ -222,7 +232,12 @@ impl Game for FrogGame {
 
     fn event(value: &Value) -> Result<frog::Event, String> {
         use host::Event as E;
-        let event = E::from_value(value).ok_or("イベントは game::Event で返してください")?;
+        let event = E::from_value(value).ok_or_else(|| {
+            tr!(
+                "イベントは game::Event で返してください",
+                "return events as game::Event"
+            )
+        })?;
         Ok(match event {
             E::Started(seed) => frog::Event::Started {
                 seed: seed.cast_unsigned(),
@@ -234,11 +249,11 @@ impl Game for FrogGame {
                 at: pos(at)?,
             },
             E::Respawned(lives) => frog::Event::Respawned {
-                lives: number("Respawned の残機", lives)?,
+                lives: number(&tr!("Respawned の残機", "the lives of Respawned"), lives)?,
             },
             E::NestFilled(n, bonus) => frog::Event::NestFilled {
                 nest: nest(n)?,
-                bonus: number("NestFilled の点", bonus)?,
+                bonus: number(&tr!("NestFilled の点", "the bonus of NestFilled"), bonus)?,
             },
             E::DragonflyAppeared(n) => frog::Event::DragonflyAppeared { nest: nest(n)? },
             E::DragonflyLeft(n) => frog::Event::DragonflyLeft { nest: nest(n)? },
@@ -265,8 +280,10 @@ impl Game for FrogGame {
                     && pattern == l.pattern
             });
         (!same).then(|| {
-            "盤の大きさ・巣の位置・列の y と river と pattern は、ルールには効きますが、画面とログの盤の絵は元のままです"
-                .to_string()
+            tr!(
+                "盤の大きさ・巣の位置・列の y と river と pattern は、ルールには効きますが、画面とログの盤の絵は元のままです",
+                "the size of the board, the nests, and y, river and pattern of the lanes change the rules, but the board drawn on the screen and in the log stays the original one"
+            )
         })
     }
 }

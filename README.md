@@ -1,68 +1,69 @@
-# omochabox(おもちゃ箱)
+# omochabox
 
-**面白さは、ルールにある。** ゲームのルール(メカニクス)だけを純粋関数で書き、
-画面がなくても動かせて、テストできて、再現できるようにする Rust のフレームワークです。
+English | [日本語](README.ja.md)
 
-**▶ [ブラウザで試す(playground)](https://lovelygenerator.github.io/omochabox/)** — 何も入れずに、見本のゲーム8本を遊び、台本を書き換えてログを読めます。かえるの川わたりと「5分で試す」の爆弾は、ルールもその場で書き換えられます。「新しく作る」では、コマンドや出来事を自分で宣言して、ルールを一から作れます。
+**The fun is in the rules.** omochabox is a Rust framework for writing the rules (mechanics) of a game as pure functions, so
+that you can run, test and replay them without a screen. (*Omochabako* is Japanese for "toy box".)
 
-> **English**: *The fun is in the rules.* omochabox is a Rust framework for writing game mechanics as pure functions,
-> separate from rendering, input, audio and assets. Try the eight sample games in your browser in the
-> [playground](https://lovelygenerator.github.io/omochabox/) (UI in Japanese). You declare rules with `#[rules]`; the framework builds the rest —
-> applying commands, advancing turns or ticks, running scenario scripts, a CLI, logs for people (text) and for AI or tools
-> (JSON Lines), invariant fuzzing, playtesting bots with metrics (win rates, comebacks, choice width), and lockstep networking. Rules are deterministic, so a recorded
-> command list replays exactly. The runtime is swappable, so the same rules run in a CLI, in Macroquad, or behind a Bevy
-> or Godot bridge. Documentation is written in Japanese; an English summary of the guide is in
-> [docs/guide/en.md](docs/guide/en.md), and the crate-level rustdoc has an English summary.
+**▶ [Try it in your browser (playground)](https://lovelygenerator.github.io/omochabox/)**: play twelve sample games, edit
+their scripts and read the logs, with nothing to install. You can also rewrite the rules of the frog crossing and of the bomb
+from the "Five-minute tour" on the spot, or write your own rules from scratch under "New game".
 
-- **ルールだけを書く**: 描画・入力・音・アセットを一切含まないルールを `#[rules]` で宣言する
-- **外周は自動で組まれる**: コマンドの適用、ステップ(ターン/ティック)の進行、台本の実行、CLI、ログ
-- **テキストで確かめてから描く**: 台本を流して整形ログ(人間向け)や JSON Lines(AI向け)で挙動を確認し、スナップショット・不変条件テストで固める
-- **遊びを測る**: 遊び手を多数のシードで流し、勝率の偏り・逆転と接戦・選択の幅・到達した状態の数を数える(何を良いと見なすかは使う人が決める)
-- **決定論**: 同じコマンド列なら必ず同じ結果。コマンドを記録すればリプレイできる
-- **ランタイムは差し替え可能**: ルールの実行と状態の保存は `Runtime`(アダプタ)。描画エンジンや ECS へのブリッジもここに足す
+- **Write only the rules**: declare rules with `#[rules]`, free of rendering, input, audio and assets
+- **The rest is built for you**: applying commands, advancing steps (turns or ticks), running scripts, a CLI and logs
+- **Check in text before you draw**: run a script, read the log (text for people, JSON Lines for AI and tools), then lock the
+  behavior down with snapshots and invariant tests
+- **Measure the play**: let bots play many seeds and count win rates, comebacks and close games, the breadth of choice and
+  the states they reach. What counts as good is up to you
+- **Deterministic**: the same commands always give the same result, so recording the commands is enough to replay a game
+- **Swappable runtime**: an adapter (`Runtime`) runs the rules and stores the state. Bridges to rendering engines and ECS
+  plug in here
 
-> 状態: 0.x(開発初期)。0.x の間は minor を上げる版で API が変わりえます。
-> 最低サポートの Rust は 1.75(公開する5クレートのみ。`examples/` は対象外)。
+> Status: 0.x, early development. During 0.x, the API may change in releases that raise the minor version.
+> The minimum supported Rust version is 1.75 (for the six published crates only, not for `examples/`).
 
-| クレート | 役割 |
+| Crate | Role |
 |---|---|
-| `omochabox` | コア。`Outcome`・`RuleSet`・`#[rules]`。ルールのクレートはこれだけに依存する |
-| `omochabox-macros` | `#[rules]` の実装(`omochabox` 経由で使う) |
-| `omochabox-runtime` | ルールの実行と状態の保存(`Runtime`)、台本・ログ・CLI・テスト補助・通信 |
-| `omochabox-kit` | ルールで使い回す部品(格子 `Grid`・乱数の流れ・予定表)。依存はコアだけ。使わなくてもよい |
-| `omochabox-cli` | メカニクスのカタログ(`cargo omochabox`)。ルールの文と用語の表・検索・足場の生成・文書への用語リンク。依存なし |
+| `omochabox` | The core: `Outcome`, `RuleSet`, `#[rules]`. A crate of rules depends only on this |
+| `omochabox-macros` | The implementation of `#[rules]` (used through `omochabox`) |
+| `omochabox-runtime` | Runs the rules and stores the state (`Runtime`); scripts, logs, CLI, test helpers and networking |
+| `omochabox-kit` | Optional parts to reuse in rules: a board (`Grid`), random streams, an agenda. Depends only on the core |
+| `omochabox-bot` | Optional computer opponents: lookahead, with strength and style as data. Depends only on the core |
+| `omochabox-cli` | A catalog of mechanics (`cargo omochabox`): rules in words, terms, search, scaffolding and term links in documents. No dependencies. The contents of the catalog are in Japanese |
 
-ほかに、次の連携をリポジトリに置いています(crates.io には出していません。必要な Rust は本体より新しく、1.94〜1.95 以上です)。
+The repository also has these integrations. They are not on crates.io, and they need a newer Rust than the core (1.94 or 1.95).
+Their documents are in Japanese.
 
-| 連携 | 役割 |
+| Integration | Role |
 |---|---|
-| [`omochabox-bevy`](omochabox-bevy) | ルールを Bevy の中で動かすブリッジ |
-| [`omochabox-godot`](omochabox-godot) | ルールを Godot の中で動かすブリッジ(GDExtension。画面は GDScript。確認は Linux だけ) |
-| [`omochabox-yomi`](omochabox-yomi) | ルールの中身をスクリプト言語 yomi で書く連携(試作向け。Rust より大幅に遅い) |
+| [`omochabox-bevy`](omochabox-bevy) | A bridge that runs rules inside Bevy |
+| [`omochabox-godot`](omochabox-godot) | A bridge that runs rules inside Godot (GDExtension, with the screen in GDScript; checked on Linux only) |
+| [`omochabox-yomi`](omochabox-yomi) | Lets you write the bodies of rules in the scripting language yomi (for prototyping; much slower than Rust) |
 
-見本は [examples/](examples/README.md) にあります: やりたいこと別の小さな記載例(`tips/`)、ガイドのチュートリアル5回(`tutorial/`)、ジャンル別のゲーム(`game/`)。
+The samples are in [examples/](examples/README.md): small recipes by task (`tips/`), the five tutorials of the guide
+(`tutorial/`) and games by genre (`game/`). Their comments and log wording are in Japanese.
 
-## 5分で試す
+## Five-minute tour
 
-### 0. 見本を動かす
+### 0. Run a sample
 
-手元で動かす手順です(ブラウザで試すなら [playground](https://lovelygenerator.github.io/omochabox/))。
+To run one on your machine (or try the [playground](https://lovelygenerator.github.io/omochabox/) in your browser):
 
 ```sh
-# かえるの川わたり(チュートリアル第1回)の台本を流してログを読む
+# Run a script of the frog crossing (the first tutorial) and read its log
 cargo run -p tutorial-frog -- frog examples/tutorial/01-frog/scenarios/road.scn
-# 同じゲームを画面で遊ぶ(Macroquad)。ルールのクレートは画面のために1行も変えていない
+# Play the same game on a screen (Macroquad). Not one line of the rules crate was changed for it
 cargo run -p tutorial-frog-view
-# AI・ツール向けの JSON Lines でも出せる
+# The same log as JSON Lines, for AI and tools
 cargo run -p tutorial-frog -- frog examples/tutorial/01-frog/scenarios/road.scn --format jsonl
-# 全テスト(単体・不変条件のランダム操作列・スナップショット)
+# Every test: unit tests, invariants under random commands, snapshots
 cargo test
 ```
 
-### 1. ルールを書く
+### 1. Write the rules
 
-題材は「導火線つきの爆弾」です(完成品は [examples/tips/minimal](examples/tips/minimal))。
-新しいクレートを作り、依存に `omochabox` と `omochabox-runtime` を足します。
+Our subject is a bomb with a fuse. (The finished version is [examples/tips/minimal](examples/tips/minimal), with its wording in
+Japanese.) Create a new crate named `bomb` and add `omochabox` and `omochabox-runtime` as dependencies.
 
 ```toml
 [dependencies]
@@ -70,19 +71,19 @@ omochabox = "0.1"
 omochabox-runtime = "0.1"
 ```
 
-ルールは純粋関数です。状態を値で受け取り、新しい状態と「何が起きたか」(イベント)を返します。
-`#[rule(command)]` は外から与える操作、`#[rule(on_step, order = N)]` は毎ステップ順に適用されるルールです。
+A rule is a pure function. It takes the state by value and returns the new state and what happened (events).
+`#[rule(command)]` marks an action from outside, and `#[rule(on_step, order = N)]` a rule applied every step, in order.
 
 ```rust
 // src/lib.rs
-/// 爆弾の状態。導火線の残りステップ数(None = 火がついていない)。
+/// The state of the bomb. `fuse` is the number of steps left on the fuse (None = not lit).
 #[derive(Clone, Copy, PartialEq, Debug, Default)]
 pub struct Bomb {
     pub fuse: Option<u32>,
     pub exploded: bool,
 }
 
-/// 起きたこと。表示や効果音の判断は含めない。
+/// What happened. It does not decide how to show it or which sound to play.
 #[derive(Clone, Copy, PartialEq, Debug)]
 pub enum Event {
     Lit { fuse: u32 },
@@ -97,7 +98,7 @@ pub type Outcome = omochabox::Outcome<Bomb, Event>;
 pub mod rules {
     use super::*;
 
-    /// 導火線に火をつける(コマンド)。
+    /// Lights the fuse (a command).
     #[rule(command)]
     pub fn light(state: Bomb, fuse: u32) -> Outcome {
         if state.exploded || state.fuse.is_some() || fuse == 0 {
@@ -112,7 +113,7 @@ pub mod rules {
         )
     }
 
-    /// 毎ステップ、導火線が1つ燃える。
+    /// The fuse burns down by one every step.
     #[rule(on_step, order = 1)]
     pub fn burn(state: Bomb) -> Outcome {
         match state.fuse {
@@ -136,19 +137,19 @@ pub mod rules {
 }
 ```
 
-`#[rules]` が `Command`(enum)とルール集合の型 `Rules`(`RuleSet` の実装。`Rules::handle`・`Rules::parse_line` などで使う)を生成します。
-シグネチャが規約に合わなければコンパイルエラーになります。
+`#[rules]` generates `Command` (an enum) and the type of the rule set, `Rules` (an implementation of `RuleSet`, with
+`Rules::handle`, `Rules::parse_line` and so on). A signature that breaks the conventions is a compile error.
 
-### 2. 台本で動かす
+### 2. Run it with a script
 
-表示の文言はルールの外に書き、CLI に登録します。
+Write the wording outside the rules and register it with the CLI.
 
 ```rust
 // src/main.rs
 use bomb::{Bomb, Event};
 use omochabox_runtime::{cli, Narrate};
 
-/// 表示(日本語の文言)はルールの外に書く。
+/// The wording lives outside the rules.
 struct BombText;
 
 impl Narrate for BombText {
@@ -157,10 +158,10 @@ impl Narrate for BombText {
 
     fn event(event: &Event) -> String {
         match event {
-            Event::Lit { fuse } => format!("火がついた(あと{fuse})"),
-            Event::Burning { left } => format!("じりじり…あと{left}"),
-            Event::Exploded => "ドカン!".to_string(),
-            Event::Ignored => "何も起きない".to_string(),
+            Event::Lit { fuse } => format!("the fuse is lit ({fuse} left)"),
+            Event::Burning { left } => format!("fizz... {left} left"),
+            Event::Exploded => "BOOM!".to_string(),
+            Event::Ignored => "nothing happens".to_string(),
         }
     }
 
@@ -174,66 +175,68 @@ fn main() -> std::process::ExitCode {
 }
 ```
 
-台本はコマンドとステップ進行を並べたテキストです。
+A script is a text file that lists commands and steps.
 
 ```text
-light 3      # 火をつける
+light 3      # light it
 step 2
 show
-light 5      # 燃えている間はつけ直せない
+light 5      # it cannot be lit again while it burns
 step
 step
 ```
 
 ```sh
-cargo run -p tip-minimal -- bomb examples/tips/minimal/scenarios/bomb.scn
+cargo run -- bomb bomb.scn
 ```
 
 ```text
-[t   0] > light 3  (行1)
-         ・火がついた(あと3)
+[t   0] > light 3  (line 1)
+         ・the fuse is lit (3 left)
 [t   1]
-         ・じりじり…あと2
+         ・fizz... 2 left
 [t   2]
-         ・じりじり…あと1
-[t   2] > show  (行3)
+         ・fizz... 1 left
+[t   2] > show  (line 3)
          → Bomb { fuse: Some(1), exploded: false }
-[t   2] > light 5  (行4)
-         ・何も起きない
+[t   2] > light 5  (line 4)
+         ・nothing happens
 [t   3]
-         ・ドカン!
+         ・BOOM!
 ```
 
-何も起きなかったステップ(最後の `step`)は、見出しも出しません。
+A step where nothing happened (the last `step`) does not even print its header.
 
-`--format jsonl` で AI・ツール向けの1行1レコードの出力にもなります(項目は 0.x の間は増えうる。[リファレンス](docs/reference/log.md))。
+With `--format jsonl` you get one record per line, for AI and tools (fields may be added during 0.x; see the
+[reference](docs/reference/log.md), in Japanese).
 
-### 3. テストする
+### 3. Test it
 
-不変条件(= 仕様)を1つの関数に書き、固定シードのランダムな操作列に流します。崩れたらシード・操作・履歴を出して落ちます。
-各シードを2回流すので、決定論が崩れていても(`HashMap` の反復順や時刻への依存など)ここで落ちます。
+Write the invariant (that is, the specification) as one function and run it against random commands from fixed seeds. If it
+breaks, the test fails with the seed, the operation, the history and a shrunk script that reproduces it. Each seed runs twice,
+so a loss of determinism (such as depending on the iteration order of a `HashMap` or on the clock) fails here too.
 
 ```rust
 // tests/invariants.rs
 use bomb::{rules::Command, rules::Rules, Bomb, Event};
 use omochabox_runtime::testing::Fuzz;
 
-/// 不変条件(= 仕様)。崩れたら理由を返す。
+/// The invariant (the specification). Returns the reason if it is broken.
 fn check(before: &Bomb, after: &Bomb, events: &[Event]) -> Result<(), String> {
     if before.exploded && after != before {
-        return Err("爆発した後に状態が変わった".into());
+        return Err("the state changed after the explosion".into());
     }
     if after.exploded && after.fuse.is_some() {
-        return Err("爆発したのに導火線が残っている".into());
+        return Err("exploded, but there is still a fuse".into());
     }
     if events.contains(&Event::Exploded) != (!before.exploded && after.exploded) {
-        return Err("Exploded と「爆発した」が一致しない".into());
+        return Err("the Exploded event does not match the state".into());
     }
     Ok(())
 }
 
 #[test]
-fn ランダムな操作列でも不変条件が守られる() {
+fn the_invariant_holds_for_random_commands() {
     Fuzz::<Rules>::new()
         .seeds(1..=200)
         .steps(50)
@@ -246,50 +249,58 @@ fn ランダムな操作列でも不変条件が守られる() {
 ```
 
 ```sh
-cargo test -p tip-minimal
+cargo test
 ```
 
-ここまでが「ルールを書く → 動かす → テストする」の一周です。
+That is one full round: write the rules, run them, test them.
 
-## 次に読むもの
+## What to read next
 
-| やりたいこと | 読むもの |
+| You want to | Read |
 |---|---|
-| 考え方を知りたい | [ガイド 1. omochabox の考え方](docs/guide/01-concepts.md) |
-| 手を動かして覚えたい | [ガイド 2. チュートリアル](docs/guide/02-tutorial.md)(1人・2人・3人以上・シーンのある RPG・リアルタイムの2人対戦の5回) |
-| やりたいことから探したい | [examples/tips](examples/tips/README.md)(入力待ち・隠れ情報・遊び手と計測・開始局面など 24 項目) |
-| 書式・規約を引きたい | [リファレンス](docs/reference/README.md)(ルールの宣言・台本・ログ・CLI・テスト補助・ランタイム) |
-| AI と一緒に自分のゲームを作りたい | [ガイド 16. AI と一緒に作る](docs/guide/16-ai.md) と雛形 [GAME_CLAUDE.md](docs/templates/GAME_CLAUDE.md) |
+| Learn the ideas and the main APIs | [Guide, condensed in English](docs/guide/en.md) |
+| Look up an API | The rustdoc: [omochabox](https://docs.rs/omochabox), [omochabox-runtime](https://docs.rs/omochabox-runtime), [omochabox-kit](https://docs.rs/omochabox-kit) |
+| Learn by building | [Tutorials](docs/guide/02-tutorial.md) (Japanese): one player, two players, three or more, an RPG with scenes, and a real-time game for two |
+| Find a recipe | [examples/tips](examples/tips/README.md) (Japanese): 24 small crates, such as waiting for input, hidden information, bots and metrics |
+| Look up formats and conventions | [Reference](docs/reference/README.md) (Japanese): declaring rules, scripts, logs, the CLI, test helpers, the runtime |
+| Build your own game with AI | [Guide, section 11](docs/guide/en.md#11-working-with-ai) and the template [GAME_CLAUDE.md](docs/templates/GAME_CLAUDE.md) (Japanese) |
 
-## デモ: 描画の前にテキストで仕様の穴を見つける
+## Demo: finding a hole in the design from text, before drawing
 
-小さな RTS の見本(`examples/game/rts/skirmish`)の最初の版には索敵がなく、射程外ですれ違って中央の1組しか戦いませんでした。
-画面を作る前に、台本のログを読んで気づけました。
+The first version of the small RTS sample (`examples/game/rts/skirmish`) had no targeting: units passed each other just out of
+range, and only one pair in the middle ever fought. We noticed it in the log of a script, before there was any screen.
 
-索敵を足した後の台本(`scenarios/battle.scn`)を、ルールを1行も変えずに画面で再生したものです(60ティック目。四角が歩兵・三角が弓兵・丸が騎兵、細い線が進む先、緑の棒が体力)。画面では赤を自分で操作し、青を遊び手と戦わせることもできます。
+This is the script after targeting was added (`scenarios/battle.scn`), played back on a screen without changing one line of the
+rules. It shows tick 60: squares are infantry, triangles archers and circles cavalry; thin lines show where units are heading,
+and green bars are health. On the screen you can also command the red side yourself against a bot.
 
 ```sh
-cargo run -p game-rts-skirmish-view                                                  # 遊ぶ
-cargo run -p game-rts-skirmish-view -- examples/game/rts/skirmish/scenarios/battle.scn  # 台本を再生
+cargo run -p game-rts-skirmish-view                                                  # play
+cargo run -p game-rts-skirmish-view -- examples/game/rts/skirmish/scenarios/battle.scn  # play back the script
 ```
 
-![skirmish の60ティック目](docs/img/skirmish-battle.png)
+![skirmish at tick 60](docs/img/skirmish-battle.png)
 
-## ドキュメント
+## Documentation
 
-- [docs/guide/](docs/guide/README.md) — ガイド(考え方・チュートリアル5回・書き方・確かめ方・つなぎ方・指針)
-- [docs/reference/](docs/reference/README.md) — リファレンス(ルールの宣言・台本・ログ・CLI・テスト補助・ランタイム)
-- [docs/spec.md](docs/spec.md) — 仕様の概要(目的・用語・構成)
-- [docs/templates/GAME_CLAUDE.md](docs/templates/GAME_CLAUDE.md) — omochabox を使うゲームのリポジトリ用の AI 指示書の雛形
+This README, the [condensed guide](docs/guide/en.md), the rustdoc and the messages of the tools are in English. (Set the
+environment variable `OMOCHABOX_LANG=ja` for messages in Japanese.) The rest is in Japanese:
 
-## ライセンス
+- [docs/guide/](docs/guide/README.md): the guide (ideas, five tutorials, how to write, check and connect rules, design advice)
+- [docs/reference/](docs/reference/README.md): the reference (declaring rules, scripts, logs, CLI, test helpers, runtime)
+- [docs/spec.md](docs/spec.md): an overview of the specification (goals, terms, structure)
+- [docs/templates/GAME_CLAUDE.md](docs/templates/GAME_CLAUDE.md): a template of AI instructions for the repository of your game
 
-次のいずれかを選んで利用できます(デュアルライセンス)。
+## License
 
-- Apache License, Version 2.0([LICENSE-APACHE](LICENSE-APACHE))
-- MIT License([LICENSE-MIT](LICENSE-MIT))
+Licensed under either of
 
-### 貢献について
+- Apache License, Version 2.0 ([LICENSE-APACHE](LICENSE-APACHE))
+- MIT license ([LICENSE-MIT](LICENSE-MIT))
 
-明示的に別の意思表示をしない限り、あなたが本プロジェクトに意図的に提出した貢献は、
-Apache-2.0 ライセンスの定義に従い、追加の条件なしに上記のデュアルライセンスで提供されるものとします。
+at your option.
+
+### Contribution
+
+Unless you explicitly state otherwise, any contribution intentionally submitted for inclusion in the work by you, as defined in
+the Apache-2.0 license, shall be dual licensed as above, without any additional terms or conditions.

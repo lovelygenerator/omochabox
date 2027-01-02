@@ -1,0 +1,13 @@
+# 9手で白の石がなくなり、盤が埋まる前に終わる(SPEC R-012・I-04)
+place e6
+place f4
+place e3
+place f6
+place g5
+place d6
+place e7
+place f5
+place c5
+show
+# 仕込みだけは決着の後も使える(SPEC 4 章)
+setup BW....../......../......../......../......../......../......../........ black

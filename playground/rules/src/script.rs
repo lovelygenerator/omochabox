@@ -10,6 +10,8 @@ use omochabox_yomi::yomi_core::{FromValue, Registry, RegistryError, Source, Valu
 use omochabox_yomi::{Error, Script};
 use yomi_core::messages::{Lang, Messages};
 
+use crate::io::{english, tr};
+
 /// yomi で書き換えられるゲーム。見本のルール集合と、yomi の `fn`・値との対応。
 pub trait Game: 'static {
     /// 見本のルール集合
@@ -40,7 +42,12 @@ type EventOf<G> = <<G as Game>::Rules as RuleSet>::Event;
 type CommandOf<G> = <<G as Game>::Rules as RuleSet>::Command;
 
 pub(crate) fn messages() -> Messages {
-    Messages::new(Lang::Ja)
+    Messages::new(if english() { Lang::En } else { Lang::Ja })
+}
+
+/// 誤りの位置の前に付ける、欄の名前。ページ(`main.js`)もこの形で行を読む。
+pub(crate) fn place() -> String {
+    tr!("ルール", "Rules")
 }
 
 /// yomi のソースをコンパイルする。
@@ -53,7 +60,7 @@ pub fn compile<G: Game>(rules: &str) -> Result<Script, String> {
     Script::new(&[Source::core(G::MODULE, rules)], registry).map_err(|e| match e {
         Error::Compile(all) => {
             let m = messages();
-            let line = |d| m.diagnostic_line("ルール", d);
+            let line = |d| m.diagnostic_line(&place(), d);
             all.iter().map(line).collect::<Vec<_>>().join("\n")
         }
         Error::Vm(e) => messages().vm_error(&e),
@@ -63,7 +70,12 @@ pub fn compile<G: Game>(rules: &str) -> Result<Script, String> {
 
 /// 整数を見本の型に直す。入らなければ、何がいくつだったかを返す。
 pub(crate) fn number<T: TryFrom<i64>>(what: &str, value: i64) -> Result<T, String> {
-    T::try_from(value).map_err(|_| format!("{what} が {value} になりました(扱えない値です)"))
+    T::try_from(value).map_err(|_| {
+        tr!(
+            "{what} が {value} になりました(扱えない値です)",
+            "{what} became {value}, which is out of range"
+        )
+    })
 }
 
 /// yomi の `fn` をルールとして動かすランタイム。
@@ -107,8 +119,9 @@ impl<G: Game> ScriptRuntime<G> {
 
     fn stop(&mut self, name: &str, reason: &str) {
         self.stopped = true;
-        (self.on_error)(format!(
+        (self.on_error)(tr!(
             "ルールの fn {name} で止まりました({} ステップ進めた後): {reason}",
+            "the rules stopped in fn {name} (after {} steps): {reason}",
             self.tick
         ));
     }
@@ -121,8 +134,12 @@ impl<G: Game> ScriptRuntime<G> {
         let mut all = vec![self.value.clone()];
         all.extend(args);
         let result = self.call(name, all).and_then(|value| {
-            let (value, happened) = <(Value, Vec<Value>)>::from_value(&value)
-                .ok_or("(状態, list<イベント>) を返してください")?;
+            let (value, happened) = <(Value, Vec<Value>)>::from_value(&value).ok_or_else(|| {
+                tr!(
+                    "(状態, list<イベント>) を返してください",
+                    "return (state, list<event>)"
+                )
+            })?;
             let state = G::state(&value)?;
             let happened = happened
                 .iter()

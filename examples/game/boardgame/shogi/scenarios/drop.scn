@@ -1,0 +1,19 @@
+# 持ち駒を打つ(SPEC R-010・K-04・K-05)。取った馬は角に戻る
+move 7g7f
+move 3c3d
+move 8h2b+
+move 3a2b
+move B*5e       # 取った角を打つ
+move B*3c       # 角で受ける
+move 5e3c+
+move 2a3c
+show
+# と金のある筋には歩を打てる。歩のある筋は二歩
+setup "4k4/9/9/9/2+P6/9/4P4/9/4K4 b NLP 1"
+move P*5e       # 二歩
+move P*7f       # と金は歩と数えない
+move 5a4a
+move N*5b       # 桂は2段目より奥に打てない
+move L*5a       # 香は1段目に打てない
+move L*5g       # 駒がある
+move L*4c

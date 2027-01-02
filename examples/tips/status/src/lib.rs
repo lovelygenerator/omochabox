@@ -6,7 +6,7 @@
 //! `#[rule(status)]` を宣言すると、外周がゲームの進み具合を知る:
 //! - 台本の `advance` / `step until finished max N` が使える(宣言しないと台本の読み込みでエラー)
 //! - `Fuzz::stop_on_finished`・`FuzzRun::result()`・`Coverage::assert_results`・`Tally` が結果を数える
-//! - 整形ログに `■ 終了: clear(ticks=4)` が出る
+//! - 整形ログに `■ finished: clear (ticks=4)` が出る
 //!
 //! 結果のラベルは短い種類だけにし、数は属性(`attr`)に添える。
 

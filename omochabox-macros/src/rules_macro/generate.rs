@@ -1,4 +1,4 @@
-//! `Command` とルール集合の型 `Rules`(`RuleSet` の実装)の生成。
+//! Generates `Command` and the rule set type `Rules` (an implementation of `RuleSet`).
 
 use proc_macro2::TokenStream as TokenStream2;
 use quote::{format_ident, quote};
@@ -7,7 +7,7 @@ use syn::{Ident, Type};
 
 use super::{Hook, Hooks, Rule};
 
-/// 生成するコード全体。
+/// All the generated code.
 pub(super) fn generate(
     krate: &syn::Path,
     state_ty: &Type,
@@ -65,8 +65,8 @@ pub(super) fn generate(
 
         #command_enum
 
-        /// このモジュールのルール集合。外周も利用者も `RuleSet` 越しに扱う
-        /// (`Rules::handle` / `Rules::COMMANDS` / `Rules::ON_STEP` / `Rules::parse_command` / `Rules::format_command`)。
+        /// The rule set of this module. Both your code and the outside use it through `RuleSet`
+        /// (`Rules::handle` / `Rules::COMMANDS` / `Rules::ON_STEP` / `Rules::parse_command` / `Rules::format_command`).
         pub struct Rules;
 
         impl #krate::rule::RuleSet for Rules {
@@ -105,7 +105,7 @@ pub(super) fn generate(
     }
 }
 
-/// 診断値の型(`RuleSet::Diag`)と、`Traced` を返すコマンドがあるときの `handle_traced`。
+/// The diagnostic type (`RuleSet::Diag`), and `handle_traced` when a command returns `Traced`.
 fn traced_items(
     krate: &syn::Path,
     state_ty: &Type,
@@ -142,7 +142,7 @@ fn traced_items(
     (diag_ty, Some(items))
 }
 
-/// `Command` の enum と、コマンド名を返す `Command::name`。
+/// The `Command` enum and `Command::name`, which returns the command name.
 fn command_enum(commands: &[&Rule], variants: &[Ident]) -> TokenStream2 {
     let name_strs: Vec<String> = commands.iter().map(|r| r.script_name.clone()).collect();
     let field_defs: Vec<TokenStream2> = commands
@@ -157,14 +157,14 @@ fn command_enum(commands: &[&Rule], variants: &[Ident]) -> TokenStream2 {
         })
         .collect();
     quote! {
-        /// ルールとして外から呼べる操作(`#[rule(command)]` から生成)。
+        /// The actions that can be issued from outside (generated from `#[rule(command)]`).
         #[derive(Clone, PartialEq, Debug)]
         pub enum Command {
             #( #variants #field_defs ),*
         }
 
         impl Command {
-            /// コマンド名(ルール関数名)。
+            /// The command name (the rule function name).
             pub fn name(&self) -> &'static str {
                 #[allow(unreachable_code)]
                 match *self {
@@ -175,7 +175,7 @@ fn command_enum(commands: &[&Rule], variants: &[Ident]) -> TokenStream2 {
     }
 }
 
-/// `Rules::COMMANDS` の各項目。
+/// The entries of `Rules::COMMANDS`.
 fn spec_entries(krate: &syn::Path, commands: &[&Rule]) -> Vec<TokenStream2> {
     commands
         .iter()
@@ -189,8 +189,8 @@ fn spec_entries(krate: &syn::Path, commands: &[&Rule]) -> Vec<TokenStream2> {
         .collect()
 }
 
-/// 型のトークン列を読みやすい表記にする。記号の前後の空白だけを除く(`Option < u32 >` → `Option<u32>`、
-/// `[u8 ; 3]` → `[u8;3]`)。語と語の間(`dyn Trait` など)の空白は残す。
+/// Formats the tokens of a type readably. It only removes the spaces around symbols (`Option < u32 >` →
+/// `Option<u32>`, `[u8 ; 3]` → `[u8;3]`) and keeps the ones between words (as in `dyn Trait`).
 fn type_text(tokens: &str) -> String {
     let word = |c: char| c.is_alphanumeric() || c == '_';
     let chars: Vec<char> = tokens.chars().collect();
@@ -209,8 +209,8 @@ fn type_text(tokens: &str) -> String {
     out
 }
 
-/// `Rules::handle` の振り分け。`Traced` を返すコマンドは結果だけを取り出す(`traced` が真なら逆に、
-/// `Outcome` を返すコマンドを既定の診断値で包む。`handle_traced` 用)。
+/// The dispatch of `Rules::handle`. For commands returning `Traced` it takes only the result. If `traced` is true it
+/// does the opposite, wrapping commands that return `Outcome` with the default diagnostic value, for `handle_traced`.
 fn handle_arms(commands: &[&Rule], variants: &[Ident], traced: bool) -> Vec<TokenStream2> {
     commands
         .iter()
@@ -237,12 +237,12 @@ fn handle_arms(commands: &[&Rule], variants: &[Ident], traced: bool) -> Vec<Toke
         .collect()
 }
 
-/// `Rules::handle_traced` の振り分け。
+/// The dispatch of `Rules::handle_traced`.
 fn handle_arms_traced(commands: &[&Rule], variants: &[Ident]) -> Vec<TokenStream2> {
     handle_arms(commands, variants, true)
 }
 
-/// `Rules::parse_command` のコマンドごとの読み取り。
+/// How `Rules::parse_command` reads each command.
 fn parse_arms(krate: &syn::Path, commands: &[&Rule], variants: &[Ident]) -> Vec<TokenStream2> {
     commands
         .iter()
@@ -281,7 +281,7 @@ fn parse_arms(krate: &syn::Path, commands: &[&Rule], variants: &[Ident]) -> Vec<
         .collect()
 }
 
-/// `Rules::format_command` の本体。
+/// The body of `Rules::format_command`.
 fn format_body(krate: &syn::Path, commands: &[&Rule], variants: &[Ident]) -> TokenStream2 {
     // コマンドが1つもないルール集合(on_step だけ)では Command は空の enum になる。
     if commands.is_empty() {
@@ -306,10 +306,11 @@ fn format_body(krate: &syn::Path, commands: &[&Rule], variants: &[Ident]) -> Tok
     quote!(match command { #( #format_arms ),* })
 }
 
-/// `Rules::ON_STEP` の各項目と、`step_when` で包んだ関数。
+/// The entries of `Rules::ON_STEP`, and the functions wrapped with `step_when`.
 ///
-/// `step_when` があれば、`always` でない on_step を「条件が偽なら何もしない」関数で包む。
-/// 包んだ関数が ON_STEP の apply になるので、外周(Fuzz・台本・Lookahead)のどこから呼んでも同じ。
+/// With `step_when`, each on_step rule without `always` is wrapped in a function that does nothing while the
+/// condition is false. The wrapper is the `apply` of ON_STEP, so it behaves the same from anywhere (Fuzz, scripts,
+/// Lookahead).
 fn on_step_entries(
     krate: &syn::Path,
     state_ty: &Type,

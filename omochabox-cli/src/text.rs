@@ -1,9 +1,10 @@
-//! 人が読む表示(`--json` を付けないときの出力)。機械が読む形は [`crate::json`]。
+//! Output for people to read (without `--json`). For machines, see [`crate::json`].
 
 use crate::catalog::{Kind, Mechanic};
 use crate::glossary::Entry;
+use crate::lang::{pick, tr};
 
-/// 一覧(1項目1行。足場には `*`)。
+/// A list, one entry per line, with `*` for scaffolds.
 pub fn mechanics(ms: &[&Mechanic]) -> String {
     let width = ms.iter().map(|m| m.id.len()).max().unwrap_or(0);
     ms.iter()
@@ -18,12 +19,16 @@ pub fn mechanics(ms: &[&Mechanic]) -> String {
             )
         })
         .chain(std::iter::once(
-            "(* は足場。pattern apply で生成できる)\n".to_string(),
+            pick!(
+                "(* scaffold: can be generated with pattern apply)\n",
+                "(* は足場。pattern apply で生成できる)\n"
+            )
+            .to_string(),
         ))
         .collect()
 }
 
-/// 1項目の説明(ルール・用語・使う機能・見本・足場の引数)。
+/// The description of one entry (rules, terms, features used, samples and scaffold parameters).
 pub fn mechanic(m: &Mechanic) -> String {
     let mut s = format!(
         "{}  {}([{}])\n{}\n",
@@ -33,23 +38,36 @@ pub fn mechanic(m: &Mechanic) -> String {
         m.summary
     );
     if !m.aliases.is_empty() {
-        s += &format!("別名: {}\n", m.aliases.join("・"));
+        s += &tr!(
+            "aliases: {}\n",
+            "別名: {}\n",
+            m.aliases.join(pick!(", ", "・"))
+        );
     }
-    s += "\nルール:\n";
+    s += pick!("\nrules:\n", "\nルール:\n");
     for r in m.rules {
         s += &format!("  - {r}\n");
     }
-    s += "\n用語:\n";
+    s += pick!("\nterms:\n", "\n用語:\n");
     for t in m.terms {
         s += &format!("  - {}(`{}`): {}\n", t.name, t.ident, t.meaning);
     }
-    s += &format!("\n使う機能: {}\n", m.uses.join(", "));
-    s += &format!("目的: {}\n", m.tags.join("・"));
+    s += &tr!(
+        "\nfeatures used: {}\n",
+        "\n使う機能: {}\n",
+        m.uses.join(", ")
+    );
+    s += &tr!(
+        "purposes: {}\n",
+        "目的: {}\n",
+        m.tags.join(pick!(", ", "・"))
+    );
     if !m.see.is_empty() {
-        s += &format!("見本: {}\n", m.see.join(", "));
+        s += &tr!("samples: {}\n", "見本: {}\n", m.see.join(", "));
     }
     if !m.params.is_empty() {
-        s += &format!(
+        s += &tr!(
+            "\nscaffold: cargo omochabox pattern apply {} --name <name> [--param name=value]...\n",
             "\n足場: cargo omochabox pattern apply {} --name <名前> [--param 名=値]...\n",
             m.id
         );
@@ -60,7 +78,7 @@ pub fn mechanic(m: &Mechanic) -> String {
     s
 }
 
-/// 用語集(1語1行)。
+/// A glossary, one term per line.
 pub fn entries(es: &[Entry]) -> String {
     es.iter()
         .map(|e| {

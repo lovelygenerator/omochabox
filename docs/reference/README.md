@@ -11,6 +11,7 @@
 | [testing.md](testing.md) | テスト補助(`Fuzz`・`Coverage`・`Driver`・`Tally`・`Lookahead` など)と状態遷移図 |
 | [runtime.md](runtime.md) | `Runtime` とその実装、通信の約束、画面の作り方 |
 | [kit.md](kit.md) | 部品のクレート `omochabox-kit`(格子・乱数の流れ・予定表) |
+| [bot.md](bot.md) | 対戦相手のクレート `omochabox-bot`(共通の形・先読み・強さと性格) |
 | [catalog.md](catalog.md) | メカニクスのカタログ `omochabox-cli`(検索・足場の生成・用語集と文書への用語リンク) |
 
 全体の目的・用語・構成は [仕様の概要](../spec.md)。

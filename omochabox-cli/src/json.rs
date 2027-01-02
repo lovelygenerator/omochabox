@@ -1,9 +1,9 @@
-//! 手書きの JSON の書き出し(機械が読む `--json` の出力。依存なし)。
+//! Handwritten JSON output (`--json`, for machines to read; no dependencies).
 
 use crate::catalog::{Mechanic, Term};
 use crate::glossary::Entry;
 
-/// JSON の文字列にする(引用符つき)。
+/// Turns a string into a JSON string, with quotes.
 pub fn string(s: &str) -> String {
     let mut out = String::from("\"");
     for c in s.chars() {
@@ -42,7 +42,7 @@ fn term(t: &Term) -> String {
     )
 }
 
-/// 項目の JSON(全部の欄)。
+/// The JSON of an entry, with every field.
 pub fn mechanic(m: &Mechanic) -> String {
     let params = m
         .params
@@ -74,7 +74,7 @@ pub fn mechanic(m: &Mechanic) -> String {
     )
 }
 
-/// 項目の列の JSON。
+/// The JSON of a list of entries.
 pub fn mechanics(ms: &[&Mechanic]) -> String {
     format!(
         "[{}]",
@@ -82,7 +82,7 @@ pub fn mechanics(ms: &[&Mechanic]) -> String {
     )
 }
 
-/// 用語集の JSON。
+/// The JSON of a glossary.
 pub fn entries(es: &[Entry]) -> String {
     let items = es
         .iter()

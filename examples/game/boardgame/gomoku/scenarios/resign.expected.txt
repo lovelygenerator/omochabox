@@ -1,0 +1,11 @@
+[手   0] > place h8  (line 2)
+         ・黒が h8 に置いた
+[手   1] > resign  (line 3)
+         ・白の投了で、黒の勝ち
+         ■ finished: black_win (moves=1 reason=resign rank black>white)
+[手   1] > place h9  (line 4)
+         ・(無視: もう決着した)
+[手   1] > start renju  (line 5)
+         ・(無視: もう決着した)
+[手   1] > resign  (line 6)
+         ・(無視: もう決着した)

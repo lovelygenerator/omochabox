@@ -1,12 +1,14 @@
-//! 状態機械の足場: 引数(状態の並びと遷移の表)を読み、テンプレートに当てる値を作る。
+//! The scaffold of a state machine: reads the parameters (the list of states and the table of transitions) and makes the
+//! values for the templates.
 
 use super::names::{camel, is_name};
 use super::Error;
+use crate::lang::{pick, tr};
 
-/// 雛形の中でコマンドの関数から呼ぶ関数(コマンドの名前にすると隠れてしまう)
+/// Functions that the template calls from the command functions (a command with such a name would shadow them)
 const HELPERS: &[&str] = &["moved", "ignored"];
 
-/// 1つの遷移: コマンド `command` で `from` から `to` へ移る。
+/// One transition: the command `command` moves from `from` to `to`.
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 struct Transition<'a> {
     command: &'a str,
@@ -14,12 +16,12 @@ struct Transition<'a> {
     to: &'a str,
 }
 
-/// 読み取った状態機械。始めの状態は `states[0]`。
+/// A state machine read from the parameters. The initial state is `states[0]`.
 #[derive(Clone, PartialEq, Eq, Debug)]
 pub(super) struct Machine<'a> {
     states: Vec<&'a str>,
     table: Vec<Transition<'a>>,
-    /// コマンドの名前(表に出てきた順。重なりなし)
+    /// The names of the commands, in the order they appear in the table, without duplicates
     commands: Vec<&'a str>,
 }
 
@@ -30,13 +32,13 @@ fn bad(name: &str, reason: String) -> Error {
     }
 }
 
-/// カンマ区切りの欄(前後の空白を除き、空の欄は飛ばす)。
+/// The items of a comma-separated list (trimmed; empty items are skipped).
 fn items(list: &str) -> impl Iterator<Item = &str> {
     list.split(',').map(str::trim).filter(|s| !s.is_empty())
 }
 
 impl<'a> Machine<'a> {
-    /// 引数 `states`(`a,b,c`)と `transitions`(`コマンド:前>後,…`)を読む。
+    /// Reads the parameters `states` (`a,b,c`) and `transitions` (`command:from>to,…`).
     pub(super) fn parse(states: &'a str, transitions: &'a str) -> Result<Self, Error> {
         let states = parse_states(states)?;
         let table = parse_transitions(transitions, &states)?;
@@ -46,7 +48,7 @@ impl<'a> Machine<'a> {
                 commands.push(t.command);
             }
         }
-        distinct("transitions", "コマンド", &commands)?;
+        distinct("transitions", pick!("commands", "コマンド"), &commands)?;
         Ok(Machine {
             states,
             table,
@@ -54,7 +56,7 @@ impl<'a> Machine<'a> {
         })
     }
 
-    /// テンプレートの `{{key}}` に当てる値。
+    /// The values for each `{{key}}` of the templates.
     pub(super) fn values(&self) -> Vec<(&'static str, String)> {
         let (script, last) = self.script();
         vec![
@@ -68,7 +70,7 @@ impl<'a> Machine<'a> {
         ]
     }
 
-    /// そのコマンドの遷移(表の順)。
+    /// The transitions of a command, in the order of the table.
     fn rows(&self, command: &str) -> Vec<Transition<'a>> {
         self.table
             .iter()
@@ -77,7 +79,7 @@ impl<'a> Machine<'a> {
             .collect()
     }
 
-    /// `enum State` の列挙子(始めの状態に `#[default]`)。
+    /// The variants of `enum State` (with `#[default]` on the initial state).
     fn variants(&self) -> String {
         lines(self.states.iter().enumerate().map(|(i, s)| {
             let default = if i == 0 { "    #[default]\n" } else { "" };
@@ -85,7 +87,7 @@ impl<'a> Machine<'a> {
         }))
     }
 
-    /// テストが照らす遷移の表 `TRANSITIONS` の行。
+    /// The rows of the table `TRANSITIONS` that the test compares with.
     fn table_rows(&self) -> String {
         lines(self.table.iter().map(|t| {
             format!(
@@ -97,7 +99,7 @@ impl<'a> Machine<'a> {
         }))
     }
 
-    /// コマンドごとのルールの関数。全部の状態から移れるコマンドには「効かない」の腕を作らない。
+    /// The functions of the rules, one per command. A command that can move from every state gets no "no effect" arm.
     fn command_fns(&self) -> String {
         lines(self.commands.iter().map(|c| {
             let rows = self.rows(c);
@@ -126,7 +128,7 @@ impl<'a> Machine<'a> {
         }))
     }
 
-    /// `Fuzz` が選ぶコマンドの並び。
+    /// The list of commands that `Fuzz` chooses from.
     fn all_commands(&self) -> String {
         lines(
             self.commands
@@ -135,8 +137,8 @@ impl<'a> Machine<'a> {
         )
     }
 
-    /// 台本と、台本の最後の状態。
-    /// 始めの状態で効かないコマンドを1つ(あれば)、続けて表の遷移をたどれるだけたどる。
+    /// The script, and the last state of the script: one command that has no effect in the initial state (if any), then as many
+    /// transitions of the table as can be followed.
     fn script(&self) -> (String, &'a str) {
         let width = self.commands.iter().map(|c| c.len()).max().unwrap_or(0) + 2;
         let mut script = Vec::new();
@@ -169,27 +171,34 @@ fn lines(items: impl Iterator<Item = String>) -> String {
 fn parse_states(states: &str) -> Result<Vec<&str>, Error> {
     let states: Vec<&str> = items(states).collect();
     if states.len() < 2 {
-        return Err(bad("states", "状態を2つ以上書いてください".into()));
+        return Err(bad(
+            "states",
+            pick!("write at least two states", "状態を2つ以上書いてください").into(),
+        ));
     }
     for s in &states {
         if !is_name(s) {
             return Err(bad(
                 "states",
-                format!("「{s}」は snake_case の識別子にしてください"),
+                tr!(
+                    "`{s}` must be a snake_case identifier",
+                    "「{s}」は snake_case の識別子にしてください"
+                ),
             ));
         }
     }
-    distinct("states", "状態", &states)?;
+    distinct("states", pick!("states", "状態"), &states)?;
     Ok(states)
 }
 
-/// 列挙子の名前(CamelCase)が重ならないか。同じ名前のほか、`a1` と `a_1` も重なる。
+/// Checks that the names of the variants (CamelCase) do not collide: identical names, but also `a1` and `a_1`.
 fn distinct(param: &str, what: &str, names: &[&str]) -> Result<(), Error> {
     for (i, name) in names.iter().enumerate() {
         if let Some(other) = names[..i].iter().find(|n| camel(n) == camel(name)) {
             return Err(bad(
                 param,
-                format!(
+                tr!(
+                    "the {what} `{other}` and `{name}` give the same variant name ({})",
                     "{what}「{other}」と「{name}」の列挙子の名前が重なります(どちらも {})",
                     camel(name)
                 ),
@@ -206,7 +215,12 @@ fn parse_transitions<'a>(
     let bad = |reason: String| bad("transitions", reason);
     let mut table: Vec<Transition<'a>> = Vec::new();
     for item in items(transitions) {
-        let shape = || bad(format!("「{item}」は コマンド:前>後 の形にしてください"));
+        let shape = || {
+            bad(tr!(
+                "`{item}` must have the form command:from>to",
+                "「{item}」は コマンド:前>後 の形にしてください"
+            ))
+        };
         let (command, rest) = item.split_once(':').ok_or_else(shape)?;
         let (from, to) = rest.split_once('>').ok_or_else(shape)?;
         let t = Transition {
@@ -215,35 +229,45 @@ fn parse_transitions<'a>(
             to: to.trim(),
         };
         if !is_name(t.command) {
-            return Err(bad(format!(
-                "コマンド「{}」は snake_case の識別子にしてください(予約語・台本の語は使えません)",
+            return Err(bad(tr!(
+                "the command `{}` must be a snake_case identifier (not a keyword or a word of scripts)", "コマンド「{}」は snake_case の識別子にしてください(予約語・台本の語は使えません)",
                 t.command
             )));
         }
         if HELPERS.contains(&t.command) {
-            return Err(bad(format!(
+            return Err(bad(tr!(
+                "the command `{}` collides with a function name in the generated code",
                 "コマンド「{}」は、生成するコードの関数の名前と重なります",
                 t.command
             )));
         }
         for s in [t.from, t.to] {
             if !states.contains(&s) {
-                return Err(bad(format!("状態「{s}」は states にありません")));
+                return Err(bad(tr!(
+                    "the state `{s}` is not in states",
+                    "状態「{s}」は states にありません"
+                )));
             }
         }
         if table
             .iter()
             .any(|x| x.command == t.command && x.from == t.from)
         {
-            return Err(bad(format!(
+            return Err(bad(tr!(
+                "`{}` has two transitions from `{}`",
                 "{} の {} からの遷移が2つあります",
-                t.command, t.from
+                t.command,
+                t.from
             )));
         }
         table.push(t);
     }
     if table.is_empty() {
-        return Err(bad("遷移を1つ以上書いてください".into()));
+        return Err(bad(pick!(
+            "write at least one transition",
+            "遷移を1つ以上書いてください"
+        )
+        .into()));
     }
     Ok(table)
 }

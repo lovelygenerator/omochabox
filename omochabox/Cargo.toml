@@ -1,6 +1,6 @@
 [package]
 name = "omochabox"
-description = "Write game mechanics as pure functions and run, test and replay them without a screen (core). ゲームのルールだけを純粋関数で書き、画面なしで動かし・テストし・再現するフレームワーク(コア)"
+description = "Write game mechanics as pure functions and run, test and replay them without a screen (core)"
 version.workspace = true
 edition.workspace = true
 license.workspace = true

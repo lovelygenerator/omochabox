@@ -1,7 +1,7 @@
 [t9000]
          ・決着: 引き分け(拠点 赤 400 / 青 400)
-         ■ 終了: draw(red=400 blue=400 tick=9000 順位 red=blue)
-[t9000] > show  (行4)
+         ■ finished: draw (red=400 blue=400 tick=9000 rank red=blue)
+[t9000] > show  (line 4)
          → 赤の拠点 400/400 お金 3150 生産なし
          → 青の拠点 400/400 お金 3150 生産なし
          → 決着: 引き分け

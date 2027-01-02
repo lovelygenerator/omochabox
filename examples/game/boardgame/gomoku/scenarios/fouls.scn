@@ -1,0 +1,24 @@
+# 黒の禁じ手(SPEC R-010・K-03・K-04)。show の x が、黒の置けない所
+start renju
+# 横と縦の三が h8 で交わる形まで進める
+place f8
+place a1
+place g8
+place c1
+place h6
+place e1
+place h7
+place g1
+show
+place h8       # 三三
+# 横と縦の四が h8 で交わる形
+setup 15/15/15/15/15/15/15/4BBB8/7B7/7B7/7B7/15/15/15/15 renju black
+place h8       # 四四
+place d8       # 縦には並ばないので置ける(横の四)
+# 6つ並ぶ形
+setup 15/15/15/15/15/15/15/3BBB1BB6/15/15/15/15/15/15/15 renju black
+place g8       # 長連
+# 五ができるなら、長連が同時にできても勝ち
+setup 15/15/15/15/15/15/15/3BBB1BB6/6B8/6B8/6B8/6B8/15/15/15 renju black
+place g8
+show

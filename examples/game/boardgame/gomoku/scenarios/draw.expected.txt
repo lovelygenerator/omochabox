@@ -1,0 +1,27 @@
+[手   0] > setup BBWWBBWWBBWWBBW/WWBBWWBBWWBBWWB/BBWWBBWWBBWWBBW/WWBBWWBBWWBBWWB/BBWWBBWWBBWWBBW/WWBBWWBBWWBBWWB/BBWWBBWWBBWWBBW/WWBBWWB1WWBBWWB/BBWWBBWWBBWWBBW/WWBBWWBBWWBBWWB/BBWWBBWWBBWWBBW/WWBBWWBBWWBBWWB/BBWWBBWWBBWWBBW/WWBBWWBBWWBBWWB/BBWWBBWWBBWWBBW free black  (line 2)
+         ・盤を仕込んだ(禁じ手なし・黒の番)
+[手   0] > place h8  (line 3)
+         ・黒が h8 に置いた
+         ・置ける所がなく、引き分け
+         ■ finished: draw (moves=1 reason=no_moves rank black=white)
+[手   1] > setup BBWWBBWWBBWWBBW/WWBBWWBBWWBBWWB/BBWWBBWWBBWWBBW/WWBBWWBBWWBBWWB/BBWWBBWWBBWWBBW/WWBBWWBBWWBBWWB/BBWWBBWWBBWWBBW/WWWBBB1BBWWWWWW/BBWWBBWWBBWWBBW/WWBBWWBBWWBBWWB/BBWWBBWWBBWWBBW/WWBBWWBBWWBBWWB/BBWWBBWWBBWWBBW/WWBBWWBBWWBBWWB/BBWWBBWWBBWWBBW renju black  (line 5)
+         ・盤を仕込んだ(黒に禁じ手あり・黒の番)
+         ・置ける所がなく、引き分け
+[手   0] > show  (line 6)
+         → 0 手・黒に禁じ手あり・置ける所がなく、引き分け
+         →    a b c d e f g h i j k l m n o
+         → 15 B B W W B B W W B B W W B B W
+         → 14 W W B B W W B B W W B B W W B
+         → 13 B B W W B B W W B B W W B B W
+         → 12 W W B B W W B B W W B B W W B
+         → 11 B B W W B B W W B B W W B B W
+         → 10 W W B B W W B B W W B B W W B
+         →  9 B B W W B B W W B B W W B B W
+         →  8 W W W B B B . B B W W W W W W
+         →  7 B B W W B B W W B B W W B B W
+         →  6 W W B B W W B B W W B B W W B
+         →  5 B B W W B B W W B B W W B B W
+         →  4 W W B B W W B B W W B B W W B
+         →  3 B B W W B B W W B B W W B B W
+         →  2 W W B B W W B B W W B B W W B
+         →  1 B B W W B B W W B B W W B B W

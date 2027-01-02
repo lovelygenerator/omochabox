@@ -1,6 +1,6 @@
 [package]
 name = "omochabox-kit"
-description = "Small pure functions and value types shared by omochabox rules (grid, random streams, agenda). omochabox のルールで使い回す小さな純粋関数と値型(格子・乱数の流れ・予定表)"
+description = "Small pure functions and value types shared by omochabox rules (grid, random streams, agenda)"
 version.workspace = true
 edition.workspace = true
 license.workspace = true

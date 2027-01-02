@@ -1,0 +1,19 @@
+[package]
+name = "game-boardgame-shogi"
+description = "見本の題材: 将棋(本将棋。2人の完全情報のターン制で、取った駒を打てる。boardgame の検証用)"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+publish = false
+
+[[bin]]
+name = "shogi"
+path = "src/main.rs"
+
+# 方針: ルールのファイル(src/ の main.rs・narration.rs 以外)は omochabox と omochabox-kit だけを使う。
+# examples/misc/purity のテストがソースを検査する。
+[dependencies]
+omochabox.workspace = true
+omochabox-kit.workspace = true
+omochabox-runtime.workspace = true

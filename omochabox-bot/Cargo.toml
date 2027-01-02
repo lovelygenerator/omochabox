@@ -1,0 +1,16 @@
+[package]
+name = "omochabox-bot"
+description = "Computer opponents for omochabox games: one shape for bots, lookahead search, and strength and style as data"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+repository.workspace = true
+readme = "README.md"
+keywords = ["game", "gamedev", "ai", "bot", "minimax"]
+categories = ["game-development", "algorithms"]
+documentation = "https://docs.rs/omochabox-bot"
+
+# 対戦相手: 依存はコア(`Observe`・乱数 `Rng`)だけにする。ゲーム・画面・テストのどこからでも使うため。
+[dependencies]
+omochabox.workspace = true

@@ -118,8 +118,9 @@ fn step_until_clockは入力待ちで止まり_pickの繰り返しで時刻ま�
 
 #[test]
 fn step_until_clockは決着でも止まる() {
+    omochabox::Lang::En.set();
     let log = render("repeat 5\nstep until clock 99 max 100\npick\nend\n");
-    assert!(log.contains("■ 終了: done"), "{log}");
+    assert!(log.contains("■ finished: done"), "{log}");
 }
 
 #[test]

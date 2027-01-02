@@ -1,5 +1,6 @@
-//! 選択の幅([`Choices`]): コマンドの使われ方・無効操作の割合・有効手の数の分布。
+//! Breadth of choice ([`Choices`]): how commands are used, how many were rejected, and how many options there were.
 
+use omochabox::__tr as tr;
 use std::collections::BTreeMap;
 use std::fmt;
 
@@ -7,28 +8,29 @@ use omochabox::RuleSet;
 
 use super::{FuzzRun, Stats, Tally};
 
-/// 1つのコマンドの使われ方。
+/// How one command was used.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 #[non_exhaustive]
 pub struct Usage {
-    /// 使われた回数
+    /// How many times it was used
     pub uses: usize,
-    /// そのうち無効だった回数([`Fuzz::ignored`](super::Fuzz::ignored) を指定したときだけ数える)
+    /// How many of those were rejected (only counted with [`Fuzz::ignored`](super::Fuzz::ignored))
     pub ignored: usize,
-    /// 1回以上使った実行の数
+    /// The number of runs that used it at least once
     pub runs: usize,
 }
 
-/// 遊び手の実行の選択の幅: コマンドごとの使用回数と割合、無効操作の割合、使われなかったコマンド、
-/// コマンドを選ぶ局面の有効手の数の分布(最小・中央・最大・平均と、1手しかなかった割合)。
+/// The breadth of choice in a bot's runs: how often each command was used and its share, the share of rejected
+/// commands, the commands that were never used, and the distribution of the number of options when choosing a command
+/// (min, median, max and mean, and how often there was only one).
 ///
-/// 数えるのは事実だけで、どの値を良しとするかは決めない。
+/// It only counts facts and does not decide which values are good.
 ///
 /// ```ignore
 /// let runs = Fuzz::<Rules>::from_start(start(4))
 ///     .no_steps()
 ///     .policy(Builders)
-///     .options(|g| choices_of(g).len())                       // 選べる操作の数
+///     .options(|g| choices_of(g).len())                       // the number of possible moves
 ///     .ignored(|ev| ev.iter().any(|e| matches!(e, Event::Ignored { .. })))
 ///     .stop_on_finished()
 ///     .run();
@@ -45,11 +47,11 @@ pub struct Choices {
     stuck: usize,
 }
 
-/// 有効手の数の値の名前(内部の集計用)。
+/// The name for the number of options (for the internal tally).
 const OPTIONS: &str = "options";
 
 impl Choices {
-    /// 実行の集まりから数える。使われなかったコマンドは仕込みを除く `COMMANDS` から探す。
+    /// Counts a set of runs. Unused commands are looked up in `COMMANDS`, without the staging ones.
     pub fn of<R: RuleSet>(runs: &[FuzzRun<R>]) -> Self {
         let mut usage: BTreeMap<&'static str, Usage> = BTreeMap::new();
         let mut judged = 0;
@@ -97,45 +99,48 @@ impl Choices {
         }
     }
 
-    /// コマンドの使用回数の合計。
+    /// The total number of commands used.
     pub fn total(&self) -> usize {
         self.usage.values().map(|u| u.uses).sum()
     }
 
-    /// コマンドごとの使われ方(名前の順)。
+    /// How each command was used, in order of name.
     pub fn usage(&self) -> &BTreeMap<&'static str, Usage> {
         &self.usage
     }
 
-    /// コマンド `name` の使用回数の、全体に対する千分率(切り捨て。使われなければ 0)。
+    /// The share of the command `name` in all uses, in thousandths (rounded down; 0 if it was never used).
     pub fn share(&self, name: &str) -> i64 {
         let uses = self.usage.get(name).map_or(0, |u| u.uses);
         permille(uses, self.total())
     }
 
-    /// 仕込みを除き、一度も使われなかったコマンド(宣言順)。
+    /// The commands that were never used, without the staging ones, in declaration order.
     pub fn unused(&self) -> &[&'static str] {
         &self.unused
     }
 
-    /// 無効だったコマンドの千分率(切り捨て)。[`Fuzz::ignored`](super::Fuzz::ignored) を指定していなければ `None`。
+    /// The share of rejected commands, in thousandths (rounded down). `None` without
+    /// [`Fuzz::ignored`](super::Fuzz::ignored).
     pub fn ignored_rate(&self) -> Option<i64> {
         let ignored: usize = self.usage.values().map(|u| u.ignored).sum();
         (self.judged > 0).then(|| permille(ignored, self.judged))
     }
 
-    /// コマンドを選ぶ局面の有効手の数の要約。[`Fuzz::options`](super::Fuzz::options) を指定していなければ `None`。
+    /// A summary of the number of options when choosing a command. `None` without
+    /// [`Fuzz::options`](super::Fuzz::options).
     pub fn options(&self) -> Option<Stats> {
         self.options.stats(OPTIONS)
     }
 
-    /// 有効手が1つしかなかった局面の千分率(切り捨て。選ぶ余地のない手)。
+    /// How often there was only one option, in thousandths (rounded down): moves without a real choice.
     pub fn forced_rate(&self) -> Option<i64> {
         let n = self.options()?.count;
         Some(permille(self.forced, n))
     }
 
-    /// 有効手が0と数えた局面の数(遊び手が有効手の外のコマンドを選んだ。数え方が合っているかの目安)。
+    /// How often the number of options was 0: the bot chose a command outside the counted options, which hints that the
+    /// counting may be off.
     pub fn stuck(&self) -> usize {
         self.stuck
     }
@@ -150,34 +155,63 @@ fn percent(p: i64) -> String {
 }
 
 impl fmt::Display for Choices {
-    /// 1行目に全体、続けてコマンドごと(多い順)、使われなかったコマンド、有効手の数。
+    /// The total on the first line, then each command (most used first), the unused commands and the number of options.
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        write!(f, "コマンド {} 回({} 回の実行)", self.total(), self.runs)?;
+        write!(
+            f,
+            "{}",
+            tr!(
+                "{} commands ({} runs)",
+                "コマンド {} 回({} 回の実行)",
+                self.total(),
+                self.runs
+            )
+        )?;
         if let Some(r) = self.ignored_rate() {
-            write!(f, " / 無効 {}", percent(r))?;
+            write!(f, "{}", tr!(" / rejected {}", " / 無効 {}", percent(r)))?;
         }
         let mut rows: Vec<(&&str, &Usage)> = self.usage.iter().collect();
         rows.sort_by(|a, b| b.1.uses.cmp(&a.1.uses).then(a.0.cmp(b.0)));
         for (name, u) in rows {
             write!(
                 f,
-                "\n  {name}: {} 回 {}(使った実行 {}/{})",
-                u.uses,
-                percent(self.share(name)),
-                u.runs,
-                self.runs
+                "{}",
+                tr!(
+                    "\n  {name}: {} times {} (used in {}/{} runs)",
+                    "\n  {name}: {} 回 {}(使った実行 {}/{})",
+                    u.uses,
+                    percent(self.share(name)),
+                    u.runs,
+                    self.runs
+                )
             )?;
             if self.judged > 0 && u.ignored > 0 {
-                write!(f, " 無効 {}", u.ignored)?;
+                write!(f, "{}", tr!(", rejected {}", " 無効 {}", u.ignored))?;
             }
         }
         if !self.unused.is_empty() {
-            write!(f, "\n使われなかったコマンド: {}", self.unused.join(", "))?;
+            write!(
+                f,
+                "{}",
+                tr!(
+                    "\nunused commands: {}",
+                    "\n使われなかったコマンド: {}",
+                    self.unused.join(", ")
+                )
+            )?;
         }
         if let (Some(stats), Some(forced)) = (self.options(), self.forced_rate()) {
-            write!(f, "\n有効手の数: {stats} / 1手だけ {}", percent(forced))?;
+            write!(
+                f,
+                "{}",
+                tr!(
+                    "\noptions per choice: {stats} / only one {}",
+                    "\n有効手の数: {stats} / 1手だけ {}",
+                    percent(forced)
+                )
+            )?;
             if self.stuck > 0 {
-                write!(f, " / 0手 {} 回", self.stuck)?;
+                write!(f, "{}", tr!(" / none {} times", " / 0手 {} 回", self.stuck))?;
             }
         }
         Ok(())

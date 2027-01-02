@@ -1,0 +1,16 @@
+# 指せない手と、受け付けない操作(SPEC 4 章)
+move e4e5       # 駒がない
+move e7e5       # 相手の駒
+move e2e5       # そこへは動けない
+move e2e4q      # 昇格する手ではない
+accept_draw     # 提案がない
+claim_draw      # 条件を満たしていない
+move e2e4
+move e7e5
+move d1h5
+move b8c6
+move h5f7
+move c6d4       # チェックを放っておけない
+move e8f7
+resign
+move d7d5       # もう決着した

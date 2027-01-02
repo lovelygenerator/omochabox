@@ -1,7 +1,7 @@
 # examples
 
 `omochabox` の見本。4つに分けています。どれも `publish = false` のクレートで、`cargo run -p <クレート名>` で動かせます。
-公開している見本のゲーム8本は、[playground](https://lovelygenerator.github.io/omochabox/) でブラウザからも遊べます。
+公開している見本のゲーム11本は、[playground](https://lovelygenerator.github.io/omochabox/) でブラウザからも遊べます。
 
 | 区分 | 何があるか | 読む順 |
 |---|---|---|

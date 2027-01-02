@@ -1,7 +1,7 @@
-//! `#[rules]` が生成するコードが使う、ルール宣言の共通の型。
+//! Types shared by rule declarations, used by the code that `#[rules]` generates.
 //!
-//! 中身は役割ごとのファイルに分けているが、公開するパスは `omochabox::rule::…` のまま
-//! (生成コードが `::omochabox::rule::…` を参照する)。
+//! The contents are split into files by role, but the public paths stay `omochabox::rule::…`
+//! (generated code refers to `::omochabox::rule::…`).
 
 use std::fmt;
 
@@ -16,17 +16,17 @@ pub(crate) use parse::{push_quoted, Words};
 pub use status::{AttrValue, Status};
 pub use visibility::{Observe, Scope, Seen, Visibility};
 
-/// ルール判断の結果: 新しい状態と、起きた出来事。どの集約でも同じ形。
+/// The result of a rule: the new state and the events that happened. Every aggregate uses this same shape.
 #[derive(Clone, PartialEq, Eq, Debug)]
 pub struct Outcome<S, E> {
-    /// ルール適用後の新しい状態
+    /// The new state after the rule
     pub state: S,
-    /// 起きた出来事(起きた順)。何も起きなければ空
+    /// The events, in the order they happened. Empty if nothing happened
     pub events: Vec<E>,
 }
 
 impl<S, E> Outcome<S, E> {
-    /// 状態だけを返す。出来事は起きなかった
+    /// Returns only the state: nothing happened
     pub fn unchanged(state: S) -> Self {
         Self {
             state,
@@ -34,7 +34,7 @@ impl<S, E> Outcome<S, E> {
         }
     }
 
-    /// 出来事を1つ伴う結果を返す
+    /// Returns a result with one event
     pub fn only_event(state: S, event: E) -> Self {
         Self {
             state,
@@ -42,18 +42,18 @@ impl<S, E> Outcome<S, E> {
         }
     }
 
-    /// 出来事を `events` の後ろに足して、新しい状態を返す。
+    /// Appends the events to `events` and returns the new state.
     ///
-    /// テストで状態を受け渡しながら出来事を集めるときに使う:
+    /// Use it in tests to collect events while passing the state along:
     /// `s = Rules::step(s).collect_into(&mut events);`
     pub fn collect_into(self, events: &mut Vec<E>) -> S {
         events.extend(self.events);
         self.state
     }
 
-    /// 続けてもう1つのルールを適用する(順の合成)。出来事はこの結果の後ろにつなげる。
+    /// Applies another rule after this one (sequential composition). Its events go after the events of this result.
     ///
-    /// `S -> Outcome<S, E>` の関数を順に並べるときに使う。
+    /// Use it to chain functions of the form `S -> Outcome<S, E>`.
     ///
     /// ```
     /// use omochabox::Outcome;
@@ -79,10 +79,10 @@ impl<S, E> Outcome<S, E> {
         }
     }
 
-    /// 状態を写す。出来事はそのまま。
+    /// Maps the state and leaves the events as they are.
     ///
-    /// 部分(集約のフィールド・入れ子のルール集合)の結果を、全体の状態に戻すときに使う
-    /// (持ち上げ。[`map_events`](Self::map_events) と組にする)。
+    /// Use it to put the result of a part (a field of the aggregate, a nested rule set) back into the whole state.
+    /// This is lifting, and it goes together with [`map_events`](Self::map_events).
     pub fn map_state<T>(self, f: impl FnOnce(S) -> T) -> Outcome<T, E> {
         Outcome {
             state: f(self.state),
@@ -90,9 +90,9 @@ impl<S, E> Outcome<S, E> {
         }
     }
 
-    /// 出来事を1つずつ写す。状態はそのまま。
+    /// Maps each event and leaves the state as it is.
     ///
-    /// 部分のルールの出来事を、全体のイベントの型に包むときに使う(`.map_events(Event::Battle)`)。
+    /// Use it to wrap the events of a part's rules in the event type of the whole (`.map_events(Event::Battle)`).
     ///
     /// ```
     /// use omochabox::Outcome;
@@ -120,14 +120,15 @@ impl<S, E> Outcome<S, E> {
     }
 }
 
-/// 診断値つきのルールの結果: 結果(`Outcome`)と、1コマンドの中で数えた診断値 `diag`。
+/// The result of a rule with a diagnostic value: the `Outcome`, plus `diag`, a value counted within one command.
 ///
-/// 連鎖の段数・きっかけの処理数のように、不変条件や計測で確かめたいが、状態にもイベントにも
-/// 載せたくない値を返す。診断値を返したいコマンドだけ、戻り値をこの型の別名にする
-/// (`pub type Traced = omochabox::Traced<状態, イベント, 診断値>;`)。ほかのルールは `Outcome` のまま。
+/// It carries values that invariants or measurements want to check but that belong in neither the state nor the
+/// events, such as the length of a chain or the number of triggers processed. Only commands that return a
+/// diagnostic value use an alias of this type as their return type
+/// (`pub type Traced = omochabox::Traced<State, Event, Diag>;`). Other rules keep returning `Outcome`.
 ///
-/// 診断値は [`RuleSet::handle_traced`] だけが返し、`handle`(台本・ランタイム・描画が呼ぶ)では捨てる。
-/// テスト補助(`Fuzz::check_diag`・`FuzzRun::diags`・`Driver::last_diag`)が受け取る。
+/// Only [`RuleSet::handle_traced`] returns the diagnostic value; `handle`, which scripts, runtimes and rendering
+/// call, drops it. The testing helpers receive it (`Fuzz::check_diag`, `FuzzRun::diags`, `Driver::last_diag`).
 ///
 /// ```
 /// use omochabox::{Outcome, Traced};
@@ -138,35 +139,35 @@ impl<S, E> Outcome<S, E> {
 /// ```
 #[derive(Clone, PartialEq, Eq, Debug)]
 pub struct Traced<S, E, D> {
-    /// ルールの結果(状態とイベント)
+    /// The result of the rule (state and events)
     pub outcome: Outcome<S, E>,
-    /// 診断値(状態・イベント・ログには出ない)
+    /// The diagnostic value (it does not appear in the state, the events or the logs)
     pub diag: D,
 }
 
 impl<S, E, D> Traced<S, E, D> {
-    /// 結果と診断値を組にする。
+    /// Pairs a result with a diagnostic value.
     pub fn new(outcome: Outcome<S, E>, diag: D) -> Self {
         Self { outcome, diag }
     }
 }
 
 impl<S, E, D: Default> From<Outcome<S, E>> for Traced<S, E, D> {
-    /// 診断値のない結果(診断値は `Default`)。
+    /// A result without a diagnostic value (`Default` is used).
     fn from(outcome: Outcome<S, E>) -> Self {
         Self::new(outcome, D::default())
     }
 }
 
-/// 戻り値の型 `Traced`(別名でもよい)から、状態・イベント・診断値の型を取り出すための補助。
-/// `#[rules]` が生成するコードが使う。利用者が直接使うものではない。
+/// A helper that extracts the state, event and diagnostic types from the return type `Traced` (or an alias of it).
+/// It is for the code generated by `#[rules]`, not for direct use.
 #[doc(hidden)]
 pub trait TracedParts {
-    /// 状態の型
+    /// The state type
     type State;
-    /// 出来事の型
+    /// The event type
     type Event;
-    /// 診断値の型
+    /// The diagnostic value type
     type Diag;
 }
 
@@ -176,75 +177,79 @@ impl<S, E, D> TracedParts for Traced<S, E, D> {
     type Diag = D;
 }
 
-/// `#[rules]` が生成するルール集合。外周(実行器・CLI・テスト)はこのトレイト越しに
-/// ルールを扱うので、集約ごとに外周を書き直さなくてよい。
+/// A rule set generated by `#[rules]`. Everything around the rules (runners, the CLI, tests) works through this
+/// trait, so it does not have to be rewritten for each aggregate.
 pub trait RuleSet {
-    /// 集約の状態の型
+    /// The state type of the aggregate
     type State: 'static;
-    /// ルールが返す出来事(ドメインイベント)の型
+    /// The type of the events (domain events) that rules return
     type Event: 'static;
-    /// 外から与える操作(`#[rules]` が enum として生成する)
+    /// An action from outside (`#[rules]` generates it as an enum)
     type Command: Clone + fmt::Debug;
-    /// コマンドの診断値の型。`Traced` を返すコマンドがあればその診断値の型、なければ `()`
-    /// (`#[rules]` が生成する。手で実装するときは `type Diag = ();`)
+    /// The type of the diagnostic value of commands: that of the commands returning `Traced`, or `()` if there are
+    /// none (`#[rules]` generates it; write `type Diag = ();` when implementing this by hand)
     type Diag: Default + Clone + fmt::Debug + 'static;
-    /// コマンドの一覧(名前と引数名)。
+    /// The list of commands (names and parameter names).
     const COMMANDS: &'static [CommandSpec];
-    /// 毎ステップ(ターン制なら毎ターン、リアルタイムなら毎ティック)適用するルール(`order` の昇順)。
+    /// The rules applied every step (every turn or every tick), in ascending `order`.
     const ON_STEP: &'static [RuleOf<Self::State, Self::Event>];
-    /// コマンドを状態に適用する。コマンドの種類ごとに対応するルール関数へ振り分ける
+    /// Applies a command to the state by dispatching it to its rule function
     fn handle(state: Self::State, command: Self::Command) -> Outcome<Self::State, Self::Event>;
-    /// コマンドを状態に適用し、結果と診断値を返す。`Traced` を返すコマンドはその診断値、
-    /// ほかは `Diag::default()`。テスト補助(`Fuzz`・`Driver`)が呼ぶ。既定は `handle` に既定の診断値を添える。
+    /// Applies a command to the state and returns the result with its diagnostic value: the command's own value if it
+    /// returns `Traced`, otherwise `Diag::default()`. The testing helpers (`Fuzz`, `Driver`) call this. The default
+    /// implementation adds the default diagnostic value to `handle`.
     fn handle_traced(
         state: Self::State,
         command: Self::Command,
     ) -> Traced<Self::State, Self::Event, Self::Diag> {
         Traced::from(Self::handle(state, command))
     }
-    /// コマンド名(ルール関数名)。
+    /// The name of a command (the rule function name).
     fn command_name(command: &Self::Command) -> &'static str;
-    /// 名前と引数の文字列からコマンドを作る(台本・CLI用)
+    /// Creates a command from a name and argument strings (for scripts and the CLI)
     ///
     /// # Errors
     ///
-    /// その名前のコマンドがなければ `UnknownCommand`、引数の数が合わなければ `WrongArgCount`、
-    /// 引数を読めなければ `BadArg`。
+    /// `UnknownCommand` if there is no command with that name, `WrongArgCount` if the number of arguments does not
+    /// match, and `BadArg` if an argument cannot be read.
     fn parse_command(name: &str, args: &[&str]) -> Result<Self::Command, ParseCommandError>;
-    /// コマンドを `<名前> <引数>...` の1行にする。`parse_command` の逆(`split_line` で区切って読み直すと元に戻る)。
-    /// 空白などを含む引数は `quote_arg` で引用符に囲む。
+    /// Writes a command as one line, `<name> <arg>...`. This is the inverse of `parse_command`: splitting the line
+    /// with `split_line` and parsing it gives the command back. Arguments with spaces and the like are quoted by
+    /// `quote_arg`.
     fn format_command(command: &Self::Command) -> String;
 
-    /// `#[rule(status)]` を宣言したか。宣言していないルール集合では、台本の `advance` /
-    /// `step until finished` は読み込みのときにエラーになる。
+    /// Whether `#[rule(status)]` is declared. Without it, `advance` and `step until finished` in a script are errors
+    /// when the script is read.
     const HAS_STATUS: bool = false;
 
-    /// `#[rule(clock)]` を宣言したか。宣言していないルール集合では、台本の
-    /// `step until clock T max N` は読み込みのときにエラーになる。
+    /// Whether `#[rule(clock)]` is declared. Without it, `step until clock T max N` in a script is an error when the
+    /// script is read.
     const HAS_CLOCK: bool = false;
 
-    /// 進行の状態(入力待ち・決着)。`#[rules]` のモジュールで `#[rule(status)] fn(&State) -> Status` を
-    /// 宣言すると、それを呼ぶ。宣言しなければ常に `Running`。純粋関数にすること。
+    /// The progress of the game (waiting for input, finished). It calls the function declared as
+    /// `#[rule(status)] fn(&State) -> Status` in the `#[rules]` module, and is always `Running` if there is none.
+    /// Keep it a pure function.
     ///
-    /// 外周(台本の `advance`、決着の後の打ち切り、`Fuzz::stop_on_finished`、決着までのステップ数の集計)が使う。
+    /// It is used by `advance` in scripts, to stop after the end of the game, by `Fuzz::stop_on_finished`, and to count
+    /// the steps until the end.
     fn status(state: &Self::State) -> Status {
         let _ = state;
         Status::Running
     }
 
-    /// ゲームの中の時刻(ターン数など)。`#[rule(clock)] fn(&State) -> Option<u64>` で宣言する。既定は `None`
-    /// (外周のステップ数をそのまま使う)。
+    /// The in-game time, such as the turn number. Declare it with `#[rule(clock)] fn(&State) -> Option<u64>`. The
+    /// default is `None`, which means the outer step count is used.
     ///
-    /// 1コマンドで時間が進むゲーム(行動駆動。`on_step` を使わない)では外周のステップ数が 0 のまま
-    /// 進まないので、ここでゲームの時刻を返すと、台本のログの見出し(`[ターン 12]`)にこちらが出る
-    /// (jsonl には `clock` として足す)。台本の `@T` は外周のステップ数のまま。純粋関数にすること。
+    /// In a game where a command advances time (action-driven, without `on_step`), the outer step count stays at 0.
+    /// Returning the in-game time here puts it in the headings of script logs (`[turn 12]`), and adds it to jsonl as
+    /// `clock`. `@T` in a script still counts outer steps. Keep it a pure function.
     fn clock(state: &Self::State) -> Option<u64> {
         let _ = state;
         None
     }
 
-    /// 1ステップ進める: `ON_STEP` のルールを `order` の順に適用し、出来事をつなげて返す。
-    /// ランタイム・テスト補助・状態遷移図はこれを呼ぶ。手で `ON_STEP` を回さない。
+    /// Advances one step: applies the rules of `ON_STEP` in `order` and joins their events. Runtimes, testing helpers
+    /// and state diagrams call this. Do not loop over `ON_STEP` by hand.
     fn step(state: Self::State) -> Outcome<Self::State, Self::Event> {
         let mut state = state;
         let mut events = Vec::new();
@@ -256,7 +261,7 @@ pub trait RuleSet {
         Outcome { state, events }
     }
 
-    /// 仕込みのコマンド(`#[rule(command, staging)]`)か。
+    /// Whether this is a staging command (`#[rule(command, staging)]`).
     fn is_staging(command: &Self::Command) -> bool {
         let name = Self::command_name(command);
         Self::COMMANDS
@@ -264,12 +269,13 @@ pub trait RuleSet {
             .any(|spec| spec.staging && spec.name == name)
     }
 
-    /// `format_command` の1行(`<名前> <引数>...`。引用符つき)からコマンドを読む。`format_command` の逆。
+    /// Reads a command from one line of `format_command` (`<name> <arg>...`, with quotes). The inverse of
+    /// `format_command`.
     ///
     /// # Errors
     ///
-    /// 語に区切れなければ `BadLine`、空の行(コメントだけを含む)なら `EmptyLine`。
-    /// ほかは [`RuleSet::parse_command`] と同じ。
+    /// `BadLine` if the line cannot be split into words, and `EmptyLine` if it is empty or only a comment.
+    /// Otherwise the same as [`RuleSet::parse_command`].
     fn parse_line(line: &str) -> Result<Self::Command, ParseCommandError> {
         let words = split_line(line).map_err(ParseCommandError::BadLine)?;
         let (name, args) = words.split_first().ok_or(ParseCommandError::EmptyLine)?;
@@ -277,22 +283,23 @@ pub trait RuleSet {
         Self::parse_command(name, &args)
     }
 }
-/// 状態に持つ乱数を入れ替える、任意のトレイト。ルール集合の型 `Rules` に実装する。
+/// An optional trait that replaces the random generator in the state. Implement it for the rule set type `Rules`.
 ///
-/// ルールは乱数を状態に持つ(決定論のため)ので、状態を複製して先を試す遊び手には、
-/// 乱数が次に何を出すか(敵の弾の向き・引くカード)まで見えてしまう。人には見えない未来なので、
-/// 遊び手の結果が人の結果の代わりにならない。`reseed` を実装すると、先読みの補助
-/// (`omochabox_runtime::testing::Lookahead::reseeded`)が、試す前に状態の乱数を遊び手の側の
-/// シードに入れ替え、未来を「同じ分布から引いた、別の未来」にする。
+/// Rules keep the generator in the state for determinism, so a bot that copies the state and tries moves on the
+/// copy can see what the generator will produce next: where enemies will shoot, which card comes next. A person
+/// cannot see that future, so the results of such a bot do not stand in for a person's. With `reseed`, the
+/// lookahead helper (`omochabox_runtime::testing::Lookahead::reseeded`) replaces the generator with one seeded by
+/// the bot before trying a move, so the future becomes a different one drawn from the same distribution.
 ///
-/// - 入れ替えるのは、**遊び手が知りえない**乱数だけにする。乱数を系統に分けている
-///   ゲーム(進行用・生成用など)で、知りえる系統(見た目用、すでに公開された生成)は残してよい
-/// - 乱数から**すでに作った**見えない未来(混ぜ終えた山札の順・作り置いた次の駒など)は、乱数を入れ替えても
-///   伏せられない。`reseed` の中で、それも入れ替えた乱数で作り直す(山札を混ぜ直す)。遊び手に
-///   見えている情報(公開された札・盤)は作り直さない
-/// - 1つのシードから複数の系統を作るときは `Rng::new(seed)` から引いた値を各系統のシードにする
-/// - 純粋関数にすること(状態とシード以外に依存しない)。ルールの実行(台本・`Fuzz`・ランタイム)は
-///   このトレイトを使わない。実装しても台本の期待ログは変わらない
+/// - Replace only the generators whose output **the bot cannot know**. If the game splits its randomness into
+///   streams (progress, generation and so on), the knowable ones (cosmetic effects, generation that is already
+///   revealed) can stay
+/// - A hidden future that was **already made** from the generator (the order of a shuffled deck, queued pieces) is
+///   not hidden by replacing the generator. Remake it inside `reseed` with the new generator (shuffle the deck
+///   again). Do not remake what the bot can see (revealed cards, the board)
+/// - To make several streams from one seed, seed each of them with a value drawn from `Rng::new(seed)`
+/// - Keep it a pure function of the state and the seed. Running rules (scripts, `Fuzz`, runtimes) does not use this
+///   trait, so implementing it does not change expected script logs
 ///
 /// ```ignore
 /// impl omochabox::Reseed for rules::Rules {
@@ -302,20 +309,20 @@ pub trait RuleSet {
 /// }
 /// ```
 pub trait Reseed: RuleSet {
-    /// 状態の乱数を、`seed` から作った乱数に入れ替える。
+    /// Replaces the generators in the state with ones made from `seed`.
     fn reseed(state: &mut Self::State, seed: u64);
 }
 
-/// 状態 `S`・イベント `E` の集約に対する毎ステップのルール。
+/// A step rule of an aggregate with state `S` and event `E`.
 pub type RuleOf<S, E> = StepRule<S, Outcome<S, E>>;
 
-/// 戻り値の型 `Outcome`(別名でもよい)から、状態とイベントの型を取り出すための補助。
-/// `#[rules]` が生成するコードが使う。利用者が直接使うものではない。
+/// A helper that extracts the state and event types from the return type `Outcome` (or an alias of it).
+/// It is for the code generated by `#[rules]`, not for direct use.
 #[doc(hidden)]
 pub trait OutcomeParts {
-    /// 状態の型
+    /// The state type
     type State;
-    /// 出来事の型
+    /// The event type
     type Event;
 }
 
@@ -324,38 +331,40 @@ impl<S, E> OutcomeParts for Outcome<S, E> {
     type Event = E;
 }
 
-/// 毎ステップ適用するルール(`#[rule(on_step, order = N)]`)。`order` の昇順に適用する。
+/// A rule applied every step (`#[rule(on_step, order = N)]`), in ascending `order`.
 pub struct StepRule<S, O> {
-    /// ルール関数の名前
+    /// The name of the rule function
     pub name: &'static str,
-    /// 適用順(昇順)
+    /// The position in the application order (ascending)
     pub order: u32,
-    /// 状態を受け取り結果を返す関数
+    /// The function that takes the state and returns the result
     pub apply: fn(S) -> O,
 }
 
-/// コマンドの名前と引数名(CLI・ドキュメント・テスト用)。
+/// The name and parameter names of a command (for the CLI, documentation and tests).
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub struct CommandSpec {
-    /// コマンドの名前(ルール関数名)
+    /// The command name (the rule function name)
     pub name: &'static str,
-    /// 引数の名前(宣言順)
+    /// The parameter names, in declaration order
     pub params: &'static [&'static str],
-    /// 引数の型の表記(宣言順。`params` と同じ長さ。ソースに書いた型のまま。例: `UnitId`・`Option<u32>`)
+    /// The parameter types as written in the source, in declaration order and as many as `params`
+    /// (for example `UnitId` or `Option<u32>`)
     pub types: &'static [&'static str],
-    /// 台本・テストの局面を作るための仕込みのコマンドか(`#[rule(command, staging)]`)。
-    /// ふつうの遊びでは使わない。`Fuzz` の生成漏れの検査・網羅の確認の対象から外し、
-    /// CLI の `--commands` では印を付けて出す。
+    /// Whether this is a staging command (`#[rule(command, staging)]`), which only builds positions for scripts and
+    /// tests and is not used in normal play. `Fuzz` leaves it out of its missing-command check and of coverage, and
+    /// `--commands` of the CLI lists it separately.
     pub staging: bool,
 }
 
-/// 台本の引数にする列挙(`#[derive(omochabox::Arg)]` が実装する)。名前で読み書きでき、全部の値を並べられる。
+/// An enum used as a script argument (implemented by `#[derive(omochabox::Arg)]`). It reads and writes by name and
+/// lists all its values.
 ///
-/// 名前での読み書きは `FromStr` / `Display`(同じく derive が実装する)。遊び手やテストで
-/// 全部の値を回すときは `ALL`。
+/// Reading and writing by name go through `FromStr` / `Display`, which the derive also implements. Use `ALL` to go
+/// through every value in bots and tests.
 pub trait Arg: Sized + 'static {
-    /// 全部の値(宣言順)
+    /// All the values, in declaration order
     const ALL: &'static [Self];
-    /// 台本で使う名前
+    /// The name used in scripts
     fn arg_name(&self) -> &'static str;
 }

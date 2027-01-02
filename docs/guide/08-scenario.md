@@ -100,10 +100,10 @@ cargo run -p tutorial-auction -- auction --commands
 ```
 
 ```
-コマンド:
+commands:
   start players seed
   bid seat amount
-毎ステップ(品)のルール:
+rules applied every step (品):
   10. open
 ```
 

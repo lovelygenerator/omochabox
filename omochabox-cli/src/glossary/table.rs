@@ -1,6 +1,6 @@
-//! Markdown の用語集の表(`| 日本語 | 識別子 | 説明 |` か `| 用語 | 識別子 | 説明 |`)の読み取り。
+//! Reading the glossary tables of Markdown documents (`| 日本語 | 識別子 | 説明 |` or `| 用語 | 識別子 | 説明 |`).
 
-/// 表の1行から読んだ用語。
+/// A term read from one row of a table.
 #[derive(Clone, PartialEq, Eq, Debug)]
 pub(super) struct Row {
     pub(super) name: String,
@@ -9,7 +9,7 @@ pub(super) struct Row {
     pub(super) meaning: String,
 }
 
-/// 文書の中の用語集の表の行(表の順)。見出しが用語集の形でない表は読まない。
+/// The rows of the glossary tables in a document, in order. Tables whose header is not that of a glossary are not read.
 pub(super) fn glossary_rows(text: &str) -> Vec<Row> {
     let mut in_table = false;
     let mut rows = Vec::new();
@@ -49,14 +49,14 @@ fn is_glossary_header(cells: &[String]) -> bool {
         && cells[2] == "説明"
 }
 
-/// 見出しの下の区切りの行(`|---|:--|`)。
+/// The separator row below the header (`|---|:--|`).
 fn is_separator(cells: &[String]) -> bool {
     cells
         .iter()
         .all(|c| c.chars().all(|ch| ch == '-' || ch == ':'))
 }
 
-/// 表の1行なら欄の列(前後の `|` を除き、空白を詰める)。
+/// The cells of a line if it is a table row (without the outer `|`, trimmed).
 fn table_cells(line: &str) -> Option<Vec<String>> {
     let t = line.trim();
     if !t.starts_with('|') || !t.ends_with('|') || t.len() < 2 {
@@ -82,7 +82,7 @@ fn table_cells(line: &str) -> Option<Vec<String>> {
     Some(cells)
 }
 
-/// `A(B)`・`A(B)`・`A / B` を名前と別名に分ける。名前がなければ(`()` など)`None`。
+/// Splits `A(B)`, `A(B)` or `A / B` into a name and aliases. `None` if there is no name (such as `()`).
 fn split_names(cell: &str) -> Option<(String, Vec<String>)> {
     let mut parts = cell
         .split(" / ")

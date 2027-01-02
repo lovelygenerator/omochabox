@@ -104,13 +104,18 @@ fn from_の誤りは行番号つきのエラー() {
 
 #[test]
 fn 展開と一覧に開始局面が残る() {
+    omochabox::Lang::En.set();
     assert_eq!(
         WITH.expand("#!from ten\nrepeat 2 add 1\n").unwrap(),
         "#!from ten\nadd 1\nadd 1\n"
     );
-    assert!(WITH.describe().contains("開始局面"), "{}", WITH.describe());
+    assert!(
+        WITH.describe().contains("starting positions"),
+        "{}",
+        WITH.describe()
+    );
     assert!(WITH.describe().contains("  late\n"));
-    assert!(!WITHOUT.describe().contains("開始局面"));
+    assert!(!WITHOUT.describe().contains("starting positions"));
 }
 
 #[test]

@@ -18,7 +18,8 @@ use yomi_core::{
     RegistryError, Source, Ty, TypeKind, Value, Vm, VmConfig,
 };
 
-use crate::{io, script::messages};
+use crate::io::{self, english, tr};
+use crate::script::{messages, place};
 
 /// 変換のモジュールと、欄の中身のモジュール。
 const DIALECT: &str = "rule";
@@ -67,15 +68,21 @@ fn run(format: &str, rules: &str, source: &str, out: &mut NewReport) -> Result<S
     let format = io::format(format, source)?;
     let header = scenario::header(source).map_err(|e| e.to_string())?;
     if header.role.is_some() || header.from.is_some() {
-        return Err(
-            "「新しく作る」のルールには、役割(#!as)も開始局面(#!from)もありません".to_string(),
-        );
+        return Err(tr!(
+            "「新しく作る」のルールには、役割(#!as)も開始局面(#!from)もありません",
+            "the rules of a new game have no roles (#!as) and no starting positions (#!from)"
+        ));
     }
     let first = game.call("__init", Vec::new())?;
     *game.last.borrow_mut() = first.clone();
     CURRENT.set(Some(game.clone()));
     let runtime = ValueRuntime::<NewRules>::from_state(Plain(first));
-    let log = report::run::<NewText, _>(source, runtime, format).map_err(|e| e.to_string());
+    let log = if english() {
+        report::run::<NewText<true>, _>(source, runtime, format)
+    } else {
+        report::run::<NewText<false>, _>(source, runtime, format)
+    }
+    .map_err(|e| e.to_string());
     out.state = game.shown();
     CURRENT.set(None);
     // ルールの誤りが先(その後の台本の誤りは、ルールが止まったせいかもしれない)
@@ -96,8 +103,19 @@ fn registry() -> Result<Registry, RegistryError> {
 fn lines(all: &[Diagnostic]) -> String {
     let m = messages();
     let text = |d: &Diagnostic| {
-        m.diagnostic_line("ルール", d)
+        let line = m.diagnostic_line(&place(), d);
+        let line = line
             .replace("（方言 'rule'）", "")
+            .replace(" (dialect 'rule')", "");
+        // 方言の誤りの文は「日本語␟英語」(rule.yomi)。位置は日本語の前にある
+        match line.split_once('␟') {
+            Some((ja, _)) if !english() => ja.to_string(),
+            Some((head, en)) => {
+                let place = head.split_inclusive("error: ").next().unwrap_or_default();
+                format!("{place}{en}")
+            }
+            None => line,
+        }
     };
     all.iter()
         .filter(|d| d.module != DIALECT && d.severity == yomi_core::Severity::Error)
@@ -165,14 +183,22 @@ impl Game {
         {
             let entry = program
                 .fn_entry(&format!("{MODULE}::__call_{name}"))
-                .ok_or("コマンドの fn がありません")?;
+                .ok_or_else(|| {
+                    tr!(
+                        "コマンドの fn がありません",
+                        "the fn of a command is missing"
+                    )
+                })?;
             // 1つ目は状態
             let params = params
                 .into_iter()
                 .zip(&entry.params()[1..])
                 .map(|((param, text), ty)| {
                     let kind = Kind::of(ty, &program).ok_or_else(|| {
-                        format!("コマンド {name} の引数 {param} の型 {text} は、台本に書けません(int・bool・str か、値を持たない enum にしてください)")
+                        tr!(
+                            "コマンド {name} の引数 {param} の型 {text} は、台本に書けません(int・bool・str か、値を持たない enum にしてください)",
+                            "the type {text} of the argument {param} of the command {name} cannot be written in a script (use int, bool, str or an enum without values)"
+                        )
                     })?;
                     Ok(Param { name: intern(&param), text, kind })
                 })
@@ -193,7 +219,12 @@ impl Game {
     }
 
     fn read<T: FromValue>(&self, name: &str, args: Vec<Value>) -> Result<T, String> {
-        T::from_value(&self.call(name, args)?).ok_or_else(|| format!("{name} の値の形が違います"))
+        T::from_value(&self.call(name, args)?).ok_or_else(|| {
+            tr!(
+                "{name} の値の形が違います",
+                "the value of {name} has the wrong shape"
+            )
+        })
     }
 
     /// 表示や決着の `fn` を呼ぶ。止まったら理由を残し、`T` の既定値を返す。
@@ -212,14 +243,15 @@ impl Game {
         let last = vec![self.last.borrow().clone()];
         let mut lines: Vec<String> = self.read("__show", last.clone()).unwrap_or_default();
         if let Ok(Some(result)) = self.read::<Option<String>>("__status", last) {
-            lines.push(format!("■ 終了: {result}"));
+            lines.push(tr!("■ 終了: {result}", "■ finished: {result}"));
         }
         lines.join("\n")
     }
 
     fn fail(&self, what: &str, reason: &str) {
-        self.failure.borrow_mut().get_or_insert(format!(
+        self.failure.borrow_mut().get_or_insert(tr!(
             "ルールの {what} で止まりました({} ステップ進めた後): {reason}",
+            "the rules stopped in {what} (after {} steps): {reason}",
             self.step.get()
         ));
     }
@@ -278,7 +310,7 @@ impl Game {
         let steps = steps.map(|(i, n)| format!("{{\"name\":{},\"order\":{i}}}", json(n)));
         format!(
             "{{\"name\":\"new\",\"step\":{},\"commands\":{},\"on_step\":{},\"status\":true,\"clock\":false,\"roles\":null,\"starts\":[]}}",
-            json(NewText::STEP),
+            json(if english() { NewText::<true>::STEP } else { NewText::<false>::STEP }),
             list(commands.collect()),
             list(steps.collect())
         )
@@ -342,18 +374,22 @@ impl Kind {
         Ok(match self {
             Kind::Int => text
                 .parse::<i64>()
-                .map_err(|_| "整数を書いてください".to_string())?
+                .map_err(|_| tr!("整数を書いてください", "write an integer"))?
                 .into_value(),
             Kind::Bool => match text {
                 "true" => Value::Bool(true),
                 "false" => Value::Bool(false),
-                _ => return Err("true か false を書いてください".to_string()),
+                _ => return Err(tr!("true か false を書いてください", "write true or false")),
             },
             Kind::Str => text.to_string().into_value(),
             Kind::Enum(ty, all) => {
                 let Some((_, variant)) = all.iter().find(|(n, _)| n == text) else {
                     let names: Vec<_> = all.iter().map(|(n, _)| n.as_str()).collect();
-                    return Err(format!("{} のどれかを書いてください", names.join("・")));
+                    return Err(tr!(
+                        "{} のどれかを書いてください",
+                        "write one of {}",
+                        names.join(if english() { ", " } else { "・" })
+                    ));
                 };
                 Value::Enum(EnumValue::new(ty.as_str(), variant.as_str(), Vec::new()).into())
             }
@@ -473,15 +509,20 @@ impl RuleSet for NewRules {
     }
 }
 
-struct NewText;
+/// 「新しく作る」の文言。`EN` なら、ログの見出しの呼び名を英語にする。
+struct NewText<const EN: bool>;
 
-impl Narrate for NewText {
+impl<const EN: bool> Narrate for NewText<EN> {
     type Rules = NewRules;
-    const STEP: &'static str = "ステップ";
+    const STEP: &'static str = if EN { "step" } else { "ステップ" };
 
     fn event(event: &Plain) -> String {
         current()
-            .ask::<Option<String>>("event の文言", "__say", &event.0)
+            .ask::<Option<String>>(
+                &tr!("event の文言", "the wording of event"),
+                "__say",
+                &event.0,
+            )
             .unwrap_or_else(|| format!("{event:?}").replacen("Event::", "", 1))
     }
 

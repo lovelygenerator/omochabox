@@ -406,6 +406,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "omochabox-bot"
+version = "0.1.0"
+dependencies = [
+ "omochabox",
+]
+
+[[package]]
 name = "omochabox-macros"
 version = "0.1.0"
 dependencies = [
@@ -419,6 +426,7 @@ name = "omochabox-runtime"
 version = "0.1.0"
 dependencies = [
  "omochabox",
+ "omochabox-bot",
 ]
 
 [[package]]

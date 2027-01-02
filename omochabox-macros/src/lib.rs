@@ -4,7 +4,7 @@
 //! one line of text). Signatures that break the conventions are compile errors.
 //! The rest of the documentation is in Japanese.
 //!
-//! ルール宣言マクロ。
+//! The macros that declare rules. Use them through the `omochabox` crate.
 //!
 //! ```ignore
 //! #[omochabox::rules]
@@ -19,30 +19,31 @@
 //! }
 //! ```
 //!
-//! `#[rules]` はモジュールの中の `#[rule(...)]` 付き関数を集め、次を生成する:
-//! - `Command`  : `command` ルールの引数を持つ enum
-//! - `Rules`    : ルール集合の型。`omochabox::RuleSet` を実装し、利用者も外周もこれ越しに使う
-//!   - `Rules::handle`: `Command` を対応するルール関数へ振り分ける
-//!   - `Rules::ON_STEP`: `on_step` ルールを `order` 順に並べた表(`Rules::step` で1ステップ進める)
-//!   - `Rules::COMMANDS`: コマンドの名前と引数名の表(CLI・ドキュメント・テスト用)
-//!   - `Rules::parse_command` / `parse_line`: 文字列から `Command` を作る
-//!   - `Rules::format_command`: `Command` を `<名前> <引数>...` の1行にする(`parse_line` の逆)
+//! `#[rules]` collects the functions marked with `#[rule(...)]` in the module and generates:
+//! - `Command`: an enum that holds the arguments of the `command` rules
+//! - `Rules`: the rule set type. It implements `omochabox::RuleSet`, and both your code and the outside work through it
+//!   - `Rules::handle`: dispatches a `Command` to its rule function
+//!   - `Rules::ON_STEP`: the table of `on_step` rules in `order` (`Rules::step` advances one step)
+//!   - `Rules::COMMANDS`: the table of command and parameter names (for the CLI, documentation and tests)
+//!   - `Rules::parse_command` / `parse_line`: make a `Command` from strings
+//!   - `Rules::format_command`: writes a `Command` as one line, `<name> <arg>...` (the inverse of `parse_line`)
 //!
-//! `#[rule(step_when)] fn(&State) -> bool` を1つ宣言すると、`on_step` ルールはそれが偽の間は何もしない
-//! (状態を変えずイベントも出さない。ルール1つごとに、その時点の状態で調べる)。条件によらず動かす
-//! ルールには `#[rule(on_step, order = N, always)]` を付ける。
+//! With one `#[rule(step_when)] fn(&State) -> bool`, the `on_step` rules do nothing while it is false: they neither
+//! change the state nor emit events. It is checked before each rule, against the state at that point. Mark a rule
+//! that must run regardless with `#[rule(on_step, order = N, always)]`.
 //!
-//! `#[rule(guard)] fn(&State, &Command) -> Option<Event>` を1つ宣言すると、`Rules::handle` は
-//! 全部のコマンド(仕込みも含む)の前にそれを呼び、`Some(イベント)` なら状態を変えずにそのイベント1つを返す
-//! (決着の後・局面の違うコマンドを無視する、などの共通の判定。各コマンドに同じ `if` を書かない)。
+//! With one `#[rule(guard)] fn(&State, &Command) -> Option<Event>`, `Rules::handle` calls it before every command,
+//! staging commands included. If it returns `Some(event)`, the state stays the same and that one event is returned.
+//! Use it for checks all commands share, such as ignoring commands after the end or in the wrong phase, instead of
+//! repeating the same `if` in each command.
 //!
-//! モジュールに自由関数(`rules::handle` など)は作らない。呼ぶときは `use omochabox::RuleSet;` を書く。
+//! No free functions (such as `rules::handle`) are added to the module. Callers write `use omochabox::RuleSet;`.
 //!
-//! 生成コードは `::omochabox::rule` の型を使う。`omochabox` を別名で依存に入れた場合や、
-//! 再公開したクレートから使う場合は `#[rules(crate = path::to::omochabox)]` で指定する。
+//! Generated code uses the types in `::omochabox::rule`. If you depend on `omochabox` under another name, or use it
+//! through a crate that re-exports it, name the path with `#[rules(crate = path::to::omochabox)]`.
 //!
-//! 制約: プロシージャルマクロは別ファイルのモジュールを読めないため、
-//! `#[rules]` は `mod name { ... }` のインラインモジュールに付ける。
+//! Limitation: procedural macros cannot read modules in other files, so put `#[rules]` on an inline module,
+//! `mod name { ... }`.
 
 #![warn(missing_docs)]
 // 公開 API の `Result` と panic の条件をドキュメントに書く(crates.io の公開に向けて)
@@ -58,8 +59,9 @@ mod rules_macro;
 #[cfg(test)]
 mod tests;
 
-/// ルール宣言のモジュールから `Command` とルール集合の型 `Rules`(`RuleSet` の実装)を生成する。
-/// 詳しくはクレートの説明を参照。`#[rules(crate = path)]` で生成コードの参照先を変えられる。
+/// Generates `Command` and the rule set type `Rules` (an implementation of `RuleSet`) from a module of rule
+/// declarations. See the crate documentation for details. `#[rules(crate = path)]` changes the path that generated
+/// code refers to.
 #[proc_macro_attribute]
 pub fn rules(attr: TokenStream, item: TokenStream) -> TokenStream {
     let mut krate: syn::Path = syn::parse_quote!(::omochabox);
@@ -68,7 +70,7 @@ pub fn rules(attr: TokenStream, item: TokenStream) -> TokenStream {
             krate = meta.value()?.parse()?;
             Ok(())
         } else {
-            Err(meta.error("未知の指定です。使えるのは crate = <omochabox へのパス>"))
+            Err(meta.error("unknown option; expected crate = <path to omochabox>"))
         }
     });
     parse_macro_input!(attr with parser);
@@ -79,58 +81,62 @@ pub fn rules(attr: TokenStream, item: TokenStream) -> TokenStream {
     }
 }
 
-/// 台本の引数にする列挙(単位の列挙子だけ)と、接頭辞つきの番号(`u3` など)に、名前での読み書きを生成する。
+/// Generates reading and writing by name for an enum used as a script argument, and for prefixed numbers such as
+/// `u3`.
 ///
-/// **列挙**で生成するもの: `FromStr`(`Err = ParseKeyError`)・`Display`・`Debug`(どちらも台本の名前)・トレイト `omochabox::Arg` の実装
-/// (全列挙子の `ALL`(宣言順)と名前を返す `arg_name()`)。名前の既定は列挙子名の snake_case
-/// (`IceMage` → `ice_mage`)。メソッドを型に直接足さないので、型の `name()` などとはぶつからない。
+/// **For an enum** it generates `FromStr` (`Err = ParseKeyError`), `Display`, `Debug` (both use the script name) and
+/// an implementation of the trait `omochabox::Arg` (`ALL`, every variant in declaration order, and `arg_name()`,
+/// which returns the name). By default the name is the variant name in snake_case (`IceMage` → `ice_mage`). No
+/// methods are added to the type itself, so nothing clashes with a `name()` of your own.
 ///
 /// ```ignore
-/// use omochabox::Arg;   // ALL・arg_name を使うとき
+/// use omochabox::Arg;   // to use ALL and arg_name
 ///
 /// #[derive(Clone, Copy, PartialEq, Eq, Arg)]
-/// #[arg(what = "難易度")]          // 読めなかったときの説明(既定は型名)
+/// #[arg(what = "difficulty")]      // used when a value cannot be read (the type name by default)
 /// pub enum Difficulty {
 ///     Casual,
-///     #[arg(name = "hard")]        // 台本での名前を変える
+///     #[arg(name = "hard")]        // changes the name used in scripts
 ///     Veteran,
 /// }
 /// ```
 ///
-/// 列挙子には `#[arg(alias = "…")]` で別名(読むときだけ受け付ける名前。書き出しは `name`)を足せる(複数可)。
+/// `#[arg(alias = "…")]` adds an alias to a variant: a name accepted only when reading (`name` is the one written).
+/// You can add several.
 ///
-/// 値を1つ包む列挙子(`Seat(Seat)`)も書ける。読み書きは中身の型の `FromStr` / `Display` で、
-/// 読むときは列挙子の名前・別名を先に見て、合わなければ値を包む列挙子を宣言の順に試す。
-/// 全部の値を並べられないので、このときは `omochabox::Arg`(`ALL`・`arg_name`)を実装しない。
+/// A variant can also wrap one value (`Seat(Seat)`). It reads and writes with the `FromStr` / `Display` of the inner
+/// type. When reading, the names and aliases of the variants are tried first, then the wrapping variants in
+/// declaration order. Because its values cannot all be listed, such an enum does not implement `omochabox::Arg`
+/// (`ALL` and `arg_name`).
 ///
 /// ```ignore
 /// #[derive(Clone, Copy, PartialEq, Eq, Arg)]
-/// #[arg(what = "役割")]
+/// #[arg(what = "role")]
 /// pub enum Role {
 ///     Spectator,  // spectator
-///     Seat(Seat), // p1 など(Seat の表記)
+///     Seat(Seat), // p1 and so on (as Seat is written)
 /// }
 /// ```
 ///
-/// **番号**(符号なし整数を1つ持つタプル構造体)には `#[arg(prefix = "u")]` を付ける。生成するのは
-/// `FromStr`(`u3` と `3` のどちらも読む。先頭の 0 は読まない)・`Display` と `Debug`(`u3`)。
-/// 値の一覧がないので `omochabox::Arg` は実装しない。内部の値と表記をずらすときは `offset = 1`
-/// (内部 0 が `p1`)、表記の番号の範囲は `min = 1` / `max = 定数`(含む。既定の `min` は `offset`)。
+/// **For a number** (a tuple struct with one unsigned integer), add `#[arg(prefix = "u")]`. It generates `FromStr`
+/// (reads both `u3` and `3`, but no leading zeros), `Display` and `Debug` (`u3`). There is no list of values, so
+/// `omochabox::Arg` is not implemented. `offset = 1` shifts the written number from the internal value (internal 0
+/// is `p1`), and `min = 1` / `max = CONSTANT` limit the written number (inclusive; `min` defaults to `offset`).
 ///
 /// ```ignore
 /// #[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Arg)]
-/// #[arg(prefix = "p", offset = 1, max = MAX_PLAYERS, what = "席")]
-/// pub struct Seat(u8); // 内部 0〜5 を p1〜p6 で読み書きする
+/// #[arg(prefix = "p", offset = 1, max = MAX_PLAYERS, what = "seat")]
+/// pub struct Seat(u8); // internal 0 to 5 are written p1 to p6
 /// ```
 ///
 /// ```ignore
 /// #[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Arg)]
-/// #[arg(prefix = "u", what = "ユニット")]
+/// #[arg(prefix = "u", what = "unit")]
 /// pub struct UnitId(pub u32);
 /// ```
 ///
-/// 生成コードは `::omochabox::rule::ParseKeyError` を参照する。別名で使うときは
-/// `#[arg(crate = path::to::omochabox)]`。
+/// Generated code refers to `::omochabox::rule::ParseKeyError`. If you use the crate under another name, write
+/// `#[arg(crate = path::to::omochabox)]`.
 #[proc_macro_derive(Arg, attributes(arg))]
 pub fn derive_arg(item: TokenStream) -> TokenStream {
     let input = parse_macro_input!(item as syn::DeriveInput);

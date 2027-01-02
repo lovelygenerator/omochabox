@@ -1,8 +1,8 @@
-//! 状態遷移図(Mermaid)の自動生成。
+//! Generates state diagrams (Mermaid).
 //!
-//! ルールは純粋関数なので、初期状態から「与えうるコマンド」と「1ステップ」を総当たりで
-//! 適用していけば、到達できる状態と遷移が機械的に求まる。それを Mermaid の
-//! `stateDiagram-v2` として出す。ルールを書き換えれば図も変わるので、図が古くならない。
+//! Rules are pure functions, so trying every given command and a step from the initial state finds the reachable
+//! states and transitions mechanically. The result is printed as a Mermaid `stateDiagram-v2`. When the rules change,
+//! so does the diagram, so it never goes out of date.
 //!
 //! ```ignore
 //! use omochabox_runtime::diagram::Diagram;
@@ -14,14 +14,15 @@
 //!     .mermaid();
 //! ```
 //!
-//! - 状態の同一性は `label` が返す文字列で決める(同じ文字列 = 同じ状態)。
-//!   状態の全情報が出る `Debug` 表記が既定。図に出したくない差(タイマーなど)を
-//!   `label` で落とすと、状態数を抑えて見やすくできる
-//! - 状態が変わらない操作(自己ループ)は、既定では描かない(`self_loops(true)` で描く)
-//! - 「1ステップ」は `ON_STEP` を `order` 順に全部適用した結果を、ラベル `step` の遷移1本にする
-//! - 状態が `max_states` 件を超えたら探索を打ち切り、図の末尾に注記を入れる
-//! - 乱数・時刻に依存するルールでも、与えたコマンドと決定論のルールの範囲で求まる
+//! - Two states are the same if `label` returns the same string for them. By default it is the `Debug` output, which
+//!   shows everything in the state. Dropping differences you do not want in the diagram (timers and so on) in `label`
+//!   keeps the number of states small and the diagram readable
+//! - Operations that do not change the state (self loops) are not drawn by default (`self_loops(true)` draws them)
+//! - A step is one transition labeled `step`: the result of applying all of `ON_STEP` in `order`
+//! - When there are more than `max_states` states, the search stops and the diagram ends with a note
+//! - Rules that depend on randomness or time also work, within the given commands and deterministic rules
 
+use omochabox::__tr as tr;
 use std::collections::HashMap;
 use std::fmt::Debug;
 
@@ -29,7 +30,7 @@ use omochabox::RuleSet;
 
 type LabelFn<'a, S> = Box<dyn Fn(&S) -> String + 'a>;
 
-/// 状態遷移図の生成器。
+/// Generates state diagrams.
 pub struct Diagram<'a, R: RuleSet> {
     starts: Vec<R::State>,
     commands: Vec<R::Command>,
@@ -39,17 +40,17 @@ pub struct Diagram<'a, R: RuleSet> {
     with_step: bool,
 }
 
-/// 探索の結果。
+/// The result of the search.
 struct Graph<S> {
     labels: Vec<String>,
-    /// 状態(`labels` と同じ順。同じ表記の状態は最初に見つけたもの)
+    /// The states (in the order of `labels`; for states with the same label, the first one found)
     states: Vec<S>,
     starts: Vec<usize>,
-    /// 表記から状態の番号を引く
+    /// Looks up the index of a state from its label
     index: HashMap<String, usize>,
-    /// 遷移の名前(コマンドの並びの順。最後は `step`)
+    /// The names of the transitions (in the order of the commands, with `step` last)
     names: Vec<String>,
-    /// (from, to, 遷移名の番号)。生成順。
+    /// (from, to, index of the transition name), in the order they were made.
     edges: Vec<(usize, usize, usize)>,
     truncated: bool,
 }
@@ -67,7 +68,7 @@ impl<'a, R: RuleSet> Diagram<'a, R>
 where
     R::State: Debug,
 {
-    /// 状態の表記は `Debug`、上限は 200 状態、`step` の遷移あり、自己ループなし。
+    /// Labels states with `Debug`, stops at 200 states, draws `step` transitions and leaves out self loops.
     pub fn new() -> Self {
         Self {
             starts: Vec::new(),
@@ -85,62 +86,63 @@ where
     R::State: Clone,
     R::Command: Debug,
 {
-    /// 探索の出発点(初期状態)。複数回呼べる。
+    /// A starting point of the search (an initial state). Can be called more than once.
     pub fn start(mut self, state: R::State) -> Self {
         self.starts.push(state);
         self
     }
 
-    /// 各状態で試すコマンド。引数のあるコマンドは、試したい値ごとに並べる。
+    /// The commands to try in each state. For a command with arguments, list one per value you want to try.
     pub fn commands(mut self, commands: impl IntoIterator<Item = R::Command>) -> Self {
         self.commands.extend(commands);
         self
     }
 
-    /// 状態の表記(= 同一性)。同じ文字列を返す状態は、図では1つにまとめる。
+    /// The label, and therefore the identity, of a state. States with the same string become one in the diagram.
     pub fn label(mut self, label: impl Fn(&R::State) -> String + 'a) -> Self {
         self.label = Box::new(label);
         self
     }
 
-    /// 探索する状態数の上限。
+    /// The maximum number of states to search.
     pub fn max_states(mut self, max: usize) -> Self {
         self.max_states = max.max(1);
         self
     }
 
-    /// 状態が変わらない操作も、自分自身への矢印として描く。
+    /// Draws operations that do not change the state as arrows back to the same state.
     pub fn self_loops(mut self, yes: bool) -> Self {
         self.self_loops = yes;
         self
     }
 
-    /// 1ステップ(`ON_STEP` 全体)の遷移を描くか。
+    /// Whether to draw the transitions of a step (all of `ON_STEP`).
     pub fn steps(mut self, yes: bool) -> Self {
         self.with_step = yes;
         self
     }
 
-    /// 到達できた状態の数(打ち切り前の確認用)。
+    /// The number of reachable states (to check before the search is cut off).
     pub fn state_count(&self) -> usize {
         self.explore().labels.len()
     }
 
-    /// 到達できる各状態から、`goal` を満たす状態へ(コマンドとステップを何回か当てて)届くかを調べる。
+    /// Finds out, for each reachable state, whether some number of commands and steps can reach a state that satisfies
+    /// `goal`.
     ///
-    /// 詰みの判定(どの操作をしても勝ちに届かない局面)を総当たりで確かめるときに使う。状態の同一性は `label`、
-    /// 試す操作は `commands` と `steps` で、図と同じ探索をする。探索を打ち切ったとき(`max_states`)は、
-    /// 打ち切った先へ届くかが分からないので [`Reaching::truncated`] が真になる。
+    /// Use it to check dead ends exhaustively: positions from which no operation can lead to a win. The search is the one
+    /// for the diagram: `label` decides which states are the same, and `commands` and `steps` what to try. If the search
+    /// was cut off (`max_states`), what lies beyond is unknown, and [`Reaching::truncated`] is true.
     ///
     /// ```ignore
     /// let r = Diagram::<Rules>::new()
     ///     .start(endgame())
     ///     .commands(all_commands())
-    ///     .label(|s| format!("{:?}", key(s)))   // 遊びに効かない差を落とす
+    ///     .label(|s| format!("{:?}", key(s)))   // drop differences that do not matter to play
     ///     .max_states(200_000)
     ///     .reaching(|s| s.won);
     /// assert!(!r.truncated);
-    /// // ゲーム側の詰みの判定が健全か(詰みと言った局面からは本当に届かないか)
+    /// // Is the game's own dead-end check sound? (a position it calls dead really cannot reach the goal)
     /// for (_, state, reaches) in r.states() {
     ///     if doom(state).is_some() {
     ///         assert!(!reaches);
@@ -178,7 +180,7 @@ where
         }
     }
 
-    /// Mermaid の `stateDiagram-v2` を返す。
+    /// Returns a Mermaid `stateDiagram-v2`.
     pub fn mermaid(&self) -> String {
         let graph = self.explore();
         let mut out = String::from("stateDiagram-v2\n");
@@ -218,7 +220,8 @@ where
             out.push_str(&format!("    s{i} --> [*]\n"));
         }
         if graph.truncated {
-            out.push_str(&format!(
+            out.push_str(&tr!(
+                "    %% the search stopped at {} states\n",
                 "    %% 状態が {} 件に達したため探索を打ち切りました\n",
                 self.max_states
             ));
@@ -226,7 +229,7 @@ where
         out
     }
 
-    /// 幅優先で、到達できる状態と遷移を集める。
+    /// Collects the reachable states and transitions, breadth first.
     fn explore(&self) -> Graph<R::State> {
         let mut index: HashMap<String, usize> = HashMap::new();
         let mut labels: Vec<String> = Vec::new();
@@ -292,36 +295,37 @@ where
     }
 }
 
-/// [`Diagram::reaching`] の結果: 到達できた各状態と、そこから目標に届くか。
+/// The result of [`Diagram::reaching`]: each reachable state, and whether it can reach the goal.
 #[non_exhaustive]
 pub struct Reaching<S> {
     labels: Vec<String>,
-    /// 表記から状態の番号を引く
+    /// Looks up the index of a state from its label
     index: HashMap<String, usize>,
     states: Vec<S>,
     reach: Vec<bool>,
     edges: Vec<(usize, usize)>,
-    /// 状態数の上限(`max_states`)で探索を打ち切ったか。真なら「届かない」は確かでない
+    /// Whether the search was cut off at the maximum number of states (`max_states`). If true, "cannot reach" is not
+    /// certain
     pub truncated: bool,
 }
 
 impl<S> Reaching<S> {
-    /// 到達できた状態の数。
+    /// The number of reachable states.
     pub fn state_count(&self) -> usize {
         self.labels.len()
     }
 
-    /// 目標に届く状態の数(目標を満たす状態を含む)。
+    /// The number of states that can reach the goal (including those that satisfy it).
     pub fn reaching_count(&self) -> usize {
         self.reach.iter().filter(|r| **r).count()
     }
 
-    /// 表記 `label` の状態から目標に届くか。探索で出会わなかった表記なら `None`。
+    /// Whether the state labeled `label` can reach the goal. `None` if the search never met that label.
     pub fn can_reach(&self, label: &str) -> Option<bool> {
         self.index.get(label).map(|&i| self.reach[i])
     }
 
-    /// 到達できた状態と、そこから目標に届くか(見つけた順)。
+    /// The reachable states, and whether each can reach the goal (in the order found).
     pub fn states(&self) -> impl Iterator<Item = (&str, &S, bool)> {
         self.labels
             .iter()
@@ -330,8 +334,9 @@ impl<S> Reaching<S> {
             .map(|((l, s), r)| (l.as_str(), s, *r))
     }
 
-    /// 探索した遷移(前の状態と後の状態。同じ組は1つ。自分への遷移は `self_loops` に従う)。
-    /// 「詰みの局面からは詰みでない局面へ移らない」のように、遷移の前後で成り立つことを確かめるときに使う。
+    /// The transitions that were searched (the state before and the state after; each pair once, and transitions to the
+    /// same state according to `self_loops`). Use it to check what must hold across a transition, such as "a dead
+    /// position never leads to one that is not dead".
     pub fn transitions(&self) -> impl Iterator<Item = (&S, &S)> {
         let mut seen = std::collections::BTreeSet::new();
         self.edges
@@ -340,13 +345,13 @@ impl<S> Reaching<S> {
             .map(|(f, t)| (&self.states[*f], &self.states[*t]))
     }
 
-    /// 目標に届かない状態(詰み)の表記(見つけた順)。
+    /// The labels of the states that cannot reach the goal (dead ends), in the order found.
     pub fn doomed(&self) -> impl Iterator<Item = &str> {
         self.states().filter(|(_, _, r)| !r).map(|(l, _, _)| l)
     }
 }
 
-/// コマンドを `Light { fuse: 1 }` のような `Debug` 表記から `Light fuse=1` に読みやすくする。
+/// Turns the `Debug` output of a command, such as `Light { fuse: 1 }`, into the more readable `Light fuse=1`.
 fn command_text<C: Debug>(command: C) -> String {
     let raw = format!("{command:?}");
     match raw.split_once(" { ") {
@@ -361,12 +366,12 @@ fn command_text<C: Debug>(command: C) -> String {
     }
 }
 
-/// 状態名(引用符の中)で壊れる文字を避ける。
+/// Avoids characters that break a state name (inside quotes).
 fn escape(text: &str) -> String {
     text.replace('"', "'").replace('\n', " ")
 }
 
-/// 遷移名(`:` の後ろ)で壊れる文字を避ける。
+/// Avoids characters that break a transition name (after `:`).
 fn escape_edge(text: &str) -> String {
     text.replace(['\n', ';'], " ").replace('"', "'")
 }
@@ -435,9 +440,10 @@ mod tests {
 
     #[test]
     fn 上限を超えたら打ち切って注記する() {
+        omochabox::Lang::En.set();
         let diagram = Diagram::<Countdown>::new().start(50).max_states(3);
         assert_eq!(diagram.state_count(), 3);
-        assert!(diagram.mermaid().contains("打ち切りました"));
+        assert!(diagram.mermaid().contains("stopped"));
     }
 
     #[test]

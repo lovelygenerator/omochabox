@@ -1,38 +1,40 @@
-//! シナリオ(台本)の読み込み。どのルール集合にも使える汎用の書式。
+//! Reads scenario scripts. The format is the same for every rule set.
 //!
-//! 書式(1行1操作。`#` 以降はコメント):
+//! The format (one operation per line; anything after `#` is a comment):
 //! ```text
-//! <コマンド名> [引数...]     # コマンドを適用(名前は #[rule(command)] の関数名)
-//! step [N]                   # N ステップ進める(`turn` も同じ。省略時は1)
-//! show                       # 現在の状態を表示
-//! advance                    # 入力待ちか決着まで進める(ルール集合が `#[rule(status)]` を宣言しているとき)
-//! @<T> <上のどれか>          # 先に T ステップ目まで進めてから行う(T は減らせない)
-//! @+<N> <上のどれか>         # 先に今から N ステップ進めてから行う(相対)
-//! step until finished max N  # 決着まで進める(`max` 必須。超えるとエラー。`#[rule(status)]` が要る)
-//! step until awaiting max N  # 入力待ちか決着まで進める(`advance` の上限つき。`#[rule(status)]` が要る)
-//! step until clock T max N   # ゲームの時刻が T 以上・入力待ち・決着のどれかまで進める
-//!                            # (`#[rule(status)]` と `#[rule(clock)]` が要る)
-//! repeat N … end             # 間の行を N 回繰り返す(ブロックの入れ子なし)
-//! repeat N <操作>            # 1行の操作を N 回繰り返す(`def` やブロックの中にも書ける)
-//! def 名前 … end / call 名前 # 行の束を定義して呼ぶ(引数なし。`call` は `def` より後)
+//! <command> [args...]        # apply a command (the function name of #[rule(command)])
+//! step [N]                   # advance N steps (`turn` is the same; 1 if omitted)
+//! show                       # display the current state
+//! advance                    # run until input is needed or the game ends (needs `#[rule(status)]`)
+//! @<T> <any of the above>    # first advance to step T, then do it (T cannot go back)
+//! @+<N> <any of the above>   # first advance N steps from here, then do it (relative)
+//! step until finished max N  # run until the game ends (`max` is required, exceeding it is an error; needs `#[rule(status)]`)
+//! step until awaiting max N  # run until input is needed or the game ends (`advance` with a limit; needs `#[rule(status)]`)
+//! step until clock T max N   # run until the in-game time is T or more, input is needed, or the game ends
+//!                            # (needs `#[rule(status)]` and `#[rule(clock)]`)
+//! repeat N … end             # repeat the lines between N times (blocks do not nest)
+//! repeat N <operation>       # repeat one operation N times (also allowed inside `def` and blocks)
+//! def name … end / call name # define a group of lines and call it (no arguments; `call` comes after `def`)
 //! ```
-//! 台本の先頭(最初の操作より前)には、台本の扱いの指定を書ける。どれも1回だけで、読むときはコメントと同じ([`header`]):
+//! The top of a script, before the first operation, can say how to treat it. Each of these may appear once, and when
+//! the script is read they look like comments ([`header`]):
 //! ```text
-//! #!from 名前                # 開始局面を選ぶ(`Starts` を登録したとき)
-//! #!as 役割                  # その役割から見たログにする(`Entry::with_roles` で登録したとき)
-//! #!format text|jsonl|brief  # ログの形式
-//! #!quiet                    # 細かい出来事(`Narrate::minor`)をログから省く
+//! #!from name                # choose a starting position (when `Starts` is registered)
+//! #!as role                  # make the log as that role sees it (when registered with `Entry::with_roles`)
+//! #!format text|jsonl|brief  # the log format
+//! #!quiet                    # leave minor events (`Narrate::minor`) out of the log
 //! ```
-//! `#!as` / `#!format` は、CLI の `--as` / `--format` を付けなかったときと `Entry::run` に効く。
-//! `repeat` / `def` / `call` / `@+N` は読むときに展開され、中身は平らなコマンド列になる
-//! (`Recorded` / `replay` / ログの正本は変わらない)。組み込みの語はゲームのコマンド名にできない
-//! (`save` / `load` などの未実装の語は予約しない)。展開後は最大
-//! [`MAX_EXPANDED_LINES`] 行。繰り返した行は [`Line::iteration`] に何回目かを持つ。
+//! `#!as` / `#!format` apply to `Entry::run`, and to the CLI when `--as` / `--format` are not given.
+//! `repeat` / `def` / `call` / `@+N` are expanded when the script is read, which leaves a flat list of commands, so
+//! `Recorded`, `replay` and the logs are not affected. Built-in words cannot be command names of a game (words that are
+//! not implemented, such as `save` / `load`, are not reserved). A script expands to at most
+//! [`MAX_EXPANDED_LINES`] lines. [`Line::iteration`] tells which iteration a repeated line is.
 //!
-//! ターン制は `step`/`turn` で、リアルタイム(ティック制)は `@T` で書くと読みやすい。
-//! 空白などを含む引数は `"…"` で囲む(中では `\"` と `\\` でエスケープ。改行は `\n` / `\r`)。区切り方は
-//! `omochabox::split_line` で、`format_command` の出力と往復できる。
+//! Scripts read best with `step`/`turn` for turn-based games and with `@T` for real-time (tick-based) ones.
+//! Wrap an argument with spaces and the like in `"…"` (inside, escape with `\"` and `\\`; line breaks are `\n` / `\r`).
+//! Lines are split by `omochabox::split_line`, so they round-trip with the output of `format_command`.
 
+use omochabox::{__pick as pick, __tr as tr};
 use std::fmt;
 
 use omochabox::{quote_arg, split_line, RuleSet};
@@ -40,18 +42,22 @@ use omochabox::{quote_arg, split_line, RuleSet};
 use crate::report::Format;
 
 #[derive(Clone, PartialEq, Eq, Debug)]
-/// 台本の書式エラー(行番号つき)。項目は後から増えうる(`non_exhaustive`)
+/// An error in a script, with its line number. Fields may be added later (`non_exhaustive`)
 #[non_exhaustive]
 pub struct ScenarioError {
-    /// エラーのあった行(1始まり)
+    /// The line with the error (starting at 1)
     pub line: usize,
-    /// エラーの内容
+    /// What is wrong
     pub message: String,
 }
 
 impl fmt::Display for ScenarioError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        write!(f, "{}行目: {}", self.line, self.message)
+        write!(
+            f,
+            "{}",
+            tr!("line {}: {}", "{}行目: {}", self.line, self.message)
+        )
     }
 }
 
@@ -59,72 +65,97 @@ impl std::error::Error for ScenarioError {}
 
 #[derive(Clone, Copy, PartialEq, Debug)]
 #[non_exhaustive]
-/// 台本の1行が表す操作
+/// The operation of one line of a script
 pub enum Action<C> {
-    /// コマンドを与える
+    /// Gives a command
     Command(C),
-    /// 指定した数だけステップを進める
+    /// Advances the given number of steps
     Step(u64),
-    /// 状態を表示する
+    /// Displays the state
     Show,
-    /// 入力待ちか決着まで進める(`#[rule(status)]` が要る)
+    /// Runs until input is needed or the game ends (needs `#[rule(status)]`)
     Advance,
-    /// 決着するまで1ステップずつ進める。最大のステップ数(`max`)は必須で、超えるとエラー
+    /// Advances step by step until the game ends. The maximum number of steps (`max`) is required, and exceeding it is an
+    /// error
     StepUntilFinished(u64),
-    /// 入力待ちか決着まで1ステップずつ進める(`step until awaiting max N`)。`max` を超えるとエラー
+    /// Advances step by step until input is needed or the game ends (`step until awaiting max N`). Exceeding `max` is an
+    /// error
     StepUntilAwaiting(u64),
-    /// ゲームの時刻(`RuleSet::clock`)が `clock` 以上になるか、入力待ちか決着まで1ステップずつ進める
-    /// (`step until clock T max N`)。`max` を超えるとエラー
+    /// Advances step by step until the in-game time (`RuleSet::clock`) is `clock` or more, input is needed or the game
+    /// ends (`step until clock T max N`). Exceeding `max` is an error
     StepUntilClock {
-        /// 止まるゲームの時刻
+        /// The in-game time to stop at
         clock: u64,
-        /// 最大のステップ数
+        /// The maximum number of steps
         max: u64,
     },
 }
 
 #[derive(Clone, PartialEq, Debug)]
-/// 台本の1行。項目は後から増えうる(`non_exhaustive`。読むだけで、作るのは [`parse`])
+/// One line of a script. Fields may be added later (`non_exhaustive`; you only read it, and [`parse`] creates it)
 #[non_exhaustive]
 pub struct Line<C> {
-    /// ソース上の行番号(1始まり)
+    /// The line number in the source (starting at 1)
     pub number: usize,
-    /// `@T` の指定(先にこのステップまで進める)
+    /// `@T`: advance to this step first
     pub at: Option<u64>,
-    /// ログに出す操作の表記
+    /// The operation as shown in logs
     pub text: String,
-    /// この行の操作
+    /// The operation of this line
     pub action: Action<C>,
-    /// `repeat` で繰り返した行なら (何回目, 回数)。1始まり。入れ子のときは内側の `repeat`
+    /// For a line repeated by `repeat`, (which iteration, how many), starting at 1. If nested, those of the inner `repeat`
     pub iteration: Option<(u64, u64)>,
 }
 
-/// 展開後の行数の上限。`repeat` の掛け算で台本が膨らみすぎるのを止める。
+/// The maximum number of lines after expansion. It stops scripts from growing too large by multiplying `repeat`.
 pub const MAX_EXPANDED_LINES: usize = 100_000;
 
-/// 展開前の1行(語に区切り済み)
-/// 台本の先頭の指定。どれも最初の操作より前に1回だけ書ける。値は (行番号, 値)。
+/// What the top of a script asks for. Each may appear once, before the first operation. Values are
+/// (line number, value).
 #[derive(Clone, PartialEq, Eq, Debug, Default)]
 #[non_exhaustive]
 pub struct Header {
-    /// `#!from 名前`: 開始局面の名前
+    /// `#!from name`: the name of a starting position
     pub from: Option<(usize, String)>,
-    /// `#!as 役割`: ログを見る役割の名前(`Visibility::Role` の表記)
+    /// `#!as role`: the name of the role that sees the log (as `Visibility::Role` is written)
     pub role: Option<(usize, String)>,
-    /// `#!format text|jsonl|brief`: ログの形式
+    /// `#!format text|jsonl|brief`: the log format
     pub format: Option<(usize, Format)>,
-    /// `#!quiet`: 細かい出来事(`Narrate::minor`)をログから省く
+    /// `#!quiet`: leave minor events (`Narrate::minor`) out of the log
     pub quiet: bool,
 }
 
-/// 台本の先頭の指定(`#!from` / `#!as` / `#!format` / `#!quiet`)を読む。
+/// 先頭の指定 `#!word` の書き方の誤りの文。知っている語なら書式を、ほかは語の一覧を教える。
+fn option_error(word: &str) -> String {
+    match word {
+        "from" => pick!("the form is `#!from name`", "書式は `#!from 名前` です").to_string(),
+        "as" => pick!("the form is `#!as role`", "書式は `#!as 役割` です").to_string(),
+        "format" => pick!(
+            "the form is `#!format text|jsonl|brief`",
+            "書式は `#!format text|jsonl|brief` です"
+        )
+        .to_string(),
+        "quiet" => pick!(
+            "`#!quiet` takes no arguments",
+            "`#!quiet` は引数を取りません"
+        )
+        .to_string(),
+        _ => tr!(
+            "there is no option `#!{word}` (from / as / format / quiet)",
+            "`#!{word}` という指定はありません(from / as / format / quiet)"
+        ),
+    }
+}
+
+/// Reads the top of a script (`#!from` / `#!as` / `#!format` / `#!quiet`).
 ///
-/// 指定は、最初の操作の行より前に、それぞれ1回だけ書ける(コメントと空行は前にあってよい)。
-/// 知らない `#!語` はエラー(打ち間違いの検出)。ほかの読み込み(`parse`)からはコメントに見える。
+/// Each may appear once, before the line of the first operation (comments and blank lines may come first).
+/// An unknown `#!word` is an error, to catch typos. To the other reader (`parse`) these lines are comments.
 ///
 /// # Errors
 ///
-/// 知らない `#!語`、同じ指定の2回目、操作の後の指定、値を読めない指定のとき。エラーは行番号つき。
+/// For an unknown `#!word`, a second use of the same one, one after an operation, or a value that cannot be read.
+/// Errors have a line number.
 pub fn header(source: &str) -> Result<Header, ScenarioError> {
     let mut header = Header::default();
     let mut quiet_line: Option<usize> = None;
@@ -140,18 +171,31 @@ pub fn header(source: &str) -> Result<Header, ScenarioError> {
             let words: Vec<&str> = rest.split_whitespace().collect();
             let Some((&word, args)) = words.split_first() else {
                 return Err(error(
-                    "`#!` の後に指定(from / as / format / quiet)を書いてください".to_string(),
+                    pick!(
+                        "write an option after `#!` (from / as / format / quiet)",
+                        "`#!` の後に指定(from / as / format / quiet)を書いてください"
+                    )
+                    .to_string(),
                 ));
             };
             if !rest.starts_with(word) {
-                return Err(error(format!("`#!` と `{word}` の間に空白は置けません")));
+                return Err(error(tr!(
+                    "no space is allowed between `#!` and `{word}`",
+                    "`#!` と `{word}` の間に空白は置けません"
+                )));
             }
             if operations_started {
-                return Err(error(format!(
+                return Err(error(tr!(
+                    "`#!{word}` must come before the first operation",
                     "`#!{word}` は最初の操作より前に書いてください"
                 )));
             }
-            let twice = || error(format!("`#!{word}` は1回だけ書けます"));
+            let twice = || {
+                error(tr!(
+                    "`#!{word}` can only be written once",
+                    "`#!{word}` は1回だけ書けます"
+                ))
+            };
             match (word, args) {
                 ("from", [name]) => {
                     if header.from.is_some() {
@@ -174,7 +218,8 @@ pub fn header(source: &str) -> Result<Header, ScenarioError> {
                         "jsonl" => Format::JsonLines,
                         "brief" => Format::Brief,
                         _ => {
-                            return Err(error(format!(
+                            return Err(error(tr!(
+                                "there is no format `{name}` (text / jsonl / brief)",
                                 "形式「{name}」はありません(text / jsonl / brief)"
                             )))
                         }
@@ -188,17 +233,7 @@ pub fn header(source: &str) -> Result<Header, ScenarioError> {
                     quiet_line = Some(number);
                     header.quiet = true;
                 }
-                ("from", _) => return Err(error("書式は `#!from 名前` です".to_string())),
-                ("as", _) => return Err(error("書式は `#!as 役割` です".to_string())),
-                ("format", _) => {
-                    return Err(error("書式は `#!format text|jsonl|brief` です".to_string()))
-                }
-                ("quiet", _) => return Err(error("`#!quiet` は引数を取りません".to_string())),
-                _ => {
-                    return Err(error(format!(
-                        "`#!{word}` という指定はありません(from / as / format / quiet)"
-                    )))
-                }
+                _ => return Err(error(option_error(word))),
             }
             continue;
         }
@@ -220,7 +255,7 @@ struct Raw {
     iteration: Option<(u64, u64)>,
 }
 
-/// 台本の行。Windows のエディタなどが先頭に付ける BOM は読み飛ばす。
+/// The lines of a script. Skips the BOM that editors on Windows and the like put at the start.
 fn text_lines(source: &str) -> std::str::Lines<'_> {
     source.strip_prefix('\u{feff}').unwrap_or(source).lines()
 }
@@ -244,7 +279,7 @@ fn raw_lines(source: &str) -> Result<Vec<Raw>, ScenarioError> {
     Ok(out)
 }
 
-/// `body` を `n` 回 `out` に足す。各行に (何回目, n) を付ける(内側の `repeat` で付いていればそのまま)。
+/// Appends `body` to `out` `n` times. Each line gets (which iteration, n), unless an inner `repeat` already set it.
 fn push_repeated(
     out: &mut Vec<Raw>,
     body: &[Raw],
@@ -258,8 +293,8 @@ fn push_repeated(
     if (out.len() as u64).saturating_add(total) > MAX_EXPANDED_LINES as u64 {
         return Err(ScenarioError {
             line,
-            message: format!(
-                "展開すると {MAX_EXPANDED_LINES} 行を超えます(repeat の回数を減らしてください)"
+            message: tr!(
+                "the script expands to more than {MAX_EXPANDED_LINES} lines (use a smaller repeat count)", "展開すると {MAX_EXPANDED_LINES} 行を超えます(repeat の回数を減らしてください)"
             ),
         });
     }
@@ -275,23 +310,27 @@ fn push_repeated(
 fn repeat_count(line: &Raw) -> Result<u64, ScenarioError> {
     line.tokens[1].parse().map_err(|_| ScenarioError {
         line: line.number,
-        message: format!("繰り返し回数「{}」は数値ではありません", line.tokens[1]),
+        message: tr!(
+            "the repeat count `{}` is not a number",
+            "繰り返し回数「{}」は数値ではありません",
+            line.tokens[1]
+        ),
     })
 }
 
-/// 1行の `repeat N <操作>` か(ブロックの `repeat N` は2語)。
+/// Whether this is a one-line `repeat N <operation>` (the block form `repeat N` has two words).
 fn is_one_line_repeat(tokens: &[String]) -> bool {
     tokens[0] == "repeat" && tokens.len() > 2
 }
 
-/// `def` で定義した束(名前 → 展開済みの行)。
+/// Groups defined with `def` (name → expanded lines).
 type Defs = std::collections::HashMap<String, Vec<Raw>>;
 
 fn fail(line: usize, message: String) -> ScenarioError {
     ScenarioError { line, message }
 }
 
-/// `repeat` / `def` / `call` を展開して、平らな行の列にする。行番号は元のソースの行を指す。
+/// Expands `repeat` / `def` / `call` into a flat list of lines. Line numbers refer to the original source.
 fn expand_lines(lines: Vec<Raw>, defs: &mut Defs) -> Result<Vec<Raw>, ScenarioError> {
     let mut out: Vec<Raw> = Vec::new();
     let mut iter = lines.into_iter();
@@ -314,7 +353,11 @@ fn expand_lines(lines: Vec<Raw>, defs: &mut Defs) -> Result<Vec<Raw>, ScenarioEr
             "end" if line.tokens.len() == 1 => {
                 return Err(fail(
                     line.number,
-                    "`end` に対応する `repeat` / `def` がありません".to_string(),
+                    pick!(
+                        "`end` without a matching `repeat` / `def`",
+                        "`end` に対応する `repeat` / `def` がありません"
+                    )
+                    .to_string(),
                 ))
             }
             "call" => expand_call(&line, defs, &mut out)?,
@@ -322,7 +365,10 @@ fn expand_lines(lines: Vec<Raw>, defs: &mut Defs) -> Result<Vec<Raw>, ScenarioEr
                 if out.len() >= MAX_EXPANDED_LINES {
                     return Err(fail(
                         line.number,
-                        format!("展開すると {MAX_EXPANDED_LINES} 行を超えます"),
+                        tr!(
+                            "the script expands to more than {MAX_EXPANDED_LINES} lines",
+                            "展開すると {MAX_EXPANDED_LINES} 行を超えます"
+                        ),
                     ));
                 }
                 out.push(line)
@@ -332,7 +378,7 @@ fn expand_lines(lines: Vec<Raw>, defs: &mut Defs) -> Result<Vec<Raw>, ScenarioEr
     Ok(out)
 }
 
-/// 1行の `repeat N <操作>`。後ろの操作(`call` も可)を展開して N 回足す。
+/// A one-line `repeat N <operation>`. Expands the operation (`call` is allowed) and appends it N times.
 fn expand_one_line_repeat(
     line: Raw,
     defs: &mut Defs,
@@ -343,7 +389,10 @@ fn expand_one_line_repeat(
     if matches!(inner.as_str(), "repeat" | "def" | "end") {
         return Err(fail(
             line.number,
-            format!("1行の `repeat` の中に `{inner}` は書けません"),
+            tr!(
+                "`{inner}` cannot be used in a one-line `repeat`",
+                "1行の `repeat` の中に `{inner}` は書けません"
+            ),
         ));
     }
     let body = expand_lines(
@@ -357,15 +406,15 @@ fn expand_one_line_repeat(
     push_repeated(out, &body, n, line.number)
 }
 
-/// ブロックの `repeat N` / `def 名前` の、対応する `end` までの行を取り出す(入れ子なし)。
+/// Takes the lines up to the `end` that matches a block `repeat N` / `def name` (no nesting).
 fn take_block(line: &Raw, iter: &mut impl Iterator<Item = Raw>) -> Result<Vec<Raw>, ScenarioError> {
     let head = line.tokens[0].as_str();
     let is_repeat = head == "repeat";
     if line.tokens.len() != 2 {
         let usage = if is_repeat {
-            "書式は `repeat N` です"
+            pick!("the form is `repeat N`", "書式は `repeat N` です")
         } else {
-            "書式は `def 名前` です"
+            pick!("the form is `def name`", "書式は `def 名前` です")
         };
         return Err(fail(line.number, usage.to_string()));
     }
@@ -377,7 +426,11 @@ fn take_block(line: &Raw, iter: &mut impl Iterator<Item = Raw>) -> Result<Vec<Ra
                 if !is_repeat && inner.tokens[2] == "call" {
                     return Err(fail(
                         inner.number,
-                        "`def` の中に `call` は書けません".to_string(),
+                        pick!(
+                            "`call` cannot be used inside `def`",
+                            "`def` の中に `call` は書けません"
+                        )
+                        .to_string(),
                     ));
                 }
                 body.push(inner)
@@ -385,16 +438,22 @@ fn take_block(line: &Raw, iter: &mut impl Iterator<Item = Raw>) -> Result<Vec<Ra
             "repeat" | "def" => {
                 return Err(fail(
                     inner.number,
-                    format!(
+                    tr!(
+                        "`{1}` cannot be used inside `{0}` (blocks do not nest)",
                         "`{}` の中に `{}` は書けません(入れ子なし)",
-                        head, inner.tokens[0]
+                        head,
+                        inner.tokens[0]
                     ),
                 ))
             }
             "call" if !is_repeat => {
                 return Err(fail(
                     inner.number,
-                    "`def` の中に `call` は書けません".to_string(),
+                    pick!(
+                        "`call` cannot be used inside `def`",
+                        "`def` の中に `call` は書けません"
+                    )
+                    .to_string(),
                 ))
             }
             _ => body.push(inner),
@@ -402,34 +461,50 @@ fn take_block(line: &Raw, iter: &mut impl Iterator<Item = Raw>) -> Result<Vec<Ra
     }
     Err(fail(
         line.number,
-        format!("`{head}` に対応する `end` がありません"),
+        tr!(
+            "`{head}` has no matching `end`",
+            "`{head}` に対応する `end` がありません"
+        ),
     ))
 }
 
-/// `def 名前` の束を登録する。予約語の名前と、同じ名前の2回目はエラー。
+/// Registers the group of `def name`. A reserved word, or the same name twice, is an error.
 fn define(line: &Raw, body: Vec<Raw>, defs: &mut Defs) -> Result<(), ScenarioError> {
     let name = line.tokens[1].clone();
     if is_keyword(&name) {
         return Err(fail(
             line.number,
-            format!("`{name}` は予約語なので束の名前にできません"),
+            tr!(
+                "`{name}` is a reserved word and cannot name a group",
+                "`{name}` は予約語なので束の名前にできません"
+            ),
         ));
     }
     if defs.insert(name.clone(), body).is_some() {
-        return Err(fail(line.number, format!("束「{name}」は定義済みです")));
+        return Err(fail(
+            line.number,
+            tr!(
+                "the group `{name}` is already defined",
+                "束「{name}」は定義済みです"
+            ),
+        ));
     }
     Ok(())
 }
 
-/// `call 名前`: 定義済みの束の行を足す。
+/// `call name`: appends the lines of a defined group.
 fn expand_call(line: &Raw, defs: &Defs, out: &mut Vec<Raw>) -> Result<(), ScenarioError> {
     if line.tokens.len() != 2 {
-        return Err(fail(line.number, "書式は `call 名前` です".to_string()));
+        return Err(fail(
+            line.number,
+            pick!("the form is `call name`", "書式は `call 名前` です").to_string(),
+        ));
     }
     let Some(body) = defs.get(&line.tokens[1]) else {
         return Err(fail(
             line.number,
-            format!(
+            tr!(
+                "the group `{}` is not defined (write `def` before `call`)",
                 "束「{}」は未定義です(`def` は `call` より前に書く)",
                 line.tokens[1]
             ),
@@ -438,7 +513,10 @@ fn expand_call(line: &Raw, defs: &Defs, out: &mut Vec<Raw>) -> Result<(), Scenar
     if out.len() + body.len() > MAX_EXPANDED_LINES {
         return Err(fail(
             line.number,
-            format!("展開すると {MAX_EXPANDED_LINES} 行を超えます"),
+            tr!(
+                "the script expands to more than {MAX_EXPANDED_LINES} lines",
+                "展開すると {MAX_EXPANDED_LINES} 行を超えます"
+            ),
         ));
     }
     out.extend(body.iter().cloned());
@@ -452,41 +530,52 @@ fn is_keyword(name: &str) -> bool {
     )
 }
 
-/// `@T` / `@+N`(`@` の後ろの `word`)で進める先のステップ。`planned` はこの時点のステップ(不明なら `None`)。
+/// The step to advance to for `@T` / `@+N` (`word` is what follows `@`). `planned` is the step at this point (`None`
+/// if unknown).
 fn target_step(word: &str, planned: Option<u64>) -> Result<u64, String> {
     if let Some(rel) = word.strip_prefix('+') {
         let Some(planned) = planned else {
-            return Err("`advance` / `step until` の後は、ステップ数が不定なので `@+N` は使えません(`@T` を使う)"
+            return Err(pick!("`@+N` cannot be used after `advance` / `step until`, because the step count is unknown there (use `@T`)", "`advance` / `step until` の後は、ステップ数が不定なので `@+N` は使えません(`@T` を使う)")
                 .to_string());
         };
-        let n: u64 = rel
-            .parse()
-            .map_err(|_| format!("`@+{rel}` のステップ数が数値ではありません"))?;
+        let n: u64 = rel.parse().map_err(|_| {
+            tr!(
+                "the step count of `@+{rel}` is not a number",
+                "`@+{rel}` のステップ数が数値ではありません"
+            )
+        })?;
         return planned.checked_add(n).ok_or_else(|| too_many(n));
     }
-    let t: u64 = word
-        .parse()
-        .map_err(|_| format!("`@{word}` のステップ数が数値ではありません"))?;
+    let t: u64 = word.parse().map_err(|_| {
+        tr!(
+            "the step count of `@{word}` is not a number",
+            "`@{word}` のステップ数が数値ではありません"
+        )
+    })?;
     match planned {
-        Some(planned) if t < planned => {
-            Err(format!("@{t} は、この時点のステップ({planned})より前です"))
-        }
+        Some(planned) if t < planned => Err(tr!(
+            "@{t} is before the current step ({planned})",
+            "@{t} は、この時点のステップ({planned})より前です"
+        )),
         _ => Ok(t),
     }
 }
 
 fn too_many(n: u64) -> String {
-    format!("ステップ数の合計が大きすぎます({n} を足せません)")
+    tr!(
+        "the total step count is too large (cannot add {n})",
+        "ステップ数の合計が大きすぎます({n} を足せません)"
+    )
 }
 
-/// シナリオを読む。書式エラーは行番号つきで返す。
+/// Reads a script. Format errors have a line number.
 ///
-/// `repeat` / `def` / `call` / `@+N` は読む時点で展開され、返す列は平らなコマンド列になる。
+/// `repeat` / `def` / `call` / `@+N` are expanded while reading, so the result is a flat list of commands.
 ///
 /// # Errors
 ///
-/// 書式の誤り(`repeat` / `def` の対応・`@T` の逆行・`max` のない `step until` など)、知らないコマンド、
-/// 引数の誤り、展開後の行数の上限を超えたとき。エラーは行番号つき。
+/// For a format error (an unmatched `repeat` / `def`, `@T` going back, `step until` without `max` and so on), an unknown
+/// command, a bad argument, or too many lines after expansion. Errors have a line number.
 pub fn parse<R: RuleSet>(source: &str) -> Result<Vec<Line<R::Command>>, ScenarioError> {
     let flat = expand_lines(raw_lines(source)?, &mut Default::default())?;
     let mut lines = Vec::new();
@@ -519,21 +608,28 @@ pub fn parse<R: RuleSet>(source: &str) -> Result<Vec<Line<R::Command>>, Scenario
                 Action::Advance
             }
             "step" if tokens.get(1) == Some(&"until") => {
-                const USAGE: &str =
+                let usage = pick!(
+                    "the form is `step until finished max N` / `step until awaiting max N` / \
+                                     `step until clock T max N` (`max` is required)",
                     "書式は `step until finished max N` / `step until awaiting max N` / \
-                                     `step until clock T max N` です(`max` は必須)";
+                                     `step until clock T max N` です(`max` は必須)"
+                );
                 let number = |word: &str, what: &str| {
-                    word.parse::<u64>()
-                        .map_err(|_| error(format!("{what}の値「{word}」は数値ではありません")))
+                    word.parse::<u64>().map_err(|_| {
+                        error(tr!(
+                            "the {what} value `{word}` is not a number",
+                            "{what}の値「{word}」は数値ではありません"
+                        ))
+                    })
                 };
                 let action = match tokens[2..] {
                     ["finished", "max", max] => Action::StepUntilFinished(number(max, "`max` ")?),
                     ["awaiting", "max", max] => Action::StepUntilAwaiting(number(max, "`max` ")?),
                     ["clock", t, "max", max] => Action::StepUntilClock {
-                        clock: number(t, "時刻")?,
+                        clock: number(t, pick!("clock", "時刻"))?,
                         max: number(max, "`max` ")?,
                     },
-                    _ => return Err(error(USAGE.to_string())),
+                    _ => return Err(error(usage.to_string())),
                 };
                 known = false;
                 action
@@ -542,9 +638,19 @@ pub fn parse<R: RuleSet>(source: &str) -> Result<Vec<Line<R::Command>>, Scenario
                 let n = match tokens.len() {
                     1 => 1,
                     2 => tokens[1].parse().map_err(|_| {
-                        error(format!("ステップ数「{}」は数値ではありません", tokens[1]))
+                        error(tr!(
+                            "the step count `{}` is not a number",
+                            "ステップ数「{}」は数値ではありません",
+                            tokens[1]
+                        ))
                     })?,
-                    _ => return Err(error(format!("書式は `{} [N]` です", tokens[0]))),
+                    _ => {
+                        return Err(error(tr!(
+                            "the form is `{} [N]`",
+                            "書式は `{} [N]` です",
+                            tokens[0]
+                        )))
+                    }
                 };
                 planned = match planned.checked_add(n) {
                     Some(sum) => sum,
@@ -572,12 +678,12 @@ pub fn parse<R: RuleSet>(source: &str) -> Result<Vec<Line<R::Command>>, Scenario
     Ok(lines)
 }
 
-/// 台本を展開して、平らな台本のテキストにする(`repeat` / `def` / `call` / `@+N` を残さない)。
-/// `@+N` は絶対の `@T` に直る。そのままもう一度 `parse` しても同じ列になる。
+/// Expands a script into the text of a flat script, without `repeat` / `def` / `call` / `@+N`.
+/// `@+N` becomes an absolute `@T`. Reading the result with `parse` gives the same list.
 ///
 /// # Errors
 ///
-/// [`parse`] と [`header`] と同じ。
+/// The same as [`parse`] and [`header`].
 pub fn expand<R: RuleSet>(source: &str) -> Result<String, ScenarioError> {
     let mut out = String::new();
     let header = header(source)?;
@@ -608,12 +714,12 @@ pub fn expand<R: RuleSet>(source: &str) -> Result<String, ScenarioError> {
     Ok(out)
 }
 
-/// 台本から「何ステップ目に・どのコマンドを」だけを取り出す(描画側で再生するとき用)。
-/// `step` は時間を進めるだけなので、ステップ数の計算にだけ使う。`show` は無視する。
+/// Takes only "at which step, which command" out of a script, for a renderer to replay.
+/// `step` only advances time, so it only counts towards the steps. `show` is ignored.
 ///
 /// # Errors
 ///
-/// [`parse`] と同じ。
+/// The same as [`parse`].
 pub fn commands<R: RuleSet>(source: &str) -> Result<Vec<(u64, R::Command)>, ScenarioError> {
     let mut out = Vec::new();
     let mut tick = 0;
@@ -631,8 +737,9 @@ pub fn commands<R: RuleSet>(source: &str) -> Result<Vec<(u64, R::Command)>, Scen
             | Action::StepUntilClock { .. } => {
                 return Err(ScenarioError {
                     line: line.number,
-                    message: "advance と step until はステップ数が状態で決まるので、\
-                              コマンドの取り出しには使えません"
+                    message: pick!("the commands cannot be extracted, because the step count of `advance` and `step until` \
+                              depends on the state", "advance と step until はステップ数が状態で決まるので、\
+                              コマンドの取り出しには使えません")
                         .to_string(),
                 })
             }
@@ -768,6 +875,7 @@ mod tests {
 
     #[test]
     fn 書式の誤りは行番号つきのエラーになる() {
+        omochabox::Lang::En.set();
         let err = |src: &str| parse::<note::Rules>(src).unwrap_err();
         assert_eq!(err("repeat 2\nwrite a\n").line, 1); // end がない
         assert_eq!(err("end\n").line, 1);
@@ -775,15 +883,16 @@ mod tests {
         assert_eq!(err("call nothing\n").line, 1); // 未定義
         assert_eq!(err("def a\nend\ndef a\nend\n").line, 3); // 二重定義
         assert_eq!(err("step until finished\n").line, 1); // max がない
-        assert!(err("step\n@+x step\n").message.contains("数値"));
+        assert!(err("step\n@+x step\n").message.contains("is not a number"));
     }
 
     #[test]
     fn 未実装の語は予約せず_ふつうのコマンド名として読む() {
-        // note にはないコマンドなので「不明」のエラーになる(予約語のエラーではない)
+        omochabox::Lang::En.set();
+        // note にはないコマンドなので「知らないコマンド」のエラーになる(予約語のエラーではない)
         for word in ["save", "load", "as", "include", "seed"] {
             let e = parse::<note::Rules>(&format!("{word} x\n")).unwrap_err();
-            assert!(e.message.contains("不明"), "{word}: {e}");
+            assert!(e.message.contains("unknown command"), "{word}: {e}");
         }
     }
 
@@ -839,6 +948,7 @@ mod tests {
 
     #[test]
     fn ステップ数の合計が大きすぎる行は行番号つきのエラーになる() {
+        omochabox::Lang::En.set();
         let max = u64::MAX;
         for source in [
             format!("@{max} write a\nstep 1\n"),
@@ -846,7 +956,7 @@ mod tests {
         ] {
             let e = parse::<note::Rules>(&source).unwrap_err();
             assert_eq!(e.line, 2);
-            assert!(e.message.contains("大きすぎます"), "{e}");
+            assert!(e.message.contains("too large"), "{e}");
         }
     }
 

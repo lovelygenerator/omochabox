@@ -1,9 +1,9 @@
-//! 文書への用語リンク: 用語の出現をリンクにし、末尾に用語の節を付ける。
+//! Linking terms in a document: turns occurrences of terms into links and adds a section of terms at the end.
 
 use super::{Entry, BEGIN, END};
 use crate::without_bom;
 
-/// [`super::Glossary::annotate`] の本体。
+/// The body of [`super::Glossary::annotate`].
 pub(super) fn annotate(entries: &[Entry], text: &str, all: bool) -> String {
     // 先頭の BOM は残し、1行目の判定(見出し・囲み)には含めない
     let (bom, text) = text.split_at(text.len() - without_bom(text).len());
@@ -40,7 +40,7 @@ pub(super) fn annotate(entries: &[Entry], text: &str, all: bool) -> String {
     out
 }
 
-/// コードブロックの囲み(`` ``` `` か `~~~`)。閉じるのは、同じ記号が開いた数以上並ぶだけの行。
+/// The fence of a code block (`` ``` `` or `~~~`). Only a line with at least as many of the same character closes it.
 #[derive(Clone, Copy)]
 struct Fence {
     mark: char,
@@ -48,7 +48,7 @@ struct Fence {
 }
 
 impl Fence {
-    /// 行(先頭の空白を除いたもの)が囲みの始まりなら、その囲み。
+    /// The fence that a line (without leading spaces) opens, if it does.
     fn open(line: &str) -> Option<Fence> {
         let mark = line.chars().next().filter(|c| matches!(c, '`' | '~'))?;
         let rest = line.trim_start_matches(mark);
@@ -63,14 +63,14 @@ impl Fence {
     }
 }
 
-/// 用語の出現をリンクに変える。どの語をもうリンクにしたかを覚えている。
+/// Turns occurrences of terms into links, remembering which terms are already linked.
 struct Linker<'a> {
     entries: &'a [Entry],
-    /// 当てる語(名前と別名)と、その語の `entries` での位置。長い語が先
+    /// The words to look for (names and aliases) with their positions in `entries`, longest first
     words: Vec<(&'a str, usize)>,
-    /// `entries` の語ごとに、もうリンクにしたか
+    /// Whether each term of `entries` is already linked
     used: Vec<bool>,
-    /// 最初の出現だけでなく、全部の出現をリンクにするか
+    /// Whether to link every occurrence, not only the first
     all: bool,
 }
 
@@ -102,7 +102,7 @@ impl<'a> Linker<'a> {
         }
     }
 
-    /// リンクにした語(用語集の順)。
+    /// The linked terms, in the order of the glossary.
     fn linked(&self) -> Vec<&'a Entry> {
         self.entries
             .iter()
@@ -112,7 +112,7 @@ impl<'a> Linker<'a> {
             .collect()
     }
 
-    /// 1行の、変えてよい部分(行内のコード・リンク・HTML のタグの外)の用語をリンクにする。
+    /// Links the terms in the parts of a line that may change (outside inline code, links and HTML tags).
     fn link_line(&mut self, line: &str) -> String {
         segments(line)
             .into_iter()
@@ -155,7 +155,7 @@ impl<'a> Linker<'a> {
     }
 }
 
-/// 末尾に付ける用語の節([`BEGIN`] と [`END`] の印で囲む)。
+/// The section of terms added at the end, between the marks [`BEGIN`] and [`END`].
 fn section(listed: &[&Entry]) -> String {
     let mut out = format!("{BEGIN}\n## 用語\n\n");
     for e in listed {
@@ -174,7 +174,7 @@ fn section(listed: &[&Entry]) -> String {
     out
 }
 
-/// 行を、変えない部分(行内のコード `…`・リンク `[…](…)`・HTML のタグ)と変えてよい部分に分ける。
+/// Splits a line into the parts to keep (inline code `…`, links `[…](…)` and HTML tags) and the parts that may change.
 fn segments(line: &str) -> Vec<(bool, &str)> {
     let mut out = Vec::new();
     let bytes = line.as_bytes();
@@ -207,7 +207,7 @@ fn segments(line: &str) -> Vec<(bool, &str)> {
     out
 }
 
-/// 前に付けた用語の節を取り除く(印の前の空行も)。
+/// Removes a section of terms added earlier, with the blank lines before its mark.
 fn strip_section(text: &str) -> String {
     match (text.find(BEGIN), text.find(END)) {
         (Some(a), Some(b)) if a < b => {

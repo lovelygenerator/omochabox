@@ -1,21 +1,22 @@
-//! 役割ごとの見え方([`Visibility`]・[`Scope`]・[`Seen`])。
+//! What each role can see ([`Visibility`], [`Scope`], [`Seen`]).
 
 use std::fmt;
 use std::str::FromStr;
 
 use super::RuleSet;
 
-/// 誰に何が見えるか(役割)を外周に教える、任意のトレイト。ルール集合の型 `Rules` に実装する。
+/// An optional trait that tells the outside who can see what (roles). Implement it for the rule set type `Rules`.
 ///
-/// 隠れ情報(手札・盗んだ札・伏せたシード)は**ゲームのルール**なので、表示の側ではなくルールの側に置く。
-/// 外周(台本のログ・CLI の `--as`)は、役割ごとにイベントとコマンドを [`Scope`] に従って伏せる。
-/// 審判(役割を指定しない見る人)は常に全部を見る。
+/// Hidden information (hands, stolen cards, secret seeds) is **part of the rules of the game**, so it belongs with
+/// the rules and not with the display. Script logs and `--as` of the CLI hide events and commands from each role
+/// according to [`Scope`]. The referee (a viewer without a role) always sees everything.
 ///
-/// - 役割は名前で読み書きする(`Display` / `FromStr`。台本・CLI の `--as p3`・`Status::awaiting_from` と同じ表記)
-/// - コマンドの見え方は、既定で「仕込みのコマンドは審判だけ、ほかは全員」
-/// - 隠れ情報を伏せるのはログと表示まで。ロックステップの通信(`net::Lockstep`)は全員が状態全体を持つので、
-///   相手のプログラムからは隠せない。本当に隠すには [`Observe`] を実装し、正本を持つ側(`net::Host`)が
-///   役割ごとの見え方だけを送る
+/// - Roles are read and written by name (`Display` / `FromStr`, the same form as in scripts, `--as p3` of the CLI and
+///   `Status::awaiting_from`)
+/// - By default, staging commands are visible only to the referee and other commands to everyone
+/// - This only hides information in logs and displays. In lockstep networking (`net::Lockstep`) every peer has the
+///   full state, so nothing is hidden from an opponent's program. To really hide it, implement [`Observe`] and let
+///   the side that owns the state (`net::Host`) send each role only its view
 ///
 /// ```ignore
 /// impl omochabox::Visibility for rules::Rules {
@@ -34,16 +35,17 @@ use super::RuleSet;
 /// }
 /// ```
 pub trait Visibility: RuleSet {
-    /// 見る人の役割(審判を除く。観戦者・各席など)
+    /// The role of a viewer, without the referee (a spectator, each seat and so on)
     type Role: Clone + PartialEq + fmt::Display + FromStr + 'static;
 
-    /// その状態でありうる役割の一覧(観戦者を含む)。テストで全部の役割の見え方を確かめるときなどに使う。
+    /// The roles possible in this state, including spectators. Tests use it to check the view of every role.
     fn roles(state: &Self::State) -> Vec<Self::Role>;
 
-    /// イベントの見え方。
+    /// Who sees an event.
     fn event_scope(event: &Self::Event) -> Scope<Self::Role, Self::Event>;
 
-    /// コマンド(台本・ログに出る操作の行)の見え方。既定は「仕込みのコマンド(`staging`)は審判だけ、ほかは全員」。
+    /// Who sees a command (an action line in scripts and logs). By default, staging commands (`staging`) are visible
+    /// only to the referee and other commands to everyone.
     fn command_scope(command: &Self::Command) -> Scope<Self::Role, Self::Command> {
         if Self::is_staging(command) {
             Scope::Only(Vec::new())
@@ -52,7 +54,8 @@ pub trait Visibility: RuleSet {
         }
     }
 
-    /// 役割 `role`(`None` は審判)から見たイベント。見えなければ `None`、伏せた値が見えるならその値。
+    /// The event as `role` sees it (`None` is the referee): `None` if it is hidden, or the redacted value if that is
+    /// what the role sees.
     fn event_as(event: &Self::Event, role: Option<&Self::Role>) -> Option<Self::Event>
     where
         Self::Event: Clone,
@@ -65,68 +68,70 @@ pub trait Visibility: RuleSet {
     }
 }
 
-/// 役割から見た状態(観測)を外周に教える、任意のトレイト。[`Visibility`] に加えて、ルール集合の型に実装する。
+/// An optional trait that gives the outside the state as a role sees it (an observation). Implement it for the rule
+/// set type in addition to [`Visibility`].
 ///
-/// 遊び手(`testing::RolePolicy`)と通信(`net::Host` / `net::Client`)は、役割ごとに
-/// [`view`](Self::view) の値と、その役割に見えるイベント([`Visibility::event_as`])だけを受け取る。
-/// 状態全体を渡さないので、人には見えない手札・山の順・乱数の未来を使ってしまうことがない。
+/// Bots (`testing::RolePolicy`) and networking (`net::Host` / `net::Client`) receive, for each role, only the value
+/// of [`view`](Self::view) and the events that role can see ([`Visibility::event_as`]). They never get the full
+/// state, so they cannot use hands, deck orders or random futures that a person could not see.
 ///
 /// ```ignore
 /// impl omochabox::Observe for rules::Rules {
-///     type View = View;                       // ゲーム側の「ある役割から見た状態」の型
+///     type View = View;                       // your game's type for the state as a role sees it
 ///     fn view(state: &Game, role: Option<&Role>) -> View {
-///         view::view(state, role.copied())    // 見本の規約の関数 view(state, Option<Role>) をそのまま使う
+///         view::view(state, role.copied())    // reuse the game's own view(state, Option<Role>) function
 ///     }
 ///     fn may_issue(command: &Command, role: &Role) -> bool {
-///         command.seat().map_or(false, |seat| *role == Role::Seat(seat)) // 自分の席のコマンドだけ
+///         command.seat().map_or(false, |seat| *role == Role::Seat(seat)) // only commands of its own seat
 ///     }
 /// }
 /// ```
 pub trait Observe: Visibility {
-    /// ある役割から見た状態。`Debug` は表示とテストの失敗のメッセージに使う
+    /// The state as a role sees it. `Debug` is used for display and in test failure messages
     type View: Clone + PartialEq + fmt::Debug + 'static;
 
-    /// 役割 `role`(`None` は審判)から見た状態。審判の見え方は全部を含めてよい。
+    /// The state as `role` sees it (`None` is the referee). The referee's view may contain everything.
     fn view(state: &Self::State, role: Option<&Self::Role>) -> Self::View;
 
-    /// 役割 `role` がこのコマンドを出してよいか。正本を持つ側(`net::Host`)が、届いたコマンドを
-    /// 当てる前に確かめる(ほかの席のコマンドを出させない)。既定は「仕込みのコマンドは誰も出せない、ほかは全部よい」。
+    /// Whether `role` may issue this command. The side that owns the state (`net::Host`) checks it before applying a
+    /// received command, so that nobody issues commands for another seat. By default nobody may issue staging
+    /// commands, and everything else is allowed.
     fn may_issue(command: &Self::Command, role: &Self::Role) -> bool {
         let _ = role;
         !Self::is_staging(command)
     }
 }
 
-/// イベント・コマンドの見え方([`Visibility`])。審判は常に元の値を見る。
+/// Who sees an event or a command ([`Visibility`]). The referee always sees the original value.
 #[derive(Clone, PartialEq, Debug)]
 pub enum Scope<R, T> {
-    /// 全員に元の値
+    /// Everyone sees the original value
     All,
-    /// 並べた役割(と審判)にだけ元の値。ほかの役割には何も見えない
+    /// Only the listed roles (and the referee) see the original value. Other roles see nothing
     Only(Vec<R>),
-    /// `full` の役割(と審判)には元の値、ほかの役割には伏せた値 `others`
-    /// (盗んだ札を伏せた「1 枚盗んだ」など)。伏せた値は、その役割が観測したものそのもの
+    /// The roles in `full` (and the referee) see the original value, and other roles see the redacted value `others`,
+    /// such as "stole 1 card" without the card. The redacted value is exactly what those roles observed
     Redacted {
-        /// 元の値を見る役割
+        /// The roles that see the original value
         full: Vec<R>,
-        /// ほかの役割に見せる値
+        /// The value shown to the other roles
         others: T,
     },
 }
 
-/// ある役割から見た値([`Scope::seen_by`] の結果)。
+/// A value as a role sees it (the result of [`Scope::seen_by`]).
 #[derive(Clone, PartialEq, Debug)]
 pub enum Seen<T> {
-    /// 見えない
+    /// It is hidden
     Hidden,
-    /// 元の値が見える
+    /// The original value is visible
     Same,
-    /// 伏せた値が見える
+    /// A redacted value is visible
     Other(T),
 }
 
 impl<R: PartialEq, T> Scope<R, T> {
-    /// 役割 `role`(`None` は審判)から見た値。
+    /// The value as `role` sees it (`None` is the referee).
     pub fn seen_by(self, role: Option<&R>) -> Seen<T> {
         let Some(role) = role else {
             return Seen::Same;

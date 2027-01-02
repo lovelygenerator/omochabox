@@ -1,0 +1,18 @@
+[手   0] > setup "7nk/9/8G/9/9/9/9/9/4K4 b GP 1"  (line 2)
+         ・局面を仕込んだ(先手の番)
+[手   0] > move P*1b  (line 3)
+         ・(無視: 打ち歩詰め)
+[手   0] > move G*1b  (line 4)
+         ・1 ▲１二金打
+         ・先手の勝ち(詰み)
+         ■ finished: sente_win (reason=checkmate plies=1 rank sente>gote)
+[手   1] > setup "7nk/9/7GP/9/9/9/9/9/4K4 b - 1"  (line 5)
+         ・局面を仕込んだ(先手の番)
+[手   0] > move 1c1b  (line 6)
+         ・1 ▲１二歩不成
+         ・先手の勝ち(詰み)
+[手   1] > setup "7sk/9/8G/9/9/9/9/9/4K4 b P 1"  (line 8)
+         ・局面を仕込んだ(先手の番)
+[手   0] > move P*1b  (line 9)
+         ・1 ▲１二歩
+         ・後手の玉に王手

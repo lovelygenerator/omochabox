@@ -6,6 +6,7 @@ use omochabox_yomi::yomi_core::{
     FromValue, IntoValue, Package, PackageReg, Registry, RegistryError, Value, YomiType,
 };
 
+use crate::io::tr;
 use crate::script::{number, Game};
 
 /// 爆弾のルールを yomi で動かす。
@@ -62,9 +63,10 @@ impl Game for BombGame {
     }
 
     fn state(value: &Value) -> Result<Bomb, String> {
-        let s = State::from_value(value).ok_or(
+        let s = State::from_value(value).ok_or_else(|| tr!(
             "状態の形が違います。struct Bomb の fuse: Option<int> と exploded: bool は残してください",
-        )?;
+            "the state has the wrong shape; keep fuse: Option<int> and exploded: bool in struct Bomb",
+        ))?;
         Ok(Bomb {
             fuse: s.fuse.map(|n| number("fuse", n)).transpose()?,
             exploded: s.exploded,
@@ -72,13 +74,18 @@ impl Game for BombGame {
     }
 
     fn event(value: &Value) -> Result<bomb::Event, String> {
-        let event = Event::from_value(value).ok_or("イベントは game::Event で返してください")?;
+        let event = Event::from_value(value).ok_or_else(|| {
+            tr!(
+                "イベントは game::Event で返してください",
+                "return events as game::Event"
+            )
+        })?;
         Ok(match event {
             Event::Lit(fuse) => bomb::Event::Lit {
-                fuse: number("Lit の値", fuse)?,
+                fuse: number(&tr!("Lit の値", "the value of Lit"), fuse)?,
             },
             Event::Burning(left) => bomb::Event::Burning {
-                left: number("Burning の値", left)?,
+                left: number(&tr!("Burning の値", "the value of Burning"), left)?,
             },
             Event::Exploded => bomb::Event::Exploded,
             Event::Ignored => bomb::Event::Ignored,

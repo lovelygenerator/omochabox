@@ -1,45 +1,47 @@
-//! 進行の状態([`Status`])と決着の属性([`AttrValue`])。
+//! The progress of a game ([`Status`]) and the attributes of its ending ([`AttrValue`]).
 
 use std::fmt;
 
-/// ゲームの進行の状態(`RuleSet::status` が返す。`#[rule(status)]` で宣言する)。
+/// The progress of a game, returned by `RuleSet::status` (declare it with `#[rule(status)]`).
 ///
-/// 入力待ちと決着は属性を持つ。どちらも `non_exhaustive` なので、
-/// 作るときは [`Status::awaiting`] / [`Status::awaiting_from`] / [`Status::finished`] を使い、
-/// 照合するときは `Status::Finished { result, .. }` のように `..` を付ける(後から属性を足せるように)。
+/// Waiting for input and being finished carry attributes. Both are `non_exhaustive` so that more can be added later:
+/// build them with [`Status::awaiting`] / [`Status::awaiting_from`] / [`Status::finished`], and match them with `..`,
+/// as in `Status::Finished { result, .. }`.
 #[derive(Clone, PartialEq, Eq, Debug)]
 pub enum Status {
-    /// 進行中。入力を待たず、`step` を進めてよい
+    /// In progress. It is not waiting for input, and `step` may advance
     Running,
-    /// 誰かの入力(コマンド)を待っている。`step` を進めても状況は変わらない(手番制の人の手番など)
+    /// Waiting for someone's input (a command). `step` does not change anything (for example, a person's turn)
     #[non_exhaustive]
     AwaitingInput {
-        /// 入力を待っている役割の名前(`p2`・`p3` など。台本・ログと同じ表記)。空なら指定なし。
-        /// 複数を同時に待つとき(7 の捨て札・交渉の応答)は全員を並べる。順序は意味を持たない
+        /// The names of the roles it waits for (such as `p2` and `p3`, written as in scripts and logs). Empty means
+        /// unspecified. When several are awaited at once (discarding on a 7, answering a trade), list them all. The
+        /// order has no meaning
         from: Vec<String>,
     },
-    /// 決着がついた
+    /// The game is over
     #[non_exhaustive]
     Finished {
-        /// 結果の種類のラベル。例: `p1_win` / `draw` / `clear` / `timeout`。
-        /// 集計(勝率など)はこの文字列で数えるので、**安定した識別子**として扱い、名前を変えない。
-        /// 数値や順位は文字列に詰めず、`attributes` / `ranking` に置く
+        /// The label for the kind of result, such as `p1_win`, `draw`, `clear` or `timeout`. Tallies such as win rates
+        /// count this string, so treat it as a **stable identifier** and do not rename it. Put numbers and ranks in
+        /// `attributes` / `ranking` instead of packing them into the label
         result: String,
-        /// 決着の属性(名前と値。足した順)。例: `turns=97`・`vp_p1=10`・`stars=2`・`by=goblin`。
-        /// 名前も安定した識別子にする。集計では数値は平均・分布、文字は種類ごとの数に使う
+        /// Attributes of the ending (names and values, in the order added), such as `turns=97`, `vp_p1=10`, `stars=2`
+        /// or `by=goblin`. Names are stable identifiers too. Tallies use numbers for means and distributions, and
+        /// text for counts per kind
         attributes: Vec<(String, AttrValue)>,
-        /// 順位(上位から。同順位は同じ組)。例: `[[p1], [p4], [p2, p3]]`。順位のないゲームは空
+        /// The ranking, best first, with ties in the same group: `[[p1], [p4], [p2, p3]]`. Empty for games without one
         ranking: Vec<Vec<String>>,
     },
 }
 
 impl Status {
-    /// 入力待ち(誰を待つかは指定しない)。
+    /// Waiting for input, without saying from whom.
     pub fn awaiting() -> Self {
         Status::AwaitingInput { from: Vec::new() }
     }
 
-    /// 入力待ち。待っている役割の名前を並べる。
+    /// Waiting for input from the named roles.
     pub fn awaiting_from<I, S>(from: I) -> Self
     where
         I: IntoIterator<Item = S>,
@@ -50,7 +52,7 @@ impl Status {
         }
     }
 
-    /// 決着の状態を作る。属性・順位は [`Status::attr`] / [`Status::ranked`] で足す。
+    /// Makes a finished status. Add attributes and a ranking with [`Status::attr`] / [`Status::ranked`].
     pub fn finished(result: impl Into<String>) -> Self {
         Status::Finished {
             result: result.into(),
@@ -59,7 +61,7 @@ impl Status {
         }
     }
 
-    /// 決着の属性を1つ足す(値は整数か文字列。決着でなければ何もしない)。
+    /// Adds one attribute to the ending (an integer or a string). Does nothing if the status is not finished.
     pub fn attr(mut self, name: impl Into<String>, value: impl Into<AttrValue>) -> Self {
         if let Status::Finished { attributes, .. } = &mut self {
             attributes.push((name.into(), value.into()));
@@ -67,7 +69,7 @@ impl Status {
         self
     }
 
-    /// 決着の順位を置く(上位から。同順位は同じ組。決着でなければ何もしない)。
+    /// Sets the ranking, best first, with ties in the same group. Does nothing if the status is not finished.
     pub fn ranked<I, G, S>(mut self, ranks: I) -> Self
     where
         I: IntoIterator<Item = G>,
@@ -83,17 +85,17 @@ impl Status {
         self
     }
 
-    /// 決着がついたか。
+    /// Whether the game is over.
     pub fn is_finished(&self) -> bool {
         matches!(self, Status::Finished { .. })
     }
 
-    /// 入力待ちか。
+    /// Whether it is waiting for input.
     pub fn is_awaiting(&self) -> bool {
         matches!(self, Status::AwaitingInput { .. })
     }
 
-    /// 入力を待っている役割の名前(入力待ちでなければ空)。
+    /// The names of the roles it waits for (empty if it is not waiting).
     pub fn awaiting_roles(&self) -> &[String] {
         match self {
             Status::AwaitingInput { from } => from,
@@ -101,7 +103,7 @@ impl Status {
         }
     }
 
-    /// 結果のラベル(決着していなければ `None`)。
+    /// The result label (`None` if the game is not over).
     pub fn result(&self) -> Option<&str> {
         match self {
             Status::Finished { result, .. } => Some(result),
@@ -109,7 +111,7 @@ impl Status {
         }
     }
 
-    /// 決着の属性(決着していなければ空)。
+    /// The attributes of the ending (empty if the game is not over).
     pub fn attributes(&self) -> &[(String, AttrValue)] {
         match self {
             Status::Finished { attributes, .. } => attributes,
@@ -117,7 +119,7 @@ impl Status {
         }
     }
 
-    /// 決着の属性を名前で引く。
+    /// Looks up an attribute of the ending by name.
     pub fn attribute(&self, name: &str) -> Option<&AttrValue> {
         self.attributes()
             .iter()
@@ -125,7 +127,7 @@ impl Status {
             .map(|(_, v)| v)
     }
 
-    /// 決着の順位(決着していなければ空)。
+    /// The ranking (empty if the game is not over).
     pub fn ranking(&self) -> &[Vec<String>] {
         match self {
             Status::Finished { ranking, .. } => ranking,
@@ -134,17 +136,17 @@ impl Status {
     }
 }
 
-/// 決着の属性の値(整数か文字列)。`From<i64>` などで作れる。
+/// The value of an ending's attribute: an integer or a string. Make one with `From<i64>` and the like.
 #[derive(Clone, PartialEq, Eq, Debug)]
 pub enum AttrValue {
-    /// 整数(得点・手番数・残機など)
+    /// An integer (a score, a number of turns, lives left and so on)
     Int(i64),
-    /// 文字列(倒した敵の種類・決着の理由など。安定した識別子にする)
+    /// A string (the kind of enemy defeated, the reason for the ending and so on). Keep it a stable identifier
     Text(String),
 }
 
 impl AttrValue {
-    /// 整数なら値を返す。
+    /// The value, if it is an integer.
     pub fn as_int(&self) -> Option<i64> {
         match self {
             AttrValue::Int(v) => Some(*v),
@@ -152,7 +154,7 @@ impl AttrValue {
         }
     }
 
-    /// 文字列なら値を返す。
+    /// The value, if it is a string.
     pub fn as_text(&self) -> Option<&str> {
         match self {
             AttrValue::Int(_) => None,
@@ -182,7 +184,7 @@ macro_rules! attr_from_int {
 attr_from_int!(i8, i16, i32, i64, u8, u16, u32);
 
 impl From<usize> for AttrValue {
-    /// `i64` に収まらない値は飽和させる(決着の属性で問題になる大きさではない)
+    /// Values that do not fit in `i64` saturate (not a concern at the sizes attributes have)
     fn from(v: usize) -> Self {
         AttrValue::Int(i64::try_from(v).unwrap_or(i64::MAX))
     }

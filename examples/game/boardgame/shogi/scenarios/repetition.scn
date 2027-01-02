@@ -1,0 +1,7 @@
+# 同じ局面が4回現れると千日手(SPEC R-020)
+repeat 3
+  move 4i4h
+  move 6a6b
+  move 4h4i
+  move 6b6a
+end

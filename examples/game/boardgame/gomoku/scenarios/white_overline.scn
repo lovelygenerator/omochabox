@@ -1,0 +1,7 @@
+# 禁じ手ありでも、白は三三に置けて、6つ並べても勝ち(SPEC R-010・K-02)
+setup 15/15/15/15/15/15/15/5WW8/7W7/7W7/15/15/15/15/15 renju white
+place h8
+show
+setup 15/15/15/15/15/15/15/3WWW1WW6/15/15/15/15/15/15/15 renju white
+place g8
+show

@@ -1,0 +1,7 @@
+[手   0] > setup "4k3/8/8/8/8/8/3r4/4KN2 w - - 0 1"  (line 2)
+         ・局面を仕込んだ(白の番)
+[手   0] > move f1d2  (line 3)
+         ・1. Nxd2  白のナイト f1→d2
+         ・d2 の黒のルークを取った
+         ・引き分け(駒が足りず、どちらも詰ませられない)
+         ■ finished: draw (reason=dead_position plies=1 rank white=black)

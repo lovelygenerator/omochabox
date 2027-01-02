@@ -3,6 +3,7 @@
 /** wasm を1つ用意する。それぞれの関数は `{ ok, text, dead }` を返す。`dead` なら、その wasm はもう使えない。 */
 export async function instantiate(module) {
   const { exports } = await WebAssembly.instantiate(module, {});
+  let lang = "ja";
   const read = () =>
     new TextDecoder().decode(new Uint8Array(exports.memory.buffer, exports.output(), exports.output_len()));
   const call = (name, input) => {
@@ -15,10 +16,15 @@ export async function instantiate(module) {
     } catch (e) {
       // ルールの誤り(panic)。理由はメモリに残っている
       exports.take_panic();
-      return { ok: false, text: `ルールの中で止まりました: ${read() || e.message}`, dead: true };
+      return { ok: false, text: `${lang === "en" ? "the rules stopped" : "ルールの中で止まりました"}: ${read() || e.message}`, dead: true };
     }
   };
   return {
+    /** 誤りの文の言葉(`ja` か `en`)。見本の文言は変わらない。 */
+    setLanguage: (to) => {
+      lang = to;
+      exports.set_english(to === "en" ? 1 : 0);
+    },
     run: (entry, role, format, source) => call("run", [entry, role, format, source].join("\0")),
     describe: (entry) => call("describe", entry),
     /** yomi のルールで台本を実行する(playground/rules の wasm だけ)。`note` はルールについての知らせ。 */

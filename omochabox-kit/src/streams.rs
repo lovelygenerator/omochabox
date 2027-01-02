@@ -1,16 +1,16 @@
-//! 用途ごとの乱数の流れ。
+//! Random streams, one per purpose.
 //!
-//! 1つの乱数を用途(地図・山札・敵・報酬など)で共有すると、ある用途で引く回数が変わっただけで
-//! ほかの用途の結果まで変わる。用途ごとに流れを分けておけば、地図を変えずに報酬の調整ができ、
-//! 先読みの遊び手が1つの流れだけを差し替えることもできる。
+//! If one generator is shared between purposes (the map, the deck, enemies, rewards and so on), drawing a different
+//! number of times for one of them changes the results of all the others. With a stream per purpose, you can tune
+//! rewards without changing the map, and a lookahead bot can replace just one stream.
 
 use omochabox::Rng;
 
-/// シードから `N` 本の重ならない乱数の流れを作る。0 本目は `Rng::new(seed)`、`i` 本目は
-/// それを `i` 回 [`Rng::jump`] したもの(各流れは 2^128 個ずつ離れていて重ならない)。
+/// Makes `N` non-overlapping random streams from a seed. Stream 0 is `Rng::new(seed)`, and stream `i` is that
+/// generator after `i` calls of [`Rng::jump`]. The streams are 2^128 values apart, so they do not overlap.
 ///
-/// 流れの並びは版をまたいで変えない(並びを変えると同じシードで別のゲームになる)。
-/// 用途を足すときは末尾に足す。
+/// The order of the streams does not change between versions, because a different order would make a different game
+/// from the same seed. When you add a purpose, add it at the end.
 ///
 /// ```
 /// use omochabox::Rng;

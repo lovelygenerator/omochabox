@@ -1,5 +1,7 @@
-//! `cargo omochabox`: メカニクスのカタログの検索・用語集・文書への用語リンク・足場の生成。
+//! `cargo omochabox`: searches the catalog of mechanics, lists the glossary, links terms in documents and generates
+//! scaffolds.
 
+use crate::lang::{pick, tr};
 use std::io::Write as _;
 use std::path::{Path, PathBuf};
 use std::process::ExitCode;
@@ -9,10 +11,30 @@ use omochabox_cli::{find, json, scaffold, search, text, Glossary, Mechanic, CATA
 
 mod args;
 mod files;
+#[path = "lang.rs"]
+mod lang;
 
 use args::Args;
 
-const USAGE: &str = "使い方: cargo omochabox <コマンド>
+fn usage() -> &'static str {
+    pick!(
+        "usage: cargo omochabox <command>
+
+  new <directory> [--omochabox-path <path of the omochabox repository>]
+                                              create a game workspace (rules, sim, scripts, CLAUDE.md, SPEC.md)
+  pattern list [--json]                       list the catalog
+  pattern search <word>... [--json]           search by purpose, name or term
+  pattern show <id> [--json]                  show the rules, terms, features, samples and scaffold parameters
+  pattern apply <id> --name <name> [--param name=value]... [--dir <crate>] [--crate <name>] [--dry-run]
+                                              generate rules, tests and a script from a scaffold, once
+                                              (never overwrites; in a workspace made with `new`, it also adds
+                                              the module to lib.rs and the rule set to the CLI)
+  terms [--glossary <file.md>]... [--json]    the glossary (terms of the catalog and of the tables in your files)
+  annotate <file.md>... [--glossary <file.md>]... [--all] [--write]
+                                              link terms in documents to their descriptions and add a glossary
+                                              section at the end (prints the result; --write changes the files)
+",
+        "使い方: cargo omochabox <コマンド>
 
   new <ディレクトリ> [--omochabox-path <omochabox のリポジトリ>]
                                               ゲームのワークスペース(rules・sim・台本・CLAUDE.md・SPEC.md)を作る
@@ -26,7 +48,9 @@ const USAGE: &str = "使い方: cargo omochabox <コマンド>
   annotate <文書.md>... [--glossary <文書.md>]... [--all] [--write]
                                               文書の用語に説明へのリンクを付け、末尾に用語の節を付ける
                                               (既定は標準出力。--write でその文書を書き換える)
-";
+"
+    )
+}
 
 fn main() -> ExitCode {
     let mut args: Vec<String> = std::env::args().skip(1).collect();
@@ -43,24 +67,30 @@ fn main() -> ExitCode {
     }
 }
 
-/// 標準出力に出す。受け手が先に閉じた(`| head` など)のは正常な終わり方とみなす。
+/// Writes to standard output. A reader that closes early (such as `| head`) counts as a normal end.
 fn print_out(text: &str) -> ExitCode {
     let mut out = std::io::stdout().lock();
     match out.write_all(text.as_bytes()).and_then(|()| out.flush()) {
         Err(e) if e.kind() != std::io::ErrorKind::BrokenPipe => {
-            eprintln!("標準出力に書けません: {e}");
+            eprintln!(
+                "{}",
+                tr!(
+                    "cannot write to standard output: {e}",
+                    "標準出力に書けません: {e}"
+                )
+            );
             ExitCode::FAILURE
         }
         _ => ExitCode::SUCCESS,
     }
 }
 
-/// 1つのコマンドを実行し、標準出力に出す文字列を返す。
+/// Runs one command and returns the text for standard output.
 fn run(args: &[String]) -> Result<String, String> {
     let a = args::parse(args)?;
     let words: Vec<&str> = a.words.iter().map(String::as_str).collect();
     match words.as_slice() {
-        [] | ["help"] => Ok(USAGE.to_string()),
+        [] | ["help"] => Ok(usage().to_string()),
         ["new", dir] => {
             a.only(&["--omochabox-path"])?;
             new(dir, a.value("--omochabox-path"))
@@ -75,15 +105,22 @@ fn run(args: &[String]) -> Result<String, String> {
             let query = query.join(" ");
             let found = search(&query);
             Ok(if found.is_empty() && !a.flag("--json") {
-                format!("「{query}」に当てはまる項目はありません\n")
+                tr!(
+                    "no entry matches \"{query}\"\n",
+                    "「{query}」に当てはまる項目はありません\n"
+                )
             } else {
                 mechanics(&found, a.flag("--json"))
             })
         }
         ["pattern", "show", id] => {
             a.only(&["--json"])?;
-            let m = find(id)
-                .ok_or_else(|| format!("カタログに「{id}」はありません(pattern list で一覧)"))?;
+            let m = find(id).ok_or_else(|| {
+                tr!(
+                    "there is no `{id}` in the catalog (see: pattern list)",
+                    "カタログに「{id}」はありません(pattern list で一覧)"
+                )
+            })?;
             Ok(if a.flag("--json") {
                 json::mechanic(m) + "\n"
             } else {
@@ -108,11 +145,15 @@ fn run(args: &[String]) -> Result<String, String> {
             let g = glossary(&a.all("--glossary"))?;
             annotate(&g, paths, a.flag("--all"), a.flag("--write"))
         }
-        _ => Err(format!("知らないコマンドです\n\n{USAGE}")),
+        _ => Err(tr!(
+            "unknown command\n\n{}",
+            "知らないコマンドです\n\n{}",
+            usage()
+        )),
     }
 }
 
-/// 項目の一覧(`--json` なら1行の JSON)。
+/// A list of entries (one line of JSON with `--json`).
 fn mechanics(ms: &[&Mechanic], as_json: bool) -> String {
     if as_json {
         json::mechanics(ms) + "\n"
@@ -121,7 +162,7 @@ fn mechanics(ms: &[&Mechanic], as_json: bool) -> String {
     }
 }
 
-/// 文書の用語集の表を先に、カタログの用語を後に読む(同じ名前は文書が勝つ)。
+/// Reads the glossary tables of documents first, then the terms of the catalog (for the same name, the document wins).
 fn glossary(paths: &[&str]) -> Result<Glossary, String> {
     let mut g = Glossary::new();
     for p in paths {
@@ -131,7 +172,7 @@ fn glossary(paths: &[&str]) -> Result<Glossary, String> {
     Ok(g)
 }
 
-/// `annotate`: 文書ごとに用語のリンクを付ける。`write` ならその文書を書き換え、そうでなければ結果を返す。
+/// `annotate`: links the terms in each document. With `write` it changes the file, otherwise it returns the result.
 fn annotate(g: &Glossary, paths: &[&str], all: bool, write: bool) -> Result<String, String> {
     let mut out = String::new();
     for path in paths {
@@ -144,18 +185,24 @@ fn annotate(g: &Glossary, paths: &[&str], all: bool, write: bool) -> Result<Stri
             }
             out += &after;
         } else if after == before {
-            out += &format!("{path}: 変わりません\n");
+            out += &tr!("{path}: unchanged\n", "{path}: 変わりません\n");
         } else {
             files::write(Path::new(path), &after)?;
-            out += &format!("{path}: 用語のリンクを付けました\n");
+            out += &tr!(
+                "{path}: linked the terms\n",
+                "{path}: 用語のリンクを付けました\n"
+            );
         }
     }
     Ok(out)
 }
 
-/// `pattern apply`: 足場を生成して置き、モジュールと CLI の登録表に足す。
+/// `pattern apply`: generates a scaffold, puts it in place, and adds it to the modules and to the entries of the CLI.
 fn apply(id: &str, a: &Args) -> Result<String, String> {
-    let name = a.value("--name").ok_or("--name <名前> が要ります")?;
+    let name = a.value("--name").ok_or(pick!(
+        "--name <name> is required",
+        "--name <名前> が要ります"
+    ))?;
     let dir = PathBuf::from(a.value("--dir").unwrap_or("."));
     let layout = layout(&dir, a.value("--crate"))?;
     let params = params(&a.all("--param"))?;
@@ -171,12 +218,12 @@ fn apply(id: &str, a: &Args) -> Result<String, String> {
     }
     let mut out = files::write_all(&dir, &files)?;
     out += &register(&dir, &layout, name)?;
-    let m = find(id).expect("generate が確かめた");
+    let m = find(id).expect("generate has checked it");
     out += &match &layout {
         Layout::Workspace(rules) => {
             let sim = files::package_name(&dir.join("sim")).unwrap_or_else(|_| "<sim>".into());
-            format!(
-                "生成した後に:\n  1. cargo test -p {rules} --test {name}\n  2. cargo run -p {sim} -- {name} scenarios/{name}/{name}.scn でログを読む\n  3. 意図どおりなら BLESS=1 cargo test -p {sim} --test scenarios で期待ログを作る\n  ルールの説明: cargo omochabox pattern show {}\n",
+            tr!(
+                "next:\n  1. cargo test -p {rules} --test {name}\n  2. cargo run -p {sim} -- {name} scenarios/{name}/{name}.scn and read the log\n  3. if it is what you intended, make the expected log with BLESS=1 cargo test -p {sim} --test scenarios\n  the rules in words: cargo omochabox pattern show {}\n", "生成した後に:\n  1. cargo test -p {rules} --test {name}\n  2. cargo run -p {sim} -- {name} scenarios/{name}/{name}.scn でログを読む\n  3. 意図どおりなら BLESS=1 cargo test -p {sim} --test scenarios で期待ログを作る\n  ルールの説明: cargo omochabox pattern show {}\n",
                 m.id
             )
         }
@@ -185,26 +232,35 @@ fn apply(id: &str, a: &Args) -> Result<String, String> {
     Ok(out)
 }
 
-/// `--param 名=値` の並びを読む。
+/// Reads a list of `--param name=value`.
 fn params(args: &[&str]) -> Result<Vec<(String, String)>, String> {
     args.iter()
         .map(|p| {
             p.split_once('=')
                 .map(|(k, v)| (k.to_string(), v.to_string()))
-                .ok_or_else(|| format!("--param {p} は 名=値 の形にしてください"))
+                .ok_or_else(|| {
+                    tr!(
+                        "--param {p} must have the form name=value",
+                        "--param {p} は 名=値 の形にしてください"
+                    )
+                })
         })
         .collect()
 }
 
-/// 生成したモジュールを `lib.rs` に、ワークスペースなら CLI の登録表にも足す。足したことの報告を返す。
-/// `lib.rs`・登録表のファイルがなければ何もしない。
+/// Adds the generated module to `lib.rs` and, in a workspace, to the entries of the CLI. Returns a report of what was
+/// added. Does nothing if `lib.rs` or the file of the entries does not exist.
 fn register(dir: &Path, layout: &Layout, name: &str) -> Result<String, String> {
     let mut out = String::new();
     let lib = dir.join(layout.lib_rs());
     if let Ok(text) = std::fs::read_to_string(&lib) {
         if let Some(done) = project::add_module(&text, name) {
             files::write(&lib, &done)?;
-            out += &format!("追記: {}(pub mod {name};)\n", lib.display());
+            out += &tr!(
+                "added: {} (pub mod {name};)\n",
+                "追記: {}(pub mod {name};)\n",
+                lib.display()
+            );
         }
     }
     let Layout::Workspace(rules) = layout else {
@@ -215,10 +271,15 @@ fn register(dir: &Path, layout: &Layout, name: &str) -> Result<String, String> {
         match project::add_entry(&text, &rules.replace('-', "_"), name) {
             Some(done) => {
                 files::write(&sim, &done)?;
-                out += &format!("追記: {}(ルール集合 {name})\n", sim.display());
+                out += &tr!(
+                    "added: {} (rule set {name})\n",
+                    "追記: {}(ルール集合 {name})\n",
+                    sim.display()
+                );
             }
             None => {
-                out += &format!(
+                out += &tr!(
+                    "not added to {}: the mark `{}` is missing, or {name} is already there\n",
                     "{} の登録表に目印 `{}` がないか、{name} はもうあるので足していません\n",
                     sim.display(),
                     project::ENTRIES_MARK
@@ -229,7 +290,8 @@ fn register(dir: &Path, layout: &Layout, name: &str) -> Result<String, String> {
     Ok(out)
 }
 
-/// `dir` が `new` で作ったワークスペース(`rules/Cargo.toml` と `sim/Cargo.toml` がある)か、ルールのクレート1つか。
+/// Decides whether `dir` is a workspace made with `new` (it has `rules/Cargo.toml` and `sim/Cargo.toml`) or a single crate
+/// of rules.
 fn layout(dir: &Path, krate: Option<&str>) -> Result<Layout, String> {
     let workspace = dir.join("rules/Cargo.toml").is_file() && dir.join("sim/Cargo.toml").is_file();
     let name = match (krate, workspace) {
@@ -244,22 +306,28 @@ fn layout(dir: &Path, krate: Option<&str>) -> Result<Layout, String> {
     })
 }
 
-/// `new`: ゲームのワークスペースを作る。
+/// `new`: creates a game workspace.
 fn new(dir: &str, path: Option<&str>) -> Result<String, String> {
     let root = PathBuf::from(dir);
     let name = root
         .file_name()
         .and_then(|n| n.to_str())
-        .ok_or_else(|| format!("{dir} から名前を取れません"))?
+        .ok_or_else(|| {
+            tr!(
+                "cannot take a name from {dir}",
+                "{dir} から名前を取れません"
+            )
+        })?
         .to_string();
     if !project::is_project_name(&name) {
-        return Err(format!(
-            "名前「{name}」は使えません(英小文字で始まり、英小文字・数字・_・- だけ)"
+        return Err(tr!(
+            "the name `{name}` cannot be used (start with a lowercase letter; only lowercase letters, digits, _ and -)", "名前「{name}」は使えません(英小文字で始まり、英小文字・数字・_・- だけ)"
         ));
     }
     let source = match path {
         Some(p) => {
-            let p = std::fs::canonicalize(p).map_err(|e| format!("{p} がありません: {e}"))?;
+            let p = std::fs::canonicalize(p)
+                .map_err(|e| tr!("{p} does not exist: {e}", "{p} がありません: {e}"))?;
             Source::Path(p.display().to_string())
         }
         None => Source::same_as_tool(),
@@ -267,8 +335,8 @@ fn new(dir: &str, path: Option<&str>) -> Result<String, String> {
     let files = project::new_project(&name, &source);
     files::refuse_existing(&root, &files)?;
     let mut out = files::write_all(&root, &files)?;
-    out += &format!(
-        "作りました: {dir}\n次に:\n  1. cd {dir}\n  2. cargo omochabox pattern search <目的> で足場を探し、pattern apply <id> --name <名前> で足す\n  3. cargo test\n  AI と作るなら CLAUDE.md の「このゲームについて」を埋め、SPEC.md に設計を書かせる\n"
+    out += &tr!(
+        "created: {dir}\nnext:\n  1. cd {dir}\n  2. find a scaffold with cargo omochabox pattern search <purpose> and add it with pattern apply <id> --name <name>\n  3. cargo test\n  to build the game with AI, fill in the section about your game in CLAUDE.md and let it write the design in SPEC.md\n", "作りました: {dir}\n次に:\n  1. cd {dir}\n  2. cargo omochabox pattern search <目的> で足場を探し、pattern apply <id> --name <名前> で足す\n  3. cargo test\n  AI と作るなら CLAUDE.md の「このゲームについて」を埋め、SPEC.md に設計を書かせる\n"
     );
     Ok(out)
 }
