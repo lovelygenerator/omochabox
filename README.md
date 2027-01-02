@@ -67,8 +67,8 @@ Japanese.) Create a new crate named `bomb` and add `omochabox` and `omochabox-ru
 
 ```toml
 [dependencies]
-omochabox = "0.1"
-omochabox-runtime = "0.1"
+omochabox = "0.2"
+omochabox-runtime = "0.2"
 ```
 
 A rule is a pure function. It takes the state by value and returns the new state and what happened (events).

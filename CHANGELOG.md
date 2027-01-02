@@ -6,9 +6,21 @@
 
 ## [未リリース]
 
+## [0.2.0] - 2027-01-02
+
+表示の言葉の既定を英語に変え、対戦相手のクレートを足した。公開するクレートは6つになった(`omochabox-bot` が増えた)。
+
+### 0.1 からの移り方
+- `Cargo.toml` の版を `"0.2"` にする。0.1 の公開 API はそのまま使える
+- 期待ログ(`*.expected.txt`)を使っているときは、差がログの枠だけなのを確かめてから `BLESS=1` で作り直す
+- これまでどおり日本語で出すには、環境変数 `OMOCHABOX_LANG=ja` を付けて実行する
+
 ### 追加
 - 対戦相手のクレート `omochabox-bot`: 画面とテストの両方から呼べる共通の形 `Bot` / `Sight` / `ask`、2人・完全情報のゲームの先読み `search`(`Position` / `Look`)、強さ `Skill`(読む深さ・間違える割合・選ぶ幅)、対戦相手 `Npc`(名前・強さ・性格)
 - `testing::Seats::bot`: 対戦相手をテスト・計測の席に着ける
+- メッセージの言葉 `omochabox::Lang`(`current` / `set` / `scope`)
+- 見本のゲーム4本: リバーシ・チェス・将棋・五目並べ(`examples/game/boardgame/`)。どれも強さと性格の違う対戦相手を選べる
+- ブラウザの [playground](https://lovelygenerator.github.io/omochabox/): 見本12本を遊び、台本を書き換えてログを読む。かえると爆弾はルールも書き換えられ、ルールを一から書くこともできる
 
 ### 変更
 - rustdoc・コンパイルエラーを英語にした。実行時のエラー・CLI の使い方・テスト補助の文は既定を英語にし、環境変数 `OMOCHABOX_LANG=ja` でこれまでの日本語にできる(プログラムからは `omochabox::Lang`)。ゲームの文言(`Narrate`)は、これまでどおり書いた言葉で出る
@@ -77,4 +89,5 @@
 - 1.75(公開する5クレートのみ。`examples/` は対象外)。CI で確かめる
 - 引き上げるのは、欲しい言語機能・標準ライブラリがあるとき、または依存の更新で下限が上がるときだけ
 
+[0.2.0]: https://github.com/lovelygenerator/omochabox/releases/tag/v0.2.0
 [0.1.0]: https://github.com/lovelygenerator/omochabox/releases/tag/v0.1.0

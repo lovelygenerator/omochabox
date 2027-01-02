@@ -62,18 +62,18 @@ resolver = "2"
 exclude = ["omochabox-bevy"]
 
 [workspace.package]
-version = "0.1.0"
+version = "0.2.0"
 edition = "2021"
 license = "MIT OR Apache-2.0"
 rust-version = "1.75"
 repository = "https://github.com/lovelygenerator/omochabox"
 
 [workspace.dependencies]
-omochabox = { path = "omochabox", version = "0.1.0" }
-omochabox-macros = { path = "omochabox-macros", version = "0.1.0" }
-omochabox-runtime = { path = "omochabox-runtime", version = "0.1.0" }
-omochabox-kit = { path = "omochabox-kit", version = "0.1.0" }
-omochabox-bot = { path = "omochabox-bot", version = "0.1.0" }
+omochabox = { path = "omochabox", version = "0.2.0" }
+omochabox-macros = { path = "omochabox-macros", version = "0.2.0" }
+omochabox-runtime = { path = "omochabox-runtime", version = "0.2.0" }
+omochabox-kit = { path = "omochabox-kit", version = "0.2.0" }
+omochabox-bot = { path = "omochabox-bot", version = "0.2.0" }
 
 # テスト(総当たり・ランダム操作列・遊び手)が計算の重い見本を多く回すので、軽い最適化を付ける。
 # 桁あふれの検査と debug_assert は開発用の既定のまま有効

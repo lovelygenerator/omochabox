@@ -14,8 +14,8 @@ crate-type = ["cdylib", "rlib"]
 [workspace]
 
 [dependencies]
-omochabox = { path = "../../omochabox", version = "0.1.0" }
-omochabox-runtime = { path = "../../omochabox-runtime", version = "0.1.0" }
+omochabox = { path = "../../omochabox", version = "0.2.0" }
+omochabox-runtime = { path = "../../omochabox-runtime", version = "0.2.0" }
 tip-minimal = { path = "../../examples/tips/minimal" }
 tutorial-frog = { path = "../../examples/tutorial/01-frog" }
 tutorial-duel = { path = "../../examples/tutorial/02-duel" }

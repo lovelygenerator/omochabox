@@ -60,8 +60,8 @@ cargo test
 
 ```toml
 [dependencies]
-omochabox = "0.1"
-omochabox-runtime = "0.1"
+omochabox = "0.2"
+omochabox-runtime = "0.2"
 ```
 
 ルールは純粋関数です。状態を値で受け取り、新しい状態と「何が起きたか」(イベント)を返します。

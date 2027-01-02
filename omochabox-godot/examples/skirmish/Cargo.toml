@@ -12,7 +12,7 @@ crate-type = ["cdylib"]
 
 [dependencies]
 omochabox-godot = { path = "../.." }
-omochabox = { path = "../../../omochabox", version = "0.1.0" }
-omochabox-runtime = { path = "../../../omochabox-runtime", version = "0.1.0" }
+omochabox = { path = "../../../omochabox", version = "0.2.0" }
+omochabox-runtime = { path = "../../../omochabox-runtime", version = "0.2.0" }
 game-rts-skirmish = { path = "../../../examples/game/rts/skirmish" }
 godot = { version = "=0.5.6", features = ["api-4-6"] }

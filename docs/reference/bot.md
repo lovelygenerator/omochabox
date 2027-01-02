@@ -6,7 +6,7 @@
 
 ```toml
 [dependencies]
-omochabox-bot = "0.1"
+omochabox-bot = "0.2"
 ```
 
 このクレートはルールの一部ではない。対戦相手は、ほかの遊び手と同じようにコマンドを出すだけである。

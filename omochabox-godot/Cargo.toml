@@ -1,7 +1,7 @@
 [package]
 name = "omochabox-godot"
 description = "omochabox のルールを Godot の中で動かすブリッジ(GDExtension。画面は GDScript で書く)"
-version = "0.1.0"
+version = "0.2.0"
 edition = "2021"
 license = "MIT OR Apache-2.0"
 repository = "https://github.com/lovelygenerator/omochabox"
@@ -16,8 +16,8 @@ rust-version = "1.94"
 members = ["examples/frog", "examples/skirmish"]
 
 [dependencies]
-omochabox = { path = "../omochabox", version = "0.1.0" }
-omochabox-runtime = { path = "../omochabox-runtime", version = "0.1.0" }
+omochabox = { path = "../omochabox", version = "0.2.0" }
+omochabox-runtime = { path = "../omochabox-runtime", version = "0.2.0" }
 # 0.x の間は版を固定し、上げるときは専用の PR にする。api-4-6 = 4.6 以上の Godot で動く
 godot = { version = "=0.5.6", features = ["api-4-6"] }
 

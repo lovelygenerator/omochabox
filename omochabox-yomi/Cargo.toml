@@ -1,7 +1,7 @@
 [package]
 name = "omochabox-yomi"
 description = "omochabox のルールの中身を yomi(スクリプト言語)の純粋な fn で書くための連携"
-version = "0.1.0"
+version = "0.2.0"
 edition = "2021"
 license = "MIT OR Apache-2.0"
 repository = "https://github.com/lovelygenerator/omochabox"
@@ -16,13 +16,13 @@ rust-version = "1.95"
 [workspace]
 
 [dependencies]
-omochabox = { path = "../omochabox", version = "0.1.0" }
+omochabox = { path = "../omochabox", version = "0.2.0" }
 yomi-core = "0.5.0"
 # 乱数(rand::Rng)。ほかの標準パッケージは使う側が登録する
 yomi-std = "0.5.0"
 
 [dev-dependencies]
-omochabox-runtime = { path = "../omochabox-runtime", version = "0.1.0" }
+omochabox-runtime = { path = "../omochabox-runtime", version = "0.2.0" }
 tip-minimal = { path = "../examples/tips/minimal" }
 tutorial-frog = { path = "../examples/tutorial/01-frog" }
 

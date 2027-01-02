@@ -112,7 +112,7 @@ dependencies = [
 
 [[package]]
 name = "game-boardgame-chess"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "omochabox",
  "omochabox-bot",
@@ -122,7 +122,7 @@ dependencies = [
 
 [[package]]
 name = "game-boardgame-chess-view"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "game-boardgame-chess",
  "macroquad",
@@ -133,7 +133,7 @@ dependencies = [
 
 [[package]]
 name = "game-boardgame-frontier"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "omochabox",
  "omochabox-runtime",
@@ -141,7 +141,7 @@ dependencies = [
 
 [[package]]
 name = "game-boardgame-frontier-view"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "game-boardgame-frontier",
  "macroquad",
@@ -151,7 +151,7 @@ dependencies = [
 
 [[package]]
 name = "game-boardgame-gomoku"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "omochabox",
  "omochabox-bot",
@@ -161,7 +161,7 @@ dependencies = [
 
 [[package]]
 name = "game-boardgame-gomoku-view"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "game-boardgame-gomoku",
  "macroquad",
@@ -172,7 +172,7 @@ dependencies = [
 
 [[package]]
 name = "game-boardgame-reversi"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "omochabox",
  "omochabox-bot",
@@ -182,7 +182,7 @@ dependencies = [
 
 [[package]]
 name = "game-boardgame-reversi-view"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "game-boardgame-reversi",
  "macroquad",
@@ -193,7 +193,7 @@ dependencies = [
 
 [[package]]
 name = "game-boardgame-shogi"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "omochabox",
  "omochabox-bot",
@@ -203,7 +203,7 @@ dependencies = [
 
 [[package]]
 name = "game-boardgame-shogi-view"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "game-boardgame-shogi",
  "macroquad",
@@ -214,7 +214,7 @@ dependencies = [
 
 [[package]]
 name = "game-roguelike-delve"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "omochabox",
  "omochabox-kit",
@@ -223,7 +223,7 @@ dependencies = [
 
 [[package]]
 name = "game-roguelike-delve-view"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "game-roguelike-delve",
  "macroquad",
@@ -233,7 +233,7 @@ dependencies = [
 
 [[package]]
 name = "game-rts-skirmish"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "omochabox",
  "omochabox-kit",
@@ -242,7 +242,7 @@ dependencies = [
 
 [[package]]
 name = "game-rts-skirmish-view"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "game-rts-skirmish",
  "macroquad",
@@ -355,7 +355,7 @@ dependencies = [
 
 [[package]]
 name = "misc-patterns"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "omochabox",
  "omochabox-runtime",
@@ -363,7 +363,7 @@ dependencies = [
 
 [[package]]
 name = "misc-purity"
-version = "0.1.0"
+version = "0.2.0"
 
 [[package]]
 name = "ndk-sys"
@@ -391,32 +391,32 @@ dependencies = [
 
 [[package]]
 name = "omochabox"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "omochabox-macros",
 ]
 
 [[package]]
 name = "omochabox-bot"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "omochabox",
 ]
 
 [[package]]
 name = "omochabox-cli"
-version = "0.1.0"
+version = "0.2.0"
 
 [[package]]
 name = "omochabox-kit"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "omochabox",
 ]
 
 [[package]]
 name = "omochabox-macros"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "proc-macro2",
  "quote",
@@ -425,7 +425,7 @@ dependencies = [
 
 [[package]]
 name = "omochabox-runtime"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "omochabox",
  "omochabox-bot",
@@ -487,7 +487,7 @@ dependencies = [
 
 [[package]]
 name = "tip-aggregate"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "omochabox",
  "omochabox-runtime",
@@ -495,7 +495,7 @@ dependencies = [
 
 [[package]]
 name = "tip-clippy-determinism"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "omochabox",
  "omochabox-runtime",
@@ -503,7 +503,7 @@ dependencies = [
 
 [[package]]
 name = "tip-clock"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "omochabox",
  "omochabox-runtime",
@@ -511,7 +511,7 @@ dependencies = [
 
 [[package]]
 name = "tip-command-args"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "omochabox",
  "omochabox-runtime",
@@ -519,7 +519,7 @@ dependencies = [
 
 [[package]]
 name = "tip-command-queue"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "omochabox",
  "omochabox-runtime",
@@ -527,7 +527,7 @@ dependencies = [
 
 [[package]]
 name = "tip-coverage"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "omochabox",
  "omochabox-runtime",
@@ -535,7 +535,7 @@ dependencies = [
 
 [[package]]
 name = "tip-diagram"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "omochabox",
  "omochabox-runtime",
@@ -543,7 +543,7 @@ dependencies = [
 
 [[package]]
 name = "tip-fuzz"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "omochabox",
  "omochabox-runtime",
@@ -551,7 +551,7 @@ dependencies = [
 
 [[package]]
 name = "tip-grid-delta"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "omochabox",
  "omochabox-runtime",
@@ -559,7 +559,7 @@ dependencies = [
 
 [[package]]
 name = "tip-ignored-events"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "omochabox",
  "omochabox-runtime",
@@ -567,7 +567,7 @@ dependencies = [
 
 [[package]]
 name = "tip-lockstep"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "omochabox",
  "omochabox-runtime",
@@ -575,7 +575,7 @@ dependencies = [
 
 [[package]]
 name = "tip-lookahead"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "omochabox",
  "omochabox-runtime",
@@ -583,7 +583,7 @@ dependencies = [
 
 [[package]]
 name = "tip-minimal"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "omochabox",
  "omochabox-runtime",
@@ -591,7 +591,7 @@ dependencies = [
 
 [[package]]
 name = "tip-narrate"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "omochabox",
  "omochabox-runtime",
@@ -599,7 +599,7 @@ dependencies = [
 
 [[package]]
 name = "tip-policy-tally"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "omochabox",
  "omochabox-runtime",
@@ -607,7 +607,7 @@ dependencies = [
 
 [[package]]
 name = "tip-quiet"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "omochabox",
  "omochabox-runtime",
@@ -615,7 +615,7 @@ dependencies = [
 
 [[package]]
 name = "tip-replay-snapshot"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "omochabox",
  "omochabox-runtime",
@@ -623,7 +623,7 @@ dependencies = [
 
 [[package]]
 name = "tip-roles"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "omochabox",
  "omochabox-runtime",
@@ -631,7 +631,7 @@ dependencies = [
 
 [[package]]
 name = "tip-scenario-test"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "omochabox",
  "omochabox-runtime",
@@ -639,7 +639,7 @@ dependencies = [
 
 [[package]]
 name = "tip-seeded-random"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "omochabox",
  "omochabox-runtime",
@@ -647,7 +647,7 @@ dependencies = [
 
 [[package]]
 name = "tip-starts"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "omochabox",
  "omochabox-runtime",
@@ -655,7 +655,7 @@ dependencies = [
 
 [[package]]
 name = "tip-status"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "omochabox",
  "omochabox-runtime",
@@ -663,7 +663,7 @@ dependencies = [
 
 [[package]]
 name = "tip-step-when"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "omochabox",
  "omochabox-runtime",
@@ -671,7 +671,7 @@ dependencies = [
 
 [[package]]
 name = "tip-turn-vs-tick"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "omochabox",
  "omochabox-runtime",
@@ -688,7 +688,7 @@ dependencies = [
 
 [[package]]
 name = "tutorial-auction"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "omochabox",
  "omochabox-runtime",
@@ -696,7 +696,7 @@ dependencies = [
 
 [[package]]
 name = "tutorial-auction-view"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "macroquad",
  "omochabox",
@@ -706,7 +706,7 @@ dependencies = [
 
 [[package]]
 name = "tutorial-duel"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "omochabox",
  "omochabox-runtime",
@@ -714,7 +714,7 @@ dependencies = [
 
 [[package]]
 name = "tutorial-duel-view"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "macroquad",
  "omochabox",
@@ -724,7 +724,7 @@ dependencies = [
 
 [[package]]
 name = "tutorial-errand"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "omochabox",
  "omochabox-runtime",
@@ -732,7 +732,7 @@ dependencies = [
 
 [[package]]
 name = "tutorial-errand-view"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "macroquad",
  "omochabox-runtime",
@@ -741,7 +741,7 @@ dependencies = [
 
 [[package]]
 name = "tutorial-frog"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "omochabox",
  "omochabox-runtime",
@@ -749,7 +749,7 @@ dependencies = [
 
 [[package]]
 name = "tutorial-frog-view"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "macroquad",
  "omochabox-runtime",
@@ -758,7 +758,7 @@ dependencies = [
 
 [[package]]
 name = "tutorial-paint"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "omochabox",
  "omochabox-kit",
@@ -767,7 +767,7 @@ dependencies = [
 
 [[package]]
 name = "tutorial-paint-view"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "macroquad",
  "omochabox-runtime",

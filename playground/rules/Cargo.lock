@@ -400,21 +400,21 @@ dependencies = [
 
 [[package]]
 name = "omochabox"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "omochabox-macros",
 ]
 
 [[package]]
 name = "omochabox-bot"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "omochabox",
 ]
 
 [[package]]
 name = "omochabox-macros"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "proc-macro2",
  "quote",
@@ -423,7 +423,7 @@ dependencies = [
 
 [[package]]
 name = "omochabox-runtime"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "omochabox",
  "omochabox-bot",
@@ -431,7 +431,7 @@ dependencies = [
 
 [[package]]
 name = "omochabox-yomi"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "omochabox",
  "yomi-core",
@@ -706,7 +706,7 @@ checksum = "fd3ca314f692efd6c868f8408f53fe444634a845f96c028b97d35f6a1f79f0ee"
 
 [[package]]
 name = "tip-minimal"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "omochabox",
  "omochabox-runtime",
@@ -723,7 +723,7 @@ dependencies = [
 
 [[package]]
 name = "tutorial-frog"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "omochabox",
  "omochabox-runtime",
@@ -731,7 +731,7 @@ dependencies = [
 
 [[package]]
 name = "tutorial-frog-view"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "macroquad",
  "omochabox-runtime",

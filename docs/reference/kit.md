@@ -6,7 +6,7 @@
 
 ```toml
 [dependencies]
-omochabox-kit = "0.1"
+omochabox-kit = "0.2"
 ```
 
 ## 共通の規則

@@ -12,9 +12,9 @@ crate-type = ["cdylib"]
 
 [dependencies]
 omochabox-godot = { path = "../.." }
-omochabox-runtime = { path = "../../../omochabox-runtime", version = "0.1.0" }
+omochabox-runtime = { path = "../../../omochabox-runtime", version = "0.2.0" }
 tutorial-frog = { path = "../../../examples/tutorial/01-frog" }
 godot = { version = "=0.5.6", features = ["api-4-6"] }
 
 [dev-dependencies]
-omochabox = { path = "../../../omochabox", version = "0.1.0" }
+omochabox = { path = "../../../omochabox", version = "0.2.0" }
